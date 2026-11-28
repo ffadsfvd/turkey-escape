@@ -118,11 +118,27 @@ function end(game) {
 
 function title(game) {
   const s = game.shot;
-  s.loadStage(0);
+  // The cornfield backdrop (warm dusk) carries a hound, so the whole cast can pose for the title.
+  s.loadStage(1);
   s.hideMenus();
   s.showHud(false);
-  s.showTitle();
-  s.setPhase('title');
+  const r = s.current;
+  // A posed, frozen cast on the right of the frame (the panel sits on the left): Wattles proud,
+  // Farmer Gristle lunging with the raised knife, Biscuit the hound alert beside them.
+  s.poseTurkey({ x: 2.0, z: -9.5, facing: -0.4, speed: 0 });
+  s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
+  s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
+  const fx = 4.6;
+  const fz = -11.4;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(2.0 - fx, -9.5 - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: 3, actionT: 0.7, speed: 0 });
+  r.hound.poseForShot({ x: -0.8, z: -11.2, facing: Math.atan2(2.0 - (-0.8), -9.5 - (-11.2)), action: 'gallop', speed: 3 }, s.time);
+  s.feathers.burst(2.0, 1.3, -9.8, 7, 2.6);
+  for (let i = 0; i < 5; i += 1) s.feathers.update(1 / 60);
+  s.cameraRig.frame([-4.6, 3.5, 3.2], [3.0, 1.35, -11.2]);
+  s.focusLight(2.0, -10.6);
+  s.render();
+  s.showTitlePanel();
+  s.setPhase('shot');
 }
 
 function cornfield(game) {

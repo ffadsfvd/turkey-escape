@@ -767,6 +767,7 @@ export function createGame(canvas) {
       showHud: (on) => hudRoot.classList.toggle('hidden', !on),
       hideMenus: () => { titleScreen.hide(); pauseMenu.hide(); endScreen.hide(); },
       showTitle: () => { if (!current) loadStage(0); setupTitleView(); titleScreen.show(); },
+      showTitlePanel: () => titleScreen.show(),
       endScreenSample: (result) => { hudRoot.classList.add('hidden'); endScreen.show(result); phase = 'end'; },
       /** Runs the real game loop for a span with scripted input, then freezes for the capture. */
       simulate(seconds, frameFn) {

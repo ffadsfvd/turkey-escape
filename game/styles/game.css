@@ -325,7 +325,8 @@ html, body {
 .title-wordmark span { color: var(--pumpkin); }
 .title-tagline { font-size: clamp(14px, 2vmin, 22px); margin: 0.4em 0 0.2em; color: var(--cream); font-style: italic; }
 .title-features { font-size: clamp(12px, 1.6vmin, 18px); color: var(--warn); font-weight: 700; margin-bottom: 0.9em; }
-.title-menu { display: flex; flex-direction: column; max-width: 15em; }
+.title-menu { display: flex; flex-direction: column; max-width: 16em; }
+.title-menu .menu-btn { font-size: clamp(17px, 2.5vmin, 30px); padding: 0.52em 1.1em; }
 .title-sub { max-width: 24em; max-height: 64vh; overflow-y: auto; }
 .title-sub h2 { color: var(--amber); margin-bottom: 0.4em; }
 .ward-head { color: var(--pumpkin); margin: 0.5em 0 0.15em; font-size: clamp(14px, 1.9vmin, 20px); }
