@@ -2,7 +2,7 @@
 // stage data, and a compact menu on one side (New run, Stage select, How to play, Sound). The 3D
 // cast behind it is set up by the game; this builds only the overlay and its menus.
 import { attachMenuNav } from './menu-nav.js';
-import { totalStars } from '../save/save.js';
+import { totalStars, writeSave } from '../save/save.js';
 import { TURKEY_HATS } from '../characters/turkey-hats.js';
 import { TURKEY_PLUMAGE } from '../characters/turkey-plumage.js';
 
@@ -97,6 +97,7 @@ export function createTitleScreen(root, options) {
         <li><b>Q</b> — throw a corn cob to send Gristle (and his hound) the wrong way</li>
         <li><b>Esc / P</b> — pause</li>
       </ul>
+      <p>Grab a glowing <b>Golden Corn</b> for a speed burst, or a <b>Feather Cloak</b> to vanish from sight.</p>
       <p>Watch his cone of sight and his mood: <b>?</b> means he heard you, <b>!</b> means he has seen you.</p>`;
     const back = button('Back', sub, showMain);
     setNav([back]);
@@ -145,17 +146,42 @@ export function createTitleScreen(root, options) {
   function soundLabel() {
     return `Sound: ${audio.isMuted() ? 'Off' : 'On'}`;
   }
+  function volumeLabel() {
+    return `Volume: ${Math.round(audio.getVolume() * 100)}%`;
+  }
+
+  /** The furthest stage the player may jump straight into: the first not-yet-cleared one. */
+  function furthestUnlocked() {
+    let index = 0;
+    for (let i = 1; i < stages.length; i += 1) {
+      if (save.cleared[stages[i - 1].id]) index = i; else break;
+    }
+    return index;
+  }
 
   const newRun = button('New run', menu, () => onStart(0));
+  const continueRun = button('Continue', menu, () => onStart(furthestUnlocked()));
   const stageSelect = button('Stage select', menu, showStages);
   const wardrobe = button('Wardrobe', menu, showWardrobe);
   const howTo = button('How to play', menu, showHowTo);
   const sound = button(soundLabel(), menu, () => {
     audio.setMuted(!audio.isMuted());
     save.settings.muted = audio.isMuted();
+    writeSave(save);
     sound.textContent = soundLabel();
   });
-  const mainButtons = [newRun, stageSelect, wardrobe, howTo, sound];
+  const volume = button(volumeLabel(), menu, () => {
+    const steps = [1, 0.75, 0.5, 0.25];
+    const current = audio.getVolume();
+    const next = steps.find((step) => step < current - 0.001) ?? 1;
+    audio.setVolume(next);
+    if (audio.isMuted()) { audio.setMuted(false); save.settings.muted = false; sound.textContent = soundLabel(); }
+    save.settings.volume = next;
+    writeSave(save);
+    volume.textContent = volumeLabel();
+    audio.play('uiClick');
+  });
+  const mainButtons = [newRun, continueRun, stageSelect, wardrobe, howTo, sound, volume];
 
   return {
     show() {
