@@ -32,5 +32,5 @@ export function catalogFacts() {
     for (const prop of stage.props) if (prop.type === 'oven') hazardKinds.add('oven');
     for (const spec of stage.powerups ?? []) powerupKinds.add(spec[2]);
   }
-  return { stages: STAGES.length, goals, hidingSpots, hazardKinds: hazardKinds.size + 1, powerups: powerupKinds.size };
+  return { stages: STAGES.length, goals, hidingSpots, hazardKinds: hazardKinds.size + 1, powerups: powerupKinds.size, wife: STAGES.some((stage) => Boolean(stage.cook)) };
 }

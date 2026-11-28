@@ -47,7 +47,10 @@ export function createTitleScreen(root, options) {
 
   const features = document.createElement('p');
   features.className = 'title-features';
-  features.textContent = `${facts.stages}\u00a0stages · farmer\u00a0+\u00a0hound\u00a0AI · dinner\u00a0clock · ${facts.goals}\u00a0goals · ${TURKEY_HATS.length}\u00a0hats`;
+  // Two deliberate lines (the cast, then the systems), so the line never wraps at an odd point.
+  features.textContent = `${facts.stages}\u00a0stages · ${facts.wife ? 'farmer,\u00a0wife\u00a0+\u00a0hound' : 'farmer\u00a0+\u00a0hound'}\u00a0AI`;
+  features.appendChild(document.createElement('br'));
+  features.appendChild(document.createTextNode(`dinner\u00a0clock · ${facts.goals}\u00a0goals · ${TURKEY_HATS.length}\u00a0hats`));
   panel.appendChild(features);
 
   const menu = document.createElement('div');

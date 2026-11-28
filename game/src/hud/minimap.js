@@ -91,6 +91,13 @@ export function createMinimap(canvas, stage) {
       g.arc(toX(snapshot.hound.x), toZ(snapshot.hound.z), 3.4, 0, Math.PI * 2);
       g.fill();
     }
+    // Hettie, the second human seeker, where the stage has her: berry red, brighter when she hunts.
+    if (snapshot.cook) {
+      g.fillStyle = snapshot.cook.chasing ? '#ff4f8a' : '#c0507a';
+      g.beginPath();
+      g.arc(toX(snapshot.cook.x), toZ(snapshot.cook.z), 3.8, 0, Math.PI * 2);
+      g.fill();
+    }
 
     // Turkey, bright with a ring when hidden.
     const turkey = snapshot.turkey;
