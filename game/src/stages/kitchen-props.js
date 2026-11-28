@@ -5,6 +5,7 @@
 // landmarks. Each builder registers what it is so the caught screen can name it.
 import * as THREE from 'three';
 import { PALETTE, addPart, shapes, toonMesh } from '../world/toon-kit.js';
+import { farmVistaTexture } from '../world/backdrop.js';
 
 function wallSegment(prop, ctx, height, color) {
   const dx = prop.x2 - prop.x1;
@@ -48,13 +49,16 @@ export const KITCHEN_PROPS = {
 
   window(prop, ctx) {
     const group = new THREE.Group();
-    addPart(group, shapes.box(), PALETTE.woodDark, [1.9, 1.7, 0.16], [0, 2.3, 0], null, { outline: 0.03 });
-    // Warm daylight behind the glass (reads as warm window light in the scene).
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.3), new THREE.MeshBasicMaterial({ color: 0xffdca0 }));
-    pane.position.set(0, 2.3, 0.1);
+    // The frame and pane sit proud of the wall's inner face (the wall is 0.3 m thick), so the room
+    // side actually shows them rather than the wall occluding them.
+    addPart(group, shapes.box(), PALETTE.woodDark, [1.9, 1.7, 0.16], [0, 2.3, 0.16], null, { outline: 0.03 });
+    // The same farm outside, painted on the pane (S2): rolling hills, a red barn and silo, tree lines
+    // and a fence, so the kitchen and farmhouse windows look out onto the farm rather than a flat glow.
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.3), new THREE.MeshBasicMaterial({ map: farmVistaTexture() }));
+    pane.position.set(0, 2.3, 0.26);
     group.add(pane);
-    addPart(group, shapes.box(), PALETTE.cream, [0.08, 1.3, 0.04], [0, 2.3, 0.12], null, { outline: 0 });
-    addPart(group, shapes.box(), PALETTE.cream, [1.5, 0.08, 0.04], [0, 2.3, 0.12], null, { outline: 0 });
+    addPart(group, shapes.box(), PALETTE.cream, [0.08, 1.3, 0.04], [0, 2.3, 0.3], null, { outline: 0 });
+    addPart(group, shapes.box(), PALETTE.cream, [1.5, 0.08, 0.04], [0, 2.3, 0.3], null, { outline: 0 });
     group.position.set(prop.x, 0, prop.z);
     ctx.group.add(group);
   },

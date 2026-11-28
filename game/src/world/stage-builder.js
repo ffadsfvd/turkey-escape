@@ -8,6 +8,7 @@ import { paintGround } from './ground-painter.js';
 import { FARM_PROPS } from './farm-props.js';
 import { KITCHEN_PROPS } from '../stages/kitchen-props.js';
 import { createPathFinder } from '../ai/path-finder.js';
+import { createBackdrop } from './backdrop.js';
 import { POWERUPS } from '../player/power-ups.js';
 import { PALETTE, shapes, toonMesh, addPart, markerMaterial } from './toon-kit.js';
 
@@ -129,6 +130,9 @@ export function buildStage(stage) {
     apron.position.set((minX + maxX) / 2, -0.02, (minZ + maxZ) / 2);
     apron.receiveShadow = true;
     root.add(apron);
+    // Fill the land beyond the fences with distant toon scenery (S2): hills, fields, tree lines, a
+    // silo, a windmill, a winding river with a bridge, a dirt road and a flock of crows. No collision.
+    createBackdrop(stage, root);
   } else {
     const ceilingFill = new THREE.Mesh(
       new THREE.PlaneGeometry(width + 2, depth + 2),
