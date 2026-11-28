@@ -63,6 +63,44 @@ const HETTIE_LINES = {
 };
 const pickLine = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+// The NEXT line's terrain tip while nothing hunts the turkey: the nearest floor hazard or bale stack
+// a few strides ahead on the way to the exit, and how to beat it.
+const TERRAIN_TIPS = {
+  haywall: 'Bales \u2014 go round, hop the low ones, or flap twice',
+  potLane: 'Rolling pots \u2014 time a flap (Space) to hop them',
+  cans: 'Rolling cans \u2014 time a flap (Space) to hop them',
+  mud: 'Mud slows you \u2014 go round, or lure Gristle in to skid',
+  slick: 'Slick floor \u2014 lead Gristle over it to skid',
+  rake: 'Rake \u2014 step round it, or flap (Space) over',
+};
+function terrainTip(stage, hayWalls, x, z) {
+  const ex = stage.exit.x - x;
+  const ez = stage.exit.z - z;
+  const len = Math.hypot(ex, ez) || 1;
+  const ahead = (px, pz) => ((px - x) * ex + (pz - z) * ez) / len > -0.5;
+  let best = null;
+  let bestGap = 3;
+  for (const hazard of stage.hazards ?? []) {
+    let gap = Infinity;
+    let px = hazard.x;
+    if (hazard.type === 'mud' || hazard.type === 'slick') gap = Math.hypot(x - hazard.x, z - hazard.z) - hazard.r;
+    else if (hazard.type === 'rake') gap = Math.hypot(x - hazard.x, z - hazard.z) - 0.7;
+    else if (hazard.type === 'potLane') {
+      px = x;
+      if (x > Math.min(hazard.fromX, hazard.toX) - 1 && x < Math.max(hazard.fromX, hazard.toX) + 1) gap = Math.abs(z - hazard.z);
+    }
+    if (gap < bestGap && ahead(px, hazard.z)) { bestGap = gap; best = hazard.type; }
+  }
+  for (const wall of hayWalls) {
+    const px = Math.max(wall.x - wall.hw, Math.min(wall.x + wall.hw, x));
+    const pz = Math.max(wall.z - wall.hd, Math.min(wall.z + wall.hd, z));
+    const gap = Math.hypot(x - px, z - pz);
+    if (gap < bestGap && ahead(px, pz)) { bestGap = gap; best = 'haywall'; }
+  }
+  if (best === 'potLane' && stage.id === 'farmhouse') best = 'cans';
+  return best ? TERRAIN_TIPS[best] : null;
+}
+
 export function createGame(canvas) {
   const view = createRenderer(canvas);
   const { scene, camera } = view;
@@ -915,7 +953,10 @@ export function createGame(canvas) {
     else if (current.hound && current.hound.brain.state === 'CHASE') nextTip = 'Hound on your tail \u2014 lose him in cover';
     else if (farmer.brain.state === 'CHASE') nextTip = 'Chased \u2014 sprint (Shift), flap (Space) over obstacles';
     else if (farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS') nextTip = 'He is searching \u2014 hide (E) or slip away';
-    else nextTip = `Make for ${stage.exit.label} \u2014 peck corn, mind the dangers`;
+    else {
+      current.hayWalls ??= current.built.collision.tagged('haywall');
+      nextTip = terrainTip(stage, current.hayWalls, s.x, s.z) ?? `Make for ${stage.exit.label} \u2014 peck corn, mind the dangers`;
+    }
     hud.update({
       score: scoring.score,
       streak: scoring.streak,
