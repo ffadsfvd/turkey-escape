@@ -10,6 +10,7 @@ export const CORNFIELD_STAGE = {
   bounds: { minX: -16, maxX: 16, minZ: -72, maxZ: 3 },
   start: { x: -11, z: -1, facing: Math.PI },
   exit: { x: 11, z: -70, w: 5, label: 'the broken gate' },
+  endScene: { x: 2, z: -24 },
   par: 95,
   stars: [1800, 3500, 5000],
   farmer: {

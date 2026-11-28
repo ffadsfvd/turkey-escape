@@ -11,6 +11,7 @@ export const FARMHOUSE_STAGE = {
   bounds: { minX: -11, maxX: 11, minZ: -44, maxZ: 2.5 },
   start: { x: -6.5, z: 0.5, facing: Math.PI },
   exit: { x: 0, z: -42.6, w: 3.2, label: 'the kitchen door' },
+  endScene: { x: -2, z: -18 },
   par: 78,
   stars: [2000, 3600, 5000],
   farmer: {

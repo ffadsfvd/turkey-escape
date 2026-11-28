@@ -11,6 +11,7 @@ export const TREELINE_STAGE = {
   bounds: { minX: -11, maxX: 11, minZ: -60, maxZ: 3 },
   start: { x: 0, z: -1.5, facing: Math.PI },
   exit: { x: 0, z: -56.5, w: 5, label: 'the treeline' },
+  endScene: { x: 0, z: -28 },
   par: 52,
   stars: [1500, 2900, 4300],
   farmer: {

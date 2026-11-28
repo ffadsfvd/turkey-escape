@@ -415,8 +415,9 @@ export function createGame(canvas) {
       save.hat = save.hat; // hats unlock purely by star total; selection persists
       writeSave(save);
     }
-    // Pose the comic payoff behind the panel, around a clear spot (the stage's open spawn area).
-    endTableau(endingEscaped, { x: stage.start.x, z: stage.start.z });
+    // Pose the comic payoff behind the panel, around a clear open spot picked per stage (endScene),
+    // so no pose ever intersects a fence, wall or prop (P2).
+    endTableau(endingEscaped, current.stage.endScene ?? { x: stage.start.x, z: stage.start.z });
     hudRoot.classList.add('hidden');
     // Badges earned this run, with our own names.
     const st = current.scoring.stats;

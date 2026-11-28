@@ -12,6 +12,7 @@ export const FARMYARD_STAGE = {
   bounds: { minX: -17, maxX: 17, minZ: -66, maxZ: 3 },
   start: { x: -9, z: -2, facing: Math.PI },
   exit: { x: 6, z: -64.5, w: 5, label: 'the gap by the old oak' },
+  endScene: { x: 0, z: -20 },
   par: 85,
   stars: [1900, 3300, 4600],
   farmer: {
