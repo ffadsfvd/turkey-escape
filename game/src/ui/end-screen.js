@@ -63,6 +63,12 @@ export function createEndScreen(root, options) {
     bestRow.className = 'end-row best';
     bestRow.innerHTML = `<span>${result.isBest ? 'New best!' : 'Best'}</span><span>${result.best}</span>`;
     table.appendChild(bestRow);
+    if (result.unlock) {
+      const unlockRow = document.createElement('div');
+      unlockRow.className = 'end-row unlock';
+      unlockRow.innerHTML = `<span>New hat unlocked!</span><span>${result.unlock}</span>`;
+      table.appendChild(unlockRow);
+    }
     panel.appendChild(table);
 
     const buttonsHost = document.createElement('div');

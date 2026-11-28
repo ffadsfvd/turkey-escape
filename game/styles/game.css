@@ -352,14 +352,17 @@ html, body {
 .pause-menu { display: flex; flex-direction: column; }
 
 /* End */
+/* End: a side panel on the right, leaving the comic tableau (Wattles + Gristle) visible on the left. */
+#end-screen { justify-content: flex-end; }
 .end-panel {
   background: linear-gradient(160deg, rgba(58, 34, 18, 0.95), rgba(32, 19, 11, 0.92));
   border: 0.22em solid var(--panel-edge);
   border-radius: 1em;
-  padding: 2vmin 3.4vmin 2.4vmin;
+  padding: 1.6vmin 3vmin 2vmin;
   text-align: center;
-  width: min(60em, 86vw);
-  max-height: 96vh;
+  width: min(40em, 54vw);
+  margin-right: 3vw;
+  max-height: 94vh;
   box-shadow: 0 1em 3em rgba(0, 0, 0, 0.6), 0 0 6em rgba(242, 162, 58, 0.25);
 }
 .end-panel.win { border-color: var(--good); }
@@ -388,6 +391,7 @@ html, body {
 .end-breakdown { text-align: left; margin: 0 auto 0.8em; max-width: 24em; font-size: clamp(15px, 2.3vmin, 26px); }
 .end-row { display: flex; justify-content: space-between; padding: 0.14em 0; border-bottom: 0.06em dashed rgba(242, 162, 58, 0.3); }
 .end-row.best { color: var(--good); border-bottom: none; font-weight: 700; margin-top: 0.2em; }
+.end-row.unlock { color: var(--warn); border-bottom: none; font-weight: 700; }
 .end-buttons { display: flex; flex-direction: column; align-items: stretch; max-width: 24em; margin: 0 auto; }
 .end-buttons .menu-btn { text-align: center; font-size: clamp(17px, 2.6vmin, 30px); padding: 0.5em 1em; }
 

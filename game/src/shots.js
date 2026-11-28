@@ -89,38 +89,65 @@ function stealth(game) {
 }
 
 function end(game) {
+  endShot(game, true);
+}
+
+function caught(game) {
+  endShot(game, false);
+}
+
+/** Composes an end-screen shot: the comic tableau on the left, the result panel on the right. */
+function endShot(game, escaped) {
   const s = game.shot;
-  // A warm, lit farm vista behind the panel (the dark treeline read too dim at thumbnail size).
-  s.loadStage(0);
+  // A warm, lit backdrop for the payoff: the treeline finale on an escape, the kitchen on a catch.
+  s.loadStage(escaped ? 4 : 3);
   s.hideMenus();
   s.showHud(false);
-  s.poseTurkey({ x: 1.5, z: -52, facing: 2.4, speed: 0 });
-  s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
-  s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
-  s.feathers.burst(1.5, 1.4, -52, 10, 3);
-  for (let i = 0; i < 5; i += 1) s.feathers.update(1 / 60);
-  s.cameraRig.frame([5.5, 4.6, -43], [1.5, 1.8, -55]);
-  s.focusLight(1.5, -52);
+  const center = escaped ? { x: 0, z: -26 } : { x: 0, z: -9 };
+  s.endTableau(escaped, center);
   s.render();
-  s.endScreenSample({
-    escaped: true,
-    stageName: 'The Treeline',
-    stageIndex: 4,
-    stageCount: 5,
-    score: 5490,
-    best: 5490,
-    isBest: true,
-    stars: 3,
-    summary: 'Free at last! Gristle goes hungry this year.',
-    breakdown: [
-      { label: 'Goals cleared', value: 3040 },
-      { label: 'Corn pecked', value: 240 },
-      { label: 'Close calls (x5)', value: 1260 },
-      { label: 'Time bonus', value: 950 },
-    ],
-    reason: '',
-    hasNext: false,
-  });
+  if (escaped) {
+    s.endScreenSample({
+      escaped: true,
+      stageName: 'The Treeline',
+      stageIndex: 4,
+      stageCount: 5,
+      score: 5490,
+      best: 5490,
+      isBest: true,
+      stars: 3,
+      summary: 'Free at last! Gristle goes hungry this year.',
+      breakdown: [
+        { label: 'Goals cleared', value: 3040 },
+        { label: 'Corn pecked', value: 240 },
+        { label: 'Close calls (x5)', value: 1260 },
+        { label: 'Time bonus', value: 950 },
+      ],
+      reason: '',
+      unlock: 'Buckle hat',
+      hasNext: false,
+    });
+  } else {
+    s.endScreenSample({
+      escaped: false,
+      stageName: 'The Kitchen',
+      stageIndex: 3,
+      stageCount: 5,
+      score: 3180,
+      best: 4260,
+      isBest: false,
+      stars: 1,
+      summary: 'Cornered by the stove, 3 m from the back door.',
+      breakdown: [
+        { label: 'Goals cleared', value: 1600 },
+        { label: 'Corn pecked', value: 180 },
+        { label: 'Close calls (x4)', value: 900 },
+        { label: 'Time bonus', value: 500 },
+      ],
+      reason: 'Cornered by the stove, 3 m from the back door.',
+      hasNext: true,
+    });
+  }
 }
 
 function title(game) {
@@ -179,7 +206,7 @@ function cornfield(game) {
   s.setPhase('shot');
 }
 
-const SHOTS = { cover, play: cover, stealth, cornfield, end, title };
+const SHOTS = { cover, play: cover, stealth, cornfield, end, caught, title };
 
 /** Composes the named shot (default: the title screen). */
 export function applyShot(game, name) {

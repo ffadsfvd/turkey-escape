@@ -33,6 +33,7 @@ import { createCameraRig } from './camera-rig.js';
 import { createInput } from './input.js';
 import { createAudio } from '../audio/audio.js';
 import { loadSave, writeSave, recordRun, totalStars } from '../save/save.js';
+import { TURKEY_HATS } from '../characters/turkey-hats.js';
 import { PALETTE, addPart, shapes, markerMaterial } from '../world/toon-kit.js';
 
 const MAX_LIVES = 3;
@@ -68,6 +69,17 @@ export function createGame(canvas) {
   auraRing.visible = false;
   auraRing.renderOrder = 1;
   scene.add(auraRing);
+
+  // A roasting platter for the CAUGHT end-screen tableau: Wattles plonked on the tray, outraged.
+  const endPlatter = new THREE.Group();
+  addPart(endPlatter, shapes.cylinder(24), 0xd7dbdf, [1.05, 0.08, 0.72], [0, 0.1, 0], null, { outline: 0.03 });
+  addPart(endPlatter, shapes.torus(0.12), 0xc2c7cc, [1.02, 1.02, 0.7], [0, 0.14, 0], [Math.PI / 2, 0, 0], { outline: 0.02 });
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2;
+    addPart(endPlatter, shapes.sphere(6), PALETTE.olive, [0.08, 0.05, 0.08], [Math.sin(a) * 0.82, 0.16, Math.cos(a) * 0.52], null, { outline: 0 });
+  }
+  endPlatter.visible = false;
+  scene.add(endPlatter);
 
   const hudRoot = document.getElementById('hud-root');
   const hud = createHud(hudRoot);
@@ -311,16 +323,54 @@ export function createGame(canvas) {
     }
   }
 
+  /**
+   * Poses a comic end-of-run tableau around a clear point and frames it into the left of the screen,
+   * so it reads beside the end-screen panel (which sits on the right). On an escape, Wattles bounds
+   * away and Gristle lies face down in the mud; on a catch, Wattles sits outraged on the roasting
+   * platter while Gristle grins over him with knife and fork.
+   */
+  function endTableau(escaped, center) {
+    const cx = center.x;
+    const cz = center.z;
+    const tcs = current.tc.state;
+    if (escaped) {
+      endPlatter.visible = false;
+      tcs.x = cx + 1.0; tcs.z = cz - 0.9; tcs.facing = 2.5; tcs.feet = 0.5;
+      turkeyModel.update(1 / 60, { speed: 7, time, sprinting: true, celebrating: true, lookYaw: -0.5 });
+      placeTurkey();
+      current.farmer.poseForShot({ x: cx - 1.9, z: cz + 1.2, facing: 0.5, state: 'STUNNED', mood: 'calm', action: 'faceplant', speed: 0 }, time);
+      feathers.burst(cx + 1.0, 1.5, cz - 0.9, 10, 3);
+      for (let i = 0; i < 4; i += 1) feathers.update(1 / 60);
+    } else {
+      endPlatter.position.set(cx + 0.6, 0, cz + 0.1);
+      endPlatter.visible = true;
+      tcs.x = cx + 0.6; tcs.z = cz + 0.1; tcs.facing = 1.2; tcs.feet = 0.2;
+      turkeyModel.update(1 / 60, { speed: 0, time, panic: 1, lookYaw: -0.7 });
+      placeTurkey();
+      current.farmer.poseForShot({ x: cx - 1.7, z: cz - 0.2, facing: 0.7, state: 'CAUGHT', mood: 'happy', action: 'feast', fork: true, speed: 0 }, time);
+    }
+    cameraRig.frame([cx + 6.4, 3.3, cz + 6.4], [cx + 2.6, 1.15, cz - 0.4]);
+    view.focusLight(cx, cz);
+  }
+
   function showEndScreen() {
     phase = 'end';
     const stage = current.stage;
     const score = Math.round(current.scoring.score);
     const stars = current.scoring.stars();
+    const prevStars = totalStars(save);
     const isBest = recordRun(save, stage.id, score, stars, endingEscaped);
+    // A hat unlocks when the escape pushes the star total past its threshold.
+    let unlock = null;
     if (endingEscaped) {
+      const newStars = totalStars(save);
+      const gained = TURKEY_HATS.find((hat) => hat.stars > prevStars && hat.stars <= newStars);
+      if (gained) unlock = gained.name;
       save.hat = save.hat; // hats unlock purely by star total; selection persists
       writeSave(save);
     }
+    // Pose the comic payoff behind the panel, around a clear spot (the stage's open spawn area).
+    endTableau(endingEscaped, { x: stage.start.x, z: stage.start.z });
     hudRoot.classList.add('hidden');
     endScreen.show({
       escaped: endingEscaped,
@@ -334,6 +384,7 @@ export function createGame(canvas) {
       breakdown: current.scoring.breakdown(),
       goals: current.scoring.goals.map((goal) => ({ text: goal.text, points: goal.points, done: goal.done, failed: goal.failed, main: Boolean(goal.main) })),
       reason: endingReason,
+      unlock,
       hasNext: current.index < STAGES.length - 1,
     });
     titleScreen.refreshStars();
@@ -759,6 +810,7 @@ export function createGame(canvas) {
       startStage: (index) => startStage(index),
       poseTurkey,
       poseFarmer: (desc) => current.farmer.poseForShot(desc, time),
+      endTableau: (escaped, center) => endTableau(escaped, center),
       activatePower: (id) => powerups.activate(id),
       poseAura: (hex, x, z) => {
         auraRing.visible = true;

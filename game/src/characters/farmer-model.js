@@ -45,9 +45,10 @@ export function createFarmerModel() {
   addPart(apron, shapes.sphere(8), PALETTE.barnRed, [0.1, 0.13, 0.02], [0.13, 0.32, 0.43], null, { outline: 0 });
   addPart(apron, shapes.sphere(8), 0xc27a3a, [0.07, 0.09, 0.02], [-0.11, 0.16, 0.43], null, { outline: 0 });
 
-  // Arms on shoulder pivots; the right hand holds the carving knife.
+  // Arms on shoulder pivots; the right hand holds the carving knife, the left can hold a fork.
   const arms = [];
   let knife = null;
+  let fork = null;
   for (const side of [-1, 1]) {
     const shoulder = new THREE.Group();
     shoulder.position.set(side * 0.46, 0.72, 0);
@@ -71,6 +72,15 @@ export function createFarmerModel() {
       glint.scale.set(0.05, 0.11, 0.02);
       glint.position.set(0.02, 0.07, 0.4);
       knife.add(glint);
+    } else {
+      // A dinner fork in the left hand, hidden until the caught "feast" pose asks for it.
+      fork = new THREE.Group();
+      fork.position.set(0, -0.36, 0.06);
+      elbow.add(fork);
+      addPart(fork, shapes.roundedBox(), PALETTE.woodDark, [0.045, 0.06, 0.16], [0, 0, 0.02], null, { outline: 0.015 });
+      addPart(fork, shapes.box(), PALETTE.steel, [0.055, 0.03, 0.2], [0, 0.01, 0.26], null, { outline: 0.014 });
+      for (const tine of [-1, 0, 1]) addPart(fork, shapes.box(), PALETTE.steel, [0.016, 0.03, 0.16], [tine * 0.03, 0.02, 0.44], null, { outline: 0.008 });
+      fork.visible = false;
     }
     arms.push({ shoulder, elbow });
   }
@@ -194,6 +204,15 @@ export function createFarmerModel() {
         leftArm = -2.6 - Math.sin(time * 12) * 0.3;
         mouthOpen = 1;
         break;
+      case 'feast':
+        // Grinning over his prize: knife and fork raised, leaning back with glee.
+        rightArm = -2.5 + Math.sin(time * 7) * 0.12;
+        leftArm = -2.5 - Math.sin(time * 7) * 0.12;
+        rightElbow = -0.25;
+        leftElbow = -0.25;
+        leanX = -0.12;
+        mouthOpen = 1;
+        break;
       case 'stunned':
         leftArm = Math.sin(time * 9) * 0.6;
         rightArm = -Math.sin(time * 9) * 0.6;
@@ -213,15 +232,16 @@ export function createFarmerModel() {
     head.rotation.y = pose.lookYaw ?? 0;
     mouth.scale.set(0.07, 0.025 + mouthOpen * 0.06, 0.03);
 
-    // Brows: level when calm, raised when curious, a hard V when angry.
+    // Brows: level when calm, raised when curious, a hard V when angry, high and apart when gleeful.
     const mood = pose.mood ?? 'calm';
-    const browTilt = mood === 'angry' ? 0.45 : mood === 'curious' ? -0.2 : 0;
+    const browTilt = mood === 'angry' ? 0.45 : mood === 'curious' ? -0.2 : mood === 'happy' ? -0.4 : 0;
     brows[0].rotation.z = -browTilt;
     brows[1].rotation.z = browTilt;
-    brows[0].position.y = mood === 'curious' ? 0.33 : 0.29;
-    brows[1].position.y = mood === 'curious' ? 0.31 : 0.29;
+    brows[0].position.y = mood === 'curious' ? 0.33 : mood === 'happy' ? 0.35 : 0.29;
+    brows[1].position.y = mood === 'curious' ? 0.31 : mood === 'happy' ? 0.35 : 0.29;
 
     if (knife) knife.visible = pose.armed !== false;
+    if (fork) fork.visible = Boolean(pose.fork);
 
     // Falls: tip over backwards with his boots in the air, then get back up.
     const falling = action === 'slip' || action === 'singed';
@@ -233,6 +253,19 @@ export function createFarmerModel() {
     if (falling) {
       legs[0].rotation.x = -0.9 + Math.sin(time * 18) * 0.5;
       legs[1].rotation.x = -0.6 - Math.sin(time * 18) * 0.5;
+    }
+
+    // Face-plant: flat on his front in the mud, limbs splayed (the comic escaped payoff).
+    if (action === 'faceplant') {
+      fall = 0;
+      body.rotation.x = 1.45;
+      body.position.set(0, 0.12, 0.5);
+      legs[0].rotation.x = 0.7;
+      legs[1].rotation.x = 0.4;
+      arms[0].shoulder.rotation.x = -2.1;
+      arms[1].shoulder.rotation.x = -2.1;
+      head.rotation.x = -0.5;
+      mouth.scale.set(0.07, 0.05, 0.03);
     }
   }
 

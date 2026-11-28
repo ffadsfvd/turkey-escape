@@ -46,7 +46,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
     state: 'PATROL', mood: 'calm',
     detection: 0, distance: 99, speed: 0,
     sightCone: root,
-    action: 'walk', armed: true,
+    action: 'walk', armed: true, fork: false,
   };
 
   let vx = 0;
@@ -442,6 +442,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
       actionT,
       mood: brain.mood,
       armed: brain.armed,
+      fork: brain.fork,
       lookYaw,
     });
   }
@@ -469,6 +470,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
       brain.detection = descriptor.detection ?? 0;
       brain.distance = descriptor.distance ?? 9;
       brain.actionT = descriptor.actionT ?? 0.5;
+      brain.fork = Boolean(descriptor.fork);
       lookYaw = descriptor.lookYaw ?? 0;
       place(1 / 60, {}, time, { speed: descriptor.speed ?? 0 });
       // A screenshot can ask for a brighter sight cone so it reads clearly on the ground.

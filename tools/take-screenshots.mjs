@@ -16,6 +16,7 @@ const SIZING = {
   'stealth': { cssWidth: 1024, cssHeight: 640, deviceScaleFactor: 1.25, settleMs: 650 },
   'cornfield': { cssWidth: 1024, cssHeight: 640, deviceScaleFactor: 1.25, settleMs: 650 },
   'end': { cssWidth: 1280, cssHeight: 800, deviceScaleFactor: 1, settleMs: 650 },
+  'caught': { cssWidth: 1280, cssHeight: 800, deviceScaleFactor: 1, settleMs: 650 },
   'title': { cssWidth: 1280, cssHeight: 800, deviceScaleFactor: 1, settleMs: 900 },
 };
 
