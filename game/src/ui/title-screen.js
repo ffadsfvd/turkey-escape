@@ -15,7 +15,7 @@ function button(label, parent, onClick) {
 }
 
 export function createTitleScreen(root, options) {
-  const { audio, save, facts, stages, onStart } = options;
+  const { audio, save, facts, stages, onStart, onEquip } = options;
   root.innerHTML = '';
   const panel = document.createElement('div');
   panel.className = 'title-panel';
@@ -92,13 +92,32 @@ export function createTitleScreen(root, options) {
         <li><b>Shift</b> — sprint (drains stamina)</li>
         <li><b>Space</b> — flap over fences and pots (tap again for a second flap)</li>
         <li><b>J</b> — dodge roll (brief invulnerability, beats the knife)</li>
-        <li><b>E</b> — hide in hay, pumpkins, sacks or under the table</li>
-        <li><b>Q</b> — throw a corn cob to send Gristle the wrong way</li>
+        <li><b>E</b> — hide in hay, corn, pumpkins, sacks or under the table</li>
+        <li><b>Q</b> — throw a corn cob to send Gristle (and his hound) the wrong way</li>
         <li><b>Esc / P</b> — pause</li>
       </ul>
       <p>Watch his cone of sight and his mood: <b>?</b> means he heard you, <b>!</b> means he has seen you.</p>`;
-    const back = button('Back', sub, showHowTo._back ?? showMain);
+    const back = button('Back', sub, showMain);
     setNav([back]);
+  }
+
+  function showWardrobe() {
+    menu.classList.add('hidden');
+    sub.classList.remove('hidden');
+    const have = totalStars(save);
+    sub.innerHTML = `<h2>Wardrobe</h2><p>Earn stars to unlock hats for Wattles. You have ${have} ★.</p>`;
+    const buttons = TURKEY_HATS.map((hat) => {
+      const unlocked = have >= hat.stars;
+      const equipped = save.hat === hat.id;
+      const label = unlocked
+        ? `${equipped ? '● ' : '○ '}${hat.name}`
+        : `${hat.name} — needs ${hat.stars} ★`;
+      const node = button(label, sub, () => { if (unlocked) { onEquip(hat.id); showWardrobe(); } });
+      node.disabled = !unlocked;
+      return node;
+    });
+    const back = button('Back', sub, showMain);
+    setNav([...buttons, back]);
   }
 
   function soundLabel() {
@@ -107,13 +126,14 @@ export function createTitleScreen(root, options) {
 
   const newRun = button('New run', menu, () => onStart(0));
   const stageSelect = button('Stage select', menu, showStages);
+  const wardrobe = button('Wardrobe', menu, showWardrobe);
   const howTo = button('How to play', menu, showHowTo);
   const sound = button(soundLabel(), menu, () => {
     audio.setMuted(!audio.isMuted());
     save.settings.muted = audio.isMuted();
     sound.textContent = soundLabel();
   });
-  const mainButtons = [newRun, stageSelect, howTo, sound];
+  const mainButtons = [newRun, stageSelect, wardrobe, howTo, sound];
 
   return {
     show() {

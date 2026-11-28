@@ -29,12 +29,23 @@ async function main() {
     const phase = await session.evaluate('window.__game.phase');
     return `phase=${phase}`;
   });
+  await check('wardrobe opens from the title', `${BASE}/`, async () => {
+    const info = await session.evaluate(`(() => {
+      const btn = [...document.querySelectorAll('#title-screen .menu-btn')].find(b => b.textContent.includes('Wardrobe'));
+      if (!btn) return 'no wardrobe button';
+      btn.click();
+      const sub = document.querySelector('#title-screen .title-sub');
+      return sub && sub.textContent.includes('Wardrobe') && sub.querySelectorAll('.menu-btn').length >= 6 ? 'wardrobe shown' : 'wardrobe empty';
+    })()`);
+    if (info !== 'wardrobe shown') throw new Error(info);
+    return info;
+  });
   await check('cover', `${BASE}/?shot=cover`, async () => {
     const info = await session.evaluate('JSON.stringify({phase: window.__game.phase, stage: window.__game.shot.current.stage.id, score: Math.round(window.__game.shot.current.scoring.score)})');
     return info;
   });
-  await check('stealth', `${BASE}/?shot=stealth`, async () => {
-    const info = await session.evaluate('JSON.stringify({phase: window.__game.phase, stage: window.__game.shot.current.stage.id, hidden: window.__game.shot.current.tc.state.hidden})');
+  await check('cornfield', `${BASE}/?shot=cornfield`, async () => {
+    const info = await session.evaluate('JSON.stringify({phase: window.__game.phase, stage: window.__game.shot.current.stage.id, hidden: window.__game.shot.current.tc.state.hidden, hound: !!window.__game.shot.current.hound})');
     return info;
   });
   await check('end', `${BASE}/?shot=end`, async () => {

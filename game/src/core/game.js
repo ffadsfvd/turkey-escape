@@ -55,7 +55,9 @@ export function createGame(canvas) {
   const hudRoot = document.getElementById('hud-root');
   const hud = createHud(hudRoot);
   const titleScreen = createTitleScreen(document.getElementById('title-screen'), {
-    audio, save, facts, stages: STAGES, onStart: (index) => startRun(index),
+    audio, save, facts, stages: STAGES,
+    onStart: (index) => startRun(index),
+    onEquip: (id) => { save.hat = id; writeSave(save); turkeyModel.setHat(id); },
   });
   const pauseMenu = createPauseMenu(document.getElementById('pause-menu'), {
     audio, save,
