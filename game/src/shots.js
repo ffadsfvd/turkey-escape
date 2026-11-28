@@ -42,8 +42,9 @@ function cover(game) {
   r.pots.update(1 / 60, t);
   s.setTime(t);
 
-  // A carving knife big in mid-air between the oven and the turkey, tumbling behind its streak.
-  r.knives.poseForShot({ x: -6.4, y: 1.6, z: -40.9, dirX: 1, dirZ: -0.05, scale: 1.5, spin: 0.15 });
+  // A carving knife big in mid-air between Gristle and the turkey, flying blade-first at the turkey
+  // behind its motion streak, at mid-height so it reads clearly as the hazard (not lost in the fire).
+  r.knives.poseForShot({ x: -5.4, y: 1.35, z: -41.9, dirX: 1, dirZ: 0.15, scale: 1.8, spin: 0.15 });
 
   // Flying feathers off the turkey for comic panic (seeded, so the scene is deterministic).
   s.feathers.clear();
