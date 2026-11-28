@@ -450,4 +450,27 @@ export const KITCHEN_PROPS = {
     ctx.group.add(group);
     if ((prop.y ?? 0) < 0.3 && r >= 0.3) ctx.collision.addCircle(prop.x, prop.z, r * 0.95, r * 1.6, { sight: false, tag: 'low' });
   },
+
+  /**
+   * A slatted wooden produce crate (S4), filled with apples, potatoes or corn: a waist-high block the
+   * turkey can flap over or weave round, and that Gristle and Biscuit must path around. Its collider
+   * matches the box. Used in the larder, the laundry, the coop yard and the kitchen garden.
+   */
+  crate(prop, ctx) {
+    const group = new THREE.Group();
+    const s = prop.s ?? 0.9;
+    addPart(group, shapes.box(), 0xc4955a, [s, s * 0.92, s], [0, s * 0.46, 0], null, { outline: 0.035 });
+    for (const y of [0.18, 0.5, 0.82]) {
+      addPart(group, shapes.box(), 0x8a5a32, [s + 0.03, s * 0.08, s + 0.03], [0, s * 0.92 * y, 0], null, { outline: 0 });
+    }
+    const fill = { apples: PALETTE.barnRed, potatoes: 0xb08a5a, corn: PALETTE.gold, squash: PALETTE.pumpkin }[prop.fill ?? 'apples'];
+    for (let index = 0; index < 5; index += 1) {
+      const a = index * 1.37;
+      addPart(group, shapes.sphere(8), fill, [s * 0.16, s * 0.14, s * 0.16], [Math.cos(a) * s * 0.24, s * 0.95, Math.sin(a) * s * 0.24], null, { outline: 0.015 });
+    }
+    group.position.set(prop.x, 0, prop.z);
+    ctx.group.add(group);
+    ctx.collision.addBox(prop.x, prop.z, s, s, s * 0.95, { sight: false, tag: 'counter' });
+    if (prop.name) ctx.landmark(prop.x, prop.z, prop.name);
+  },
 };

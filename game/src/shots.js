@@ -60,7 +60,7 @@ function cover(game) {
   const sc = r.scoring;
   sc.pickCorn(); sc.pickCorn(); sc.pickCorn();
   sc.bump('knivesDodged', 2);
-  sc.bump('potsHopped', 2);
+  sc.bump('potsHopped', 3);
   sc.bump('powerups');
   sc.closeCall(160); sc.closeCall(160); sc.closeCall(160);
   s.setLives(2);

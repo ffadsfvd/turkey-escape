@@ -1,19 +1,21 @@
-// The last stage, the Kitchen: the oven is preheated for Wattles. Two ovens blast heat across the
-// aisles on a clear count, pots roll across the floor, butter on the tiles, and Gristle throws the
-// carving knife and rearms at the knife block. Hide under the table or behind the flour sacks; the
-// back door to freedom is at the far end.
+// The last stage, the Kitchen: the oven is preheated for Wattles. He comes in through the larder,
+// where pots tumble off the bench into one aisle and Biscuit sniffs the sack store in the other (a
+// choice: hop the pots and skate the lard, or sneak the long way past the hound). Then the kitchen
+// proper: two ovens blast heat across the aisles on a clear count, pots roll across the floor,
+// butter on the tiles, and Gristle throws the carving knife and rearms at the knife block. Hide
+// under the table or behind the flour sacks; the back door to freedom is at the far end.
 
 export const KITCHEN_STAGE = {
   id: 'kitchen',
   name: 'The Kitchen',
   place: 'the kitchen',
   theme: 'kitchen',
-  intro: 'The oven is preheated for you. Dodge the knife, mind the blasts, out the back door!',
-  bounds: { minX: -11, maxX: 11, minZ: -47, maxZ: 2.5 },
-  start: { x: -6.5, z: 0.5, facing: Math.PI },
+  intro: 'Through the larder (hop the pots or sneak past Biscuit), then dodge the knife and the oven blasts, out the back door!',
+  bounds: { minX: -11, maxX: 11, minZ: -47, maxZ: 27 },
+  start: { x: -6.5, z: 25, facing: Math.PI },
   exit: { x: 0, z: -45.6, w: 3.2, label: 'the back door' },
   endScene: { x: 0, z: -9 },
-  par: 70,
+  par: 92,
   stars: [2000, 3600, 5000],
   farmer: {
     x: 4, z: -22, facing: 0,
@@ -24,20 +26,47 @@ export const KITCHEN_STAGE = {
     throwCooldown: 3.4,
     lungeReach: 2.5,
   },
+  // Biscuit starts on his beat in the larder's sack store, then roams on into the kitchen and back.
   hound: {
-    x: 7.5, z: -20, facing: Math.PI,
-    patrol: [[7, -14], [-5, -18], [6, -33], [-6, -35]],
+    x: 6, z: 19, facing: Math.PI,
+    patrol: [[6, 21], [2.6, 12], [6, 4], [6, -14], [-5, -18], [-3, -4], [3, 8], [8.4, 15]],
     speed: 4.3,
     smell: 6.8,
   },
   props: [
     { type: 'floor', pattern: 'tiles' },
-    { type: 'wall', x1: -11, z1: 2.5, x2: -11, z2: -47 },
-    { type: 'wall', x1: 11, z1: 2.5, x2: 11, z2: -47 },
+    { type: 'wall', x1: -11, z1: 27, x2: -11, z2: -47 },
+    { type: 'wall', x1: 11, z1: 27, x2: 11, z2: -47 },
     { type: 'wall', x1: -11, z1: -47, x2: -1.6, z2: -47 },
     { type: 'wall', x1: 1.6, z1: -47, x2: 11, z2: -47 },
+    // The larder (S4): Wattles slips in from the farmhouse through the door at the south-west.
+    { type: 'wall', x1: -11, z1: 27, x2: -8.5, z2: 27, cut: true },
+    { type: 'wall', x1: -4.5, z1: 27, x2: 11, z2: 27, cut: true },
+    // The larder's long bench splits it into two aisles: the pot run (west) where pans tumble off the
+    // bench and roll across, ending in a lard spill by the west door; and the sack store (east), the
+    // long way round past hiding spots, where Biscuit sniffs about.
+    { type: 'counter', x: -1.2, z: 13.5, w: 1.4, d: 13, name: 'the larder bench' },
+    { type: 'gourd', x: -1.2, z: 16.5, y: 1.02, r: 0.26, color: 0xe8731c },
+    { type: 'gourd', x: -1.1, z: 10.2, y: 1.02, r: 0.22, color: 0xd9b24a },
+    { type: 'shelf', x: -10.2, z: 22.6, name: 'the jam shelf' },
+    { type: 'crate', x: -10.1, z: 17.6, fill: 'apples', name: 'the apple crate' },
+    { type: 'crate', x: -10.1, z: 12, fill: 'potatoes', name: 'the potato crate' },
+    { type: 'shelf', x: -10.2, z: 6.8, name: 'the pickle shelf' },
+    { type: 'potrack', x: -6, z: 12, y: 3.2, w: 2.6, rot: 0.1 },
+    { type: 'basket', x: -9.4, z: 25.4, name: 'the corn basket' },
+    { type: 'barrel', x: 9.8, z: 25.2, name: 'the cider barrel' },
+    { type: 'sacks', x: 8.4, z: 21.6, name: 'the flour sacks' },
+    { type: 'table', x: 4.6, z: 15.6, w: 3.2, d: 2.0, name: 'the pickling table' },
+    { type: 'crate', x: 9.6, z: 12.4, fill: 'squash', name: 'the squash crate' },
+    { type: 'crate', x: 5.2, z: 9.6, fill: 'corn', name: 'the corn crate' },
+    { type: 'sacks', x: 1.8, z: 6.4, name: 'the oat sacks' },
+    { type: 'shelf', x: 10.2, z: 5.2, name: 'the preserves shelf' },
+    { type: 'window', x: 11, z: 17.5, facing: 'west' },
+    // The larder wall into the kitchen, with a west door (end of the pot run) and an east door (end
+    // of the sack store). Waist-high, like the farmhouse's half-wall: a bold turkey can flap it.
     { type: 'wall', x1: -11, z1: 2.5, x2: -8.5, z2: 2.5, cut: true },
-    { type: 'wall', x1: -4.5, z1: 2.5, x2: 11, z2: 2.5, cut: true },
+    { type: 'wall', x1: -4.5, z1: 2.5, x2: 3.5, z2: 2.5, cut: true },
+    { type: 'wall', x1: 7.5, z1: 2.5, x2: 11, z2: 2.5, cut: true },
     { type: 'backDoor', x: 0, z: -47, w: 3.2, name: 'the back door' },
     { type: 'window', x: -6, z: -47, name: 'the kitchen window' },
     { type: 'window', x: 6, z: -47 },
@@ -79,14 +108,20 @@ export const KITCHEN_STAGE = {
     { type: 'potLane', z: -39.6, fromX: -9.2, toX: 9.5, period: 4.2, offset: 2.6 },
     { type: 'slick', x: -3.5, z: -27, r: 1.5 },
     { type: 'slick', x: 4.5, z: -38, r: 1.3 },
+    // The larder's pot run (S4): pans tumble off the bench and roll west, then back east, on a steady
+    // beat, and a lard spill waits by the west door. (Listed after the kitchen's lanes so the shot
+    // scenes keep addressing those by index.)
+    { type: 'potLane', z: 15.2, fromX: -2.4, toX: -10.3, period: 3.8, offset: 0.4 },
+    { type: 'potLane', z: 9.6, fromX: -10.3, toX: -2.4, period: 3.4, offset: 1.9 },
+    { type: 'slick', x: -6.4, z: 4.9, r: 1.3 },
   ],
-  pickups: [[-7.5, -6], [5.5, -12], [-6.5, -22], [7, -27.5], [-2, -34.5], [-6.5, -42]],
+  pickups: [[-8.6, 19.8], [-4.6, 12.4], [2.6, 19], [8.2, 9], [-7.5, -6], [5.5, -12], [-6.5, -22], [7, -27.5], [-2, -34.5], [-6.5, -42]],
   powerups: [[-6, -31, 'dash']],
   goals: [
     { id: 'escape', text: 'Out the back door', points: 1000, main: true },
     { id: 'dodge', text: 'Dodge 3 carving knives', points: 450, stat: 'knivesDodged', target: 3 },
     { id: 'roast', text: 'Lure Gristle into an oven blast', points: 600, stat: 'farmerSinged', target: 1 },
-    { id: 'hop', text: 'Hop over 2 rolling pots', points: 250, stat: 'potsHopped', target: 2 },
+    { id: 'hop', text: 'Hop over 3 rolling pots', points: 300, stat: 'potsHopped', target: 3 },
     { id: 'power', text: 'Grab the golden corn', points: 250, stat: 'powerups', target: 1 },
     { id: 'clean', text: 'Lose no lives', points: 500, stat: 'hits', never: true },
   ],

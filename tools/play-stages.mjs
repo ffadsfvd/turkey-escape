@@ -19,7 +19,7 @@ async function runStage(session, index) {
   let stuck = 0;
   let jink = 0;
   let jinkDir = 1;
-  for (let i = 0; i < 165 && phase === 'playing'; i += 1) {
+  for (let i = 0; i < 240 && phase === 'playing'; i += 1) {
     const st = JSON.parse(await session.evaluate(`(() => { const c = window.__game.shot.current; const s = c.tc.state; const f = c.farmer.brain; const h = c.hound ? c.hound.brain : null; const fd = f.distance; const hd = h ? h.distance : 99; const near = Math.min(fd, hd); const t = (h && hd < fd) ? h : f; return JSON.stringify({x: s.x, z: s.z, stamina: s.stamina, airborne: s.airborne, near, tx: t.x, tz: t.z, knife: c.knives.anyActive}); })()`));
     for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) await session.keyUp(k);
     const towardExitX = st.x < stage.exit.x - 0.5 ? 1 : st.x > stage.exit.x + 0.5 ? -1 : 0;
@@ -71,6 +71,11 @@ async function runStage(session, index) {
 }
 
 async function main() {
+  // Optional filters: --stages=1,3 plays only those stage indices; --difficulty=easy|normal|hard
+  // saves that difficulty in the game's settings before each stage (default: the game's Normal).
+  const arg = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) ?? '').split('=')[1];
+  const only = arg('stages') ? arg('stages').split(',').map(Number) : [0, 1, 2, 3, 4];
+  const difficulty = arg('difficulty');
   const server = spawn('node', ['serve.ts'], { stdio: 'ignore' });
   await sleep(700);
   const results = [];
@@ -80,19 +85,25 @@ async function main() {
   // Each stage runs in its own fresh browser session: a single long-lived Chrome process warms up
   // and skews the later stages (the treeline, the hardest sprint, would stall), so isolating stages
   // keeps the gate a fair "can a competent player escape this stage" check.
-  for (let index = 0; index < 5; index += 1) {
+  for (const index of only) {
     const session = await openSession({ width: 1280, height: 800 });
     await session.navigate(`${BASE}/`, { settleMs: 800 });
+    if (difficulty) {
+      await session.evaluate(`(() => { const k = 'unbasted.save.v2'; const s = JSON.parse(localStorage.getItem(k) || '{}'); s.settings = { ...(s.settings || {}), difficulty: '${difficulty}' }; localStorage.setItem(k, JSON.stringify(s)); })()`);
+      await session.navigate(`${BASE}/`, { settleMs: 800 });
+    }
     // A person may need a few tries on the harder stages; a stage passes if it escapes within five
     // attempts, and fails only if it is never escapable across them. This proves "escapable by a
     // person" without being hostage to the crude bot's unlucky run on a stealth or hazard stage.
     let result = null;
+    let tries = 0;
     for (let attempt = 0; attempt < 5; attempt += 1) {
+      tries = attempt + 1;
       result = await runStage(session, index);
       if (result.escaped) break;
       await session.navigate(`${BASE}/`, { settleMs: 600 });
     }
-    ok(`stage ${index} (${result.id}) ESCAPED`, result.escaped, `escaped=${result.escaped} phase=${result.phase} score=${result.score} stars=${result.stars}`);
+    ok(`stage ${index} (${result.id}) ESCAPED`, result.escaped, `escaped=${result.escaped} phase=${result.phase} score=${result.score} stars=${result.stars} tries=${tries}`);
     consoleErrors.push(...session.consoleErrors);
     await session.close();
   }
