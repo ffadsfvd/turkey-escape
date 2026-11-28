@@ -140,6 +140,10 @@ export function createGame(canvas) {
   let wasHunting = false;
   let chaseShoutTimer = 0;
   let dinnerPhase = 0;
+  // A recording of the run for the end-screen "what happened" chart: the farmer's gap over time and
+  // marks for the key beats (spotted, hit, close call, knife dodged, hidden).
+  const runLog = { samples: [], events: [] };
+  let runSampleTimer = 0;
 
   function disposeStage(runtime) {
     if (!runtime) return;
@@ -199,6 +203,9 @@ export function createGame(canvas) {
     wasHunting = false;
     chaseShoutTimer = 0;
     dinnerPhase = 0;
+    runLog.samples.length = 0;
+    runLog.events.length = 0;
+    runSampleTimer = 0;
 
     placeTurkey();
     farmer.update(1 / 60, farmerWorld());
@@ -287,6 +294,7 @@ export function createGame(canvas) {
     const s = current.tc.state;
     if (grace > 0 || s.dodging || s.hidden || phase !== 'playing') return;
     lives -= 1;
+    logEvent('hit');
     grace = 1.5;
     current.scoring.bump('hits');
     current.scoring.breakStreak();
@@ -303,6 +311,7 @@ export function createGame(canvas) {
     const s = current.tc.state;
     if (grace > 0 || s.dodging || s.hidden || phase !== 'playing') return;
     lives -= 1;
+    logEvent('hit');
     current.scoring.breakStreak();
     feathers.burst(s.x, 0.9, s.z, 16, 4);
     audio.play('hit');
@@ -398,6 +407,19 @@ export function createGame(canvas) {
     // Pose the comic payoff behind the panel, around a clear spot (the stage's open spawn area).
     endTableau(endingEscaped, { x: stage.start.x, z: stage.start.z });
     hudRoot.classList.add('hidden');
+    // Badges earned this run, with our own names.
+    const st = current.scoring.stats;
+    const badgeDefs = [
+      { name: 'Ghost', when: endingEscaped && st.spotted === 0 },
+      { name: 'Untouched', when: endingEscaped && st.hits === 0 },
+      { name: 'Daredevil', when: current.scoring.closeCalls >= 5 },
+      { name: 'Beat the Bell', when: current.scoring.beatDinner },
+      { name: 'Gristle Flambé', when: st.farmerSinged > 0 },
+      { name: 'Blade Dancer', when: st.knivesDodged >= 3 },
+      { name: 'Banana Peel', when: st.farmerSlips > 0 },
+      { name: 'Forager', when: st.corn >= 5 },
+    ];
+    const badges = badgeDefs.filter((b) => b.when).map((b) => b.name);
     endScreen.show({
       escaped: endingEscaped,
       stageName: stage.name,
@@ -411,6 +433,8 @@ export function createGame(canvas) {
       goals: current.scoring.goals.map((goal) => ({ text: goal.text, points: goal.points, done: goal.done, failed: goal.failed, main: Boolean(goal.main) })),
       reason: endingReason,
       unlock,
+      badges,
+      runLog: { samples: runLog.samples.slice(), events: runLog.events.slice() },
       hasNext: current.index < STAGES.length - 1,
     });
     titleScreen.refreshStars();
@@ -458,6 +482,11 @@ export function createGame(canvas) {
     farmerSayCooldown = seconds + 0.3;
   }
 
+  /** Records a beat on the run timeline for the end-screen chart. */
+  function logEvent(type) {
+    if (current && runLog.events.length < 48) runLog.events.push({ t: current.scoring.time, type });
+  }
+
   function updatePlaying(dt) {
     const stage = current.stage;
     const { tc, farmer, ovens, pots, ground, knives, scoring } = current;
@@ -499,7 +528,7 @@ export function createGame(canvas) {
     if (turkeyEvents.footstep) audio.play('step');
     if (turkeyEvents.jumped) { audio.play('flap'); feathers.burst(s.x, 0.95, s.z, 3, 2.2); }
     if (turkeyEvents.dodged) audio.play('dodge');
-    if (turkeyEvents.hid) { audio.play('hide'); turkeyBubble.hide(); }
+    if (turkeyEvents.hid) { audio.play('hide'); turkeyBubble.hide(); logEvent('hidden'); }
     if (turkeyEvents.threwCorn) doThrow(turkeyEvents.threwCorn);
     if (control.mouse.clicked) {
       const point = groundPointFromMouse(control.mouse);
@@ -526,6 +555,7 @@ export function createGame(canvas) {
       audio.play('alert');
       farmerSay('spot', 1.7);
       scoring.bump('spotted');
+      logEvent('spotted');
       hud.callout('SPOTTED!', 'bad', 1100);
       s.spottedFlash = 0.5;
       // With a hound in the stage, Gristle whistles it in to help run the turkey down.
@@ -615,6 +645,7 @@ export function createGame(canvas) {
         const pts = scoring.closeCall(160);
         hud.callout(`KNIFE DODGED  +${pts}`, 'good', 1100);
         audio.play('closeCall');
+        logEvent('knife');
         cameraRig.addShake(0.3);
         closeCallCooldown = 0.8;
       }
@@ -669,6 +700,7 @@ export function createGame(canvas) {
       const pts = scoring.closeCall(140);
       hud.callout(`CLOSE CALL  +${pts}`, 'good', 1000);
       audio.play('closeCall');
+      logEvent('close');
       closeCallCooldown = 1.6;
     }
     prevFarmerDist = dist;
@@ -703,6 +735,13 @@ export function createGame(canvas) {
     if (chasing && chaseShoutTimer <= 0) { farmerSay('chase', 1.5); chaseShoutTimer = 3.4 + Math.random() * 2; }
     if (wasHunting && !chasing && farmer.brain.state !== 'STUNNED') farmerSay('lose', 1.7);
     wasHunting = chasing;
+
+    // Sample the farmer's gap for the end-screen "what happened" chart.
+    runSampleTimer -= dt;
+    if (runSampleTimer <= 0) {
+      if (runLog.samples.length < 260) runLog.samples.push({ t: scoring.time, gap: Math.min(30, dist) });
+      runSampleTimer = 0.2;
+    }
 
     // Camera and light.
     cameraRig.setOffset(0, 9.5, 12.5);

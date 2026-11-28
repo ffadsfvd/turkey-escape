@@ -494,6 +494,7 @@ html, body {
   width: min(40em, 54vw);
   margin-right: 3vw;
   max-height: 94vh;
+  overflow-y: auto;
   box-shadow: 0 1em 3em rgba(0, 0, 0, 0.6), 0 0 6em rgba(242, 162, 58, 0.25);
 }
 .end-panel.win { border-color: var(--good); }
@@ -523,6 +524,28 @@ html, body {
 .end-row { display: flex; justify-content: space-between; padding: 0.14em 0; border-bottom: 0.06em dashed rgba(242, 162, 58, 0.3); }
 .end-row.best { color: var(--good); border-bottom: none; font-weight: 700; margin-top: 0.2em; }
 .end-row.unlock { color: var(--warn); border-bottom: none; font-weight: 700; }
+.end-chart { margin: 0.2em auto 0.5em; max-width: 30em; }
+.end-chart-cap { font-size: clamp(11px, 1.5vmin, 16px); letter-spacing: 0.1em; color: var(--amber); font-weight: 700; margin-bottom: 0.2em; }
+.end-chart-canvas { width: 100%; height: auto; border-radius: 0.4em; border: 0.1em solid rgba(242, 162, 58, 0.4); display: block; }
+.end-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em; font-size: clamp(10px, 1.3vmin, 14px); margin-top: 0.25em; }
+.end-chart-legend .lg { font-weight: 700; }
+.end-chart-legend .spotted { color: #ff5a46; }
+.end-chart-legend .knife { color: #ffd23f; }
+.end-chart-legend .close { color: #7cf08a; }
+.end-chart-legend .hidden { color: #6bd0e0; }
+.end-chart-legend .hit { color: #e2726a; }
+.end-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; margin: 0.2em 0 0.6em; }
+.end-badge {
+  font-weight: 800;
+  font-size: clamp(12px, 1.7vmin, 19px);
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--gold), var(--amber));
+  border: 0.12em solid var(--cream);
+  border-radius: 1em;
+  padding: 0.14em 0.8em;
+  box-shadow: 0 0.15em 0.5em rgba(0, 0, 0, 0.4);
+}
 .end-buttons { display: flex; flex-direction: column; align-items: stretch; max-width: 24em; margin: 0 auto; }
 .end-buttons .menu-btn { text-align: center; font-size: clamp(17px, 2.6vmin, 30px); padding: 0.5em 1em; }
 

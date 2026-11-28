@@ -113,6 +113,11 @@ function endShot(game, escaped) {
   const center = escaped ? { x: 0, z: -26 } : { x: 0, z: -9 };
   s.endTableau(escaped, center);
   s.render();
+  const sampleLog = (n, fn, events) => {
+    const samples = [];
+    for (let t = 0; t <= n; t += 1) samples.push({ t, gap: fn(t) });
+    return { samples, events };
+  };
   if (escaped) {
     s.endScreenSample({
       escaped: true,
@@ -128,10 +133,15 @@ function endShot(game, escaped) {
         { label: 'Goals cleared', value: 3040 },
         { label: 'Corn pecked', value: 240 },
         { label: 'Close calls (x5)', value: 1260 },
-        { label: 'Time bonus', value: 950 },
+        { label: 'Beat the dinner bell', value: 950 },
       ],
       reason: '',
       unlock: 'Buckle hat',
+      badges: ['Beat the Bell', 'Blade Dancer', 'Daredevil'],
+      runLog: sampleLog(30, (t) => Math.max(2.2, 7 + Math.sin(t * 0.5) * 3 + t * 0.05), [
+        { t: 4, type: 'spotted' }, { t: 8, type: 'knife' }, { t: 12, type: 'close' },
+        { t: 16, type: 'hidden' }, { t: 21, type: 'knife' }, { t: 26, type: 'close' },
+      ]),
       hasNext: false,
     });
   } else {
@@ -152,6 +162,11 @@ function endShot(game, escaped) {
         { label: 'Time bonus', value: 500 },
       ],
       reason: 'Cornered by the stove, 3 m from the back door.',
+      badges: ['Daredevil', 'Blade Dancer'],
+      runLog: sampleLog(34, (t) => Math.max(0.5, 9 - t * 0.18 + Math.sin(t * 0.7) * 2.4), [
+        { t: 5, type: 'spotted' }, { t: 9, type: 'close' }, { t: 14, type: 'knife' },
+        { t: 18, type: 'hidden' }, { t: 24, type: 'close' }, { t: 30, type: 'hit' }, { t: 34, type: 'hit' },
+      ]),
       hasNext: true,
     });
   }
