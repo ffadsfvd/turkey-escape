@@ -1,0 +1,647 @@
+// The game itself: it owns the renderer, the state machine (title, playing, paused, ending, end),
+// and the stage lifecycle, and wires the turkey controller, the farmer brain, the hazards, scoring,
+// the HUD, the menus, audio and effects together each frame. updatePlaying reads the controller and
+// brain, resolves their events into hits, close calls, slips, dodges and goals, drives the camera and
+// the key light, and refreshes the HUD; the shot API composes the deterministic screenshot scenes.
+import * as THREE from 'three';
+import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
+import { createRenderer } from './renderer.js';
+import { createCameraRig } from './camera-rig.js';
+import { createInput } from './input.js';
+import { createScoring } from './scoring.js';
+import { createAudio } from '../audio/audio.js';
+import { loadSave, writeSave, recordRun, totalStars } from '../save/save.js';
+import { STAGES, stageAt, catalogFacts } from '../stages/stage-catalog.js';
+import { buildStage } from '../world/stage-builder.js';
+import { createTurkeyController } from '../player/turkey-controller.js';
+import { createFarmerBrain } from '../ai/farmer-brain.js';
+import { createTurkeyModel } from '../characters/turkey-model.js';
+import { createFarmerModel } from '../characters/farmer-model.js';
+import { createAlertBubble } from '../characters/alert-bubbles.js';
+import { createOvens } from '../hazards/oven.js';
+import { createRollingPots } from '../hazards/rolling-pots.js';
+import { createKnives } from '../hazards/carving-knife.js';
+import { createGroundHazards } from '../hazards/ground-hazards.js';
+import { createFeatherSystem } from '../effects/feathers.js';
+import { createHud } from '../hud/hud.js';
+import { createTitleScreen } from '../ui/title-screen.js';
+import { createPauseMenu } from '../ui/pause-menu.js';
+import { createEndScreen } from '../ui/end-screen.js';
+
+const MAX_LIVES = 3;
+const FARMER_MODE = { PATROL: 'patrol', SUSPICIOUS: 'search', SEARCH: 'search', CHASE: 'chase', CORNER: 'chase', STUNNED: 'dazed', CAUGHT: 'chase' };
+
+export function createGame(canvas) {
+  const view = createRenderer(canvas);
+  const { scene, camera } = view;
+  const cameraRig = createCameraRig(camera);
+  const input = createInput(canvas);
+  const save = loadSave();
+  const audio = createAudio(save.settings);
+  const facts = catalogFacts();
+
+  const turkeyModel = createTurkeyModel();
+  const farmerModel = createFarmerModel();
+  scene.add(turkeyModel.root);
+  scene.add(farmerModel.root);
+  const turkeyBubble = createAlertBubble(2.3, 0.85);
+  const farmerBubble = createAlertBubble(2.95, 1.0);
+  turkeyModel.root.add(turkeyBubble.sprite);
+  farmerModel.root.add(farmerBubble.sprite);
+  const feathers = createFeatherSystem(scene);
+
+  const hudRoot = document.getElementById('hud-root');
+  const hud = createHud(hudRoot);
+  const titleScreen = createTitleScreen(document.getElementById('title-screen'), {
+    audio, save, facts, stages: STAGES, onStart: (index) => startRun(index),
+  });
+  const pauseMenu = createPauseMenu(document.getElementById('pause-menu'), {
+    audio, save,
+    onResume: () => resume(),
+    onRestart: () => { pauseMenu.hide(); startStage(current.index); },
+    onQuit: () => { pauseMenu.hide(); goToTitle(); },
+  });
+  const endScreen = createEndScreen(document.getElementById('end-screen'), {
+    audio,
+    onNext: () => { endScreen.hide(); startStage(Math.min(STAGES.length - 1, current.index + 1)); },
+    onRestart: () => { endScreen.hide(); startStage(current.index); },
+    onQuit: () => { endScreen.hide(); goToTitle(); },
+  });
+
+  let phase = 'title';
+  let time = 0;
+  let current = null;
+  let scriptedInput = null;
+  let lives = MAX_LIVES;
+  let grace = 0;
+  let endingTimer = 0;
+  let endingEscaped = false;
+  let endingReason = '';
+  const decoys = [];
+  const thrownCorn = [];
+  let prevFarmerDist = 99;
+  let closeCallCooldown = 0;
+  let singeCooldown = 0;
+  let pendingReveal = false;
+  const hidePass = { armed: false };
+  let farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
+
+  function disposeStage(runtime) {
+    if (!runtime) return;
+    scene.remove(runtime.built.root);
+    runtime.built.groundTexture?.dispose();
+    runtime.knives.clear();
+  }
+
+  function loadStage(index) {
+    disposeStage(current);
+    const stage = stageAt(index);
+    const built = buildStage(stage);
+    scene.add(built.root);
+    view.setTheme(stage.theme);
+
+    const tc = createTurkeyController({ collision: built.collision, hidingSpots: built.hidingSpots }, turkeyModel);
+    tc.reset(stage.start);
+    const farmer = createFarmerBrain(stage, built.collision, built.pathFinder, farmerModel, built.hidingSpots);
+    built.root.add(farmer.brain.sightCone);
+    const ovens = createOvens(stage, built.root, built.collision);
+    const pots = createRollingPots(stage, built.root);
+    const ground = createGroundHazards(stage, built.root, built.collision);
+    const knives = createKnives(built.root, built.collision);
+    const scoring = createScoring(stage);
+    turkeyModel.setHat(save.hat);
+
+    const initialDist = Math.hypot(stage.start.x - stage.exit.x, stage.start.z - stage.exit.z);
+    current = { index, stage, built, tc, farmer, ovens, pots, ground, knives, scoring, initialDist };
+    lives = MAX_LIVES;
+    grace = 0;
+    decoys.length = 0;
+    thrownCorn.length = 0;
+    prevFarmerDist = 99;
+    closeCallCooldown = 0;
+    singeCooldown = 0;
+    pendingReveal = false;
+    hidePass.armed = false;
+    farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
+
+    placeTurkey();
+    farmer.update(1 / 60, farmerWorld());
+    hud.setStage(stage);
+    hud.setLives(MAX_LIVES);
+    return current;
+  }
+
+  function startStage(index) {
+    loadStage(index);
+    titleScreen.hide();
+    pauseMenu.hide();
+    endScreen.hide();
+    hudRoot.classList.remove('hidden');
+    audio.resume();
+    audio.startMusic();
+    input.setEnabled(true);
+    phase = 'playing';
+    time = 0;
+    hud.callout(current.stage.name, 'warn', 1400);
+  }
+
+  function startRun(index) {
+    startStage(index);
+  }
+
+  function goToTitle() {
+    phase = 'title';
+    input.setEnabled(false);
+    audio.ovenRoar(false);
+    hudRoot.classList.add('hidden');
+    if (!current) loadStage(0);
+    setupTitleView();
+    titleScreen.refreshStars();
+    titleScreen.show();
+  }
+
+  function setupTitleView() {
+    const stage = current.stage;
+    current.tc.reset(stage.start);
+    current.tc.state.x = stage.start.x + 2;
+    current.tc.state.z = stage.start.z - 2;
+    current.tc.state.facing = 2.5;
+    current.farmer.brain.x = stage.start.x - 3;
+    current.farmer.brain.z = stage.start.z - 7;
+    placeTurkey();
+    cameraRig.setOffset(3, 6.5, 11);
+    cameraRig.setLookAhead(3);
+    cameraRig.follow(stage.start.x, stage.start.z - 3, 0.016, { snap: true });
+    view.focusLight(stage.start.x, stage.start.z);
+  }
+
+  function placeTurkey() {
+    const s = current.tc.state;
+    turkeyModel.root.position.set(s.x, s.feet, s.z);
+    turkeyModel.root.rotation.y = s.facing;
+  }
+
+  function farmerWorld() {
+    const s = current.tc.state;
+    return {
+      time,
+      exit: current.stage.exit,
+      decoys,
+      turkey: {
+        x: s.x, z: s.z, feet: s.feet, hidden: s.hidden, noise: s.noise,
+        speed: s.speed, vx: s.vx, vz: s.vz,
+        invulnerable: grace > 0 || s.dodging, dodging: s.dodging,
+      },
+    };
+  }
+
+  function nearestLandmark(x, z) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const mark of current.built.landmarks) {
+      const d = Math.hypot(mark.x - x, mark.z - z);
+      if (d < bestDist) { bestDist = d; best = mark; }
+    }
+    return best?.name ?? 'the yard';
+  }
+
+  function hitTurkey(reason, knockX = 0, knockZ = 0) {
+    const s = current.tc.state;
+    if (grace > 0 || s.dodging || s.hidden || phase !== 'playing') return;
+    lives -= 1;
+    grace = 1.5;
+    current.scoring.bump('hits');
+    current.scoring.breakStreak();
+    feathers.burst(s.x, 0.9, s.z, 12, 3.5);
+    audio.play('hit');
+    cameraRig.addShake(0.8);
+    turkeyBubble.show('ouch', 1);
+    current.tc.stun(0.5, knockX, knockZ);
+    if (lives <= 0) finishRun(false, reason);
+    else hud.callout('OUCH!  -1', 'bad', 1100);
+  }
+
+  function handleGrab() {
+    const s = current.tc.state;
+    if (grace > 0 || s.dodging || s.hidden || phase !== 'playing') return;
+    lives -= 1;
+    current.scoring.breakStreak();
+    feathers.burst(s.x, 0.9, s.z, 16, 4);
+    audio.play('hit');
+    cameraRig.addShake(1);
+    if (lives <= 0) {
+      const landmark = nearestLandmark(s.x, s.z);
+      const metres = Math.round(Math.hypot(s.x - current.stage.exit.x, s.z - current.stage.exit.z));
+      finishRun(false, `Grabbed by ${landmark}, ${metres} m from ${current.stage.exit.label}.`);
+    } else {
+      grace = 1.8;
+      const away = Math.atan2(s.x - current.farmer.brain.x, s.z - current.farmer.brain.z);
+      current.tc.stun(0.5, Math.sin(away) * 5, Math.cos(away) * 5);
+      current.farmer.stun('stunned');
+      turkeyBubble.show('whoa', 1.2);
+      hud.callout('WRIGGLED FREE!  -1', 'warn', 1200);
+    }
+  }
+
+  function finishRun(escaped, reason) {
+    if (phase === 'ending' || phase === 'end') return;
+    phase = 'ending';
+    endingEscaped = escaped;
+    endingReason = reason ?? '';
+    endingTimer = escaped ? 1.5 : 1.8;
+    input.setEnabled(false);
+    audio.ovenRoar(false);
+    const s = current.tc.state;
+    if (escaped) {
+      current.scoring.markEscaped();
+      current.tc.celebrate();
+      feathers.burst(s.x, 1.2, s.z, 20, 5);
+      hud.callout('ESCAPED!', 'good', 1600);
+    } else {
+      current.tc.setCaught();
+      current.farmer.celebrate();
+      farmerBubble.show('gotcha', 2);
+      cameraRig.addShake(1.2);
+      hud.callout('CAUGHT!', 'bad', 1600);
+    }
+  }
+
+  function showEndScreen() {
+    phase = 'end';
+    const stage = current.stage;
+    const score = Math.round(current.scoring.score);
+    const stars = current.scoring.stars();
+    const isBest = recordRun(save, stage.id, score, stars, endingEscaped);
+    if (endingEscaped) {
+      save.hat = save.hat; // hats unlock purely by star total; selection persists
+      writeSave(save);
+    }
+    hudRoot.classList.add('hidden');
+    endScreen.show({
+      escaped: endingEscaped,
+      stageName: stage.name,
+      stageIndex: current.index,
+      stageCount: STAGES.length,
+      score,
+      best: save.best[stage.id] ?? score,
+      isBest,
+      stars,
+      breakdown: current.scoring.breakdown(),
+      reason: endingReason,
+      hasNext: current.index < STAGES.length - 1,
+    });
+    titleScreen.refreshStars();
+  }
+
+  function pause() {
+    if (phase !== 'playing') return;
+    phase = 'paused';
+    input.setEnabled(false);
+    pauseMenu.show();
+  }
+
+  function resume() {
+    if (phase !== 'paused') return;
+    pauseMenu.hide();
+    input.setEnabled(true);
+    phase = 'playing';
+  }
+
+  function spawnThrownCorn(x, z) {
+    const group = new THREE.Group();
+    addPart(group, shapes.capsule(), PALETTE.gold, [0.11, 0.15, 0.11], [0, 0.2, 0], null, { outline: 0.02 });
+    group.position.set(x, 0, z);
+    current.built.root.add(group);
+    thrownCorn.push({ group, life: 5 });
+  }
+
+  function updatePlaying(dt) {
+    const stage = current.stage;
+    const { tc, farmer, ovens, pots, ground, knives, scoring } = current;
+    const s = tc.state;
+    const control = scriptedInput ?? input;
+    scoring.tick(dt);
+    if (grace > 0) grace -= dt;
+    if (closeCallCooldown > 0) closeCallCooldown -= dt;
+    if (singeCooldown > 0) singeCooldown -= dt;
+
+    // Panic eases up when the farmer is close and hunting.
+    const panicTarget = farmerSnapshot.chasing ? Math.max(0, 1 - farmerSnapshot.distance / 8) : farmerSnapshot.detection * 0.5;
+    const speedScale = ground.turkeySpeedScale(s.x, s.z);
+    const turkeyEvents = tc.update(dt, control, { time, allowInput: phase === 'playing', speedScale, panicTarget, revealHide: pendingReveal });
+    pendingReveal = false;
+    placeTurkey();
+
+    if (turkeyEvents.footstep) audio.play('step');
+    if (turkeyEvents.jumped) audio.play('flap');
+    if (turkeyEvents.dodged) audio.play('dodge');
+    if (turkeyEvents.hid) { audio.play('hide'); turkeyBubble.hide(); }
+    if (turkeyEvents.threwCorn) {
+      audio.play('throwCorn');
+      decoys.push({ x: turkeyEvents.threwCorn.x, z: turkeyEvents.threwCorn.z, life: 5 });
+      spawnThrownCorn(turkeyEvents.threwCorn.x, turkeyEvents.threwCorn.z);
+    }
+
+    for (let index = decoys.length - 1; index >= 0; index -= 1) {
+      decoys[index].life -= dt;
+      if (decoys[index].life <= 0) decoys.splice(index, 1);
+    }
+    for (let index = thrownCorn.length - 1; index >= 0; index -= 1) {
+      const corn = thrownCorn[index];
+      corn.life -= dt;
+      corn.group.position.y = 0.2 + Math.max(0, corn.life - 4) * 2;
+      if (corn.life <= 0) { current.built.root.remove(corn.group); thrownCorn.splice(index, 1); }
+    }
+
+    // Farmer AI.
+    const farmerEvents = farmer.update(dt, farmerWorld());
+    if (farmerEvents.alert) { audio.play('alert'); farmerBubble.show('alert', 1.4); scoring.bump('spotted'); hud.callout('SPOTTED!', 'bad', 1100); s.spottedFlash = 0.5; }
+    if (farmerEvents.shout) audio.play('shout');
+    if (farmerEvents.question) { audio.play('question'); farmerBubble.show('question', 1.4); }
+    if (farmerEvents.windup) audio.play('shout');
+    if (farmerEvents.cornered) { farmerBubble.show('hey', 1.3); hud.callout('CORNERED!', 'warn', 1000); }
+    if (farmerEvents.threwKnife) { knives.throwKnife(farmerEvents.threwKnife.x, farmerEvents.threwKnife.z, farmerEvents.threwKnife.dirX, farmerEvents.threwKnife.dirZ); audio.play('knifeWhoosh'); }
+    if (farmerEvents.checkSpot) {
+      if (s.hidden && Math.hypot(s.x - farmerEvents.checkSpot.x, s.z - farmerEvents.checkSpot.z) < farmerEvents.checkSpot.r + 0.6) {
+        pendingReveal = true;
+        farmer.alertTo(s.x, s.z);
+        hud.callout('FOUND!', 'bad', 1000);
+      }
+    }
+    if (farmerEvents.grab) handleGrab();
+
+    // Hazards.
+    ovens.update(dt, time);
+    pots.update(dt, time);
+    const turkeyHazardState = { x: s.x, z: s.z, feet: s.feet, invulnerable: grace > 0 || s.dodging };
+    const groundEvents = ground.update(dt, time, {
+      turkey: turkeyHazardState,
+      farmer: { x: farmer.brain.x, z: farmer.brain.z },
+      farmerSpeed: farmer.brain.speed,
+    });
+    if (groundEvents.farmerSlipped) {
+      farmer.stun('slip');
+      scoring.bump('farmerSlips');
+      feathers.puff(farmer.brain.x, 0.2, farmer.brain.z, 8);
+      audio.play('slip');
+      farmerBubble.show('whoa', 1.2);
+      hud.callout('HE SLIPPED!', 'good', 1100);
+    }
+    if (groundEvents.turkeyBonk) { hitTurkey('Knocked silly by a rake.', groundEvents.turkeyBonk.knockX, groundEvents.turkeyBonk.knockZ); turkeyBubble.show('ouch', 1); }
+
+    // Oven blasts.
+    audio.ovenRoar(ovens.anyBlast);
+    if (ovens.blastingAt(s.x, s.z)) hitTurkey('Roasted by the oven blast.');
+    if (singeCooldown <= 0 && ovens.blastingAt(farmer.brain.x, farmer.brain.z)) {
+      farmer.stun('singed');
+      scoring.bump('farmerSinged');
+      feathers.puff(farmer.brain.x, 0.3, farmer.brain.z, 10);
+      singeCooldown = 3;
+      hud.callout('ROASTED HIM!', 'good', 1200);
+    }
+
+    // Rolling pots.
+    const potEvent = pots.sample(turkeyHazardState);
+    if (potEvent?.hit) hitTurkey('Flattened by a rolling pot.', potEvent.knockX, potEvent.knockZ);
+    else if (potEvent?.hopped) { scoring.bump('potsHopped'); hud.callout('HOP!', 'good', 700); }
+
+    // Knives.
+    for (const event of knives.update(dt, turkeyHazardState)) {
+      if (event.type === 'hit') hitTurkey('Pinned by the carving knife.');
+      else if (event.type === 'thunk') audio.play('knifeThud');
+      else if (event.type === 'nearMiss' && closeCallCooldown <= 0) {
+        scoring.bump('knivesDodged');
+        const pts = scoring.closeCall(160);
+        hud.callout(`KNIFE DODGED  +${pts}`, 'good', 1100);
+        audio.play('closeCall');
+        closeCallCooldown = 0.8;
+      }
+    }
+
+    // Corn pickups.
+    for (const corn of current.built.corn) {
+      if (!corn.taken && Math.hypot(s.x - corn.x, s.z - corn.z) < 0.95) {
+        corn.taken = true;
+        corn.group.visible = false;
+        scoring.pickCorn();
+        tc.addCorn(1);
+        audio.play('pickup');
+      }
+    }
+
+    // Close call when the farmer nearly had the turkey and it slipped away.
+    const dist = farmer.brain.distance;
+    const chasing = farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER';
+    if (chasing && !(grace > 0) && dist < 2.4 && dist > prevFarmerDist + 0.001 && closeCallCooldown <= 0) {
+      const pts = scoring.closeCall(140);
+      hud.callout(`CLOSE CALL  +${pts}`, 'good', 1000);
+      audio.play('closeCall');
+      closeCallCooldown = 1.6;
+    }
+    prevFarmerDist = dist;
+
+    // Sneaking past while hidden.
+    if (s.hidden) {
+      if (!chasing && dist < 4.2) hidePass.armed = true;
+      if (hidePass.armed && dist > 7 && !chasing) {
+        scoring.bump('hiddenPasses');
+        const pts = scoring.closeCall(120);
+        hud.callout(`SNUCK PAST  +${pts}`, 'good', 1100);
+        hidePass.armed = false;
+      }
+    } else {
+      hidePass.armed = false;
+    }
+
+    // Reached the exit.
+    const exitDist = Math.hypot(s.x - stage.exit.x, s.z - stage.exit.z);
+    if (exitDist < stage.exit.w * 0.6) { finishRun(true); }
+
+    farmerSnapshot = { chasing, distance: dist, detection: farmer.brain.detection };
+
+    // Camera and light.
+    cameraRig.setOffset(0, 9.5, 12.5);
+    cameraRig.setLookAhead(5.5);
+    cameraRig.follow(s.x, s.z, dt, { pull: chasing ? 0.12 : 0, leadX: s.vx * 0.15 });
+    view.focusLight(s.x, s.z);
+
+    updateHud();
+    if (control.pressed('Escape') || control.pressed('KeyP')) pause();
+  }
+
+  function updateEnding(dt) {
+    const s = current.tc.state;
+    current.tc.update(dt, input, { time, allowInput: false });
+    placeTurkey();
+    current.farmer.update(dt, farmerWorld());
+    cameraRig.follow(s.x, s.z, dt, { pull: 0.2 });
+    view.focusLight(s.x, s.z);
+    endingTimer -= dt;
+    if (endingTimer <= 0) showEndScreen();
+  }
+
+  function updateTitle(dt) {
+    const stage = current.stage;
+    current.tc.update(dt, input, { time, allowInput: false });
+    placeTurkey();
+    current.farmer.update(dt, {
+      time, exit: stage.exit, decoys: [],
+      turkey: { x: stage.start.x, z: stage.start.z, feet: 0, hidden: true, noise: 0, speed: 0, vx: 0, vz: 0, invulnerable: true, dodging: false },
+    });
+    cameraRig.follow(stage.start.x, stage.start.z - 3, dt);
+    view.focusLight(stage.start.x, stage.start.z);
+  }
+
+  function updateHud() {
+    const { scoring, farmer, tc, stage, built } = current;
+    const s = tc.state;
+    const metresToExit = Math.hypot(s.x - stage.exit.x, s.z - stage.exit.z);
+    const goalState = new Map();
+    for (const goal of scoring.goals) goalState.set(goal.id, { done: goal.done, failed: goal.failed });
+    const warnings = [];
+    if (current.ovens.anyBlast) warnings.push({ text: 'OVEN HOT', kind: 'bad' });
+    else if (current.ovens.anyTell) warnings.push({ text: 'OVEN WARMING', kind: 'warn' });
+    if (farmer.brain.state === 'CORNER') warnings.push({ text: 'CORNERED', kind: 'bad' });
+    hud.update({
+      score: scoring.score,
+      streak: scoring.streak,
+      lives,
+      stageIndex: current.index,
+      stageCount: STAGES.length,
+      stageName: stage.name,
+      exitLabel: stage.exit.label,
+      metresToExit,
+      progress: Math.max(0, Math.min(1, 1 - metresToExit / current.initialDist)),
+      farmerState: farmer.stateLabel,
+      farmerMode: FARMER_MODE[farmer.brain.state] ?? 'patrol',
+      farmerDistance: farmer.brain.distance,
+      detection: farmer.brain.detection,
+      stamina: s.stamina,
+      corn: s.corn,
+      hidden: s.hidden,
+      goalState,
+      warnings,
+      turkey: { x: s.x, z: s.z, hidden: s.hidden },
+      farmer: { x: farmer.brain.x, z: farmer.brain.z, facing: farmer.brain.facing, chasing: farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER', searching: farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS' },
+      cornPickups: built.corn,
+    });
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    time += dt;
+    if (phase === 'playing') updatePlaying(dt);
+    else if (phase === 'ending') updateEnding(dt);
+    else if (phase === 'title') updateTitle(dt);
+    if (phase !== 'paused' && phase !== 'end') {
+      feathers.update(dt);
+      turkeyBubble.update(dt, time);
+      farmerBubble.update(dt, time);
+    }
+    view.render();
+    input.endFrame();
+  }
+
+  function resize() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    view.resize(width, height);
+  }
+
+  function startLoop() {
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('keydown', (event) => {
+    if ((event.code === 'Escape' || event.code === 'KeyP')) {
+      if (phase === 'playing') pause();
+      else if (phase === 'paused') resume();
+    }
+  });
+  window.addEventListener('pointerdown', () => audio.resume(), { once: true });
+
+  function buildFakeInput(spec) {
+    const down = new Set(spec.down ?? []);
+    const press = new Set(spec.press ?? []);
+    return {
+      moveAxis: () => spec.axis ?? { x: 0, z: 0 },
+      sprintHeld: () => Boolean(spec.sprint),
+      isDown: (code) => down.has(code),
+      pressed: (code) => press.has(code),
+      released: () => false,
+      mouse: { x: 0, y: 0, ndcX: 0, ndcY: 0, down: false, clicked: false },
+    };
+  }
+
+  function poseTurkey(desc) {
+    const s = current.tc.state;
+    s.x = desc.x;
+    s.z = desc.z;
+    s.facing = desc.facing ?? Math.PI;
+    s.feet = desc.feet ?? 0;
+    s.hidden = Boolean(desc.hidden);
+    s.sprinting = Boolean(desc.sprinting);
+    s.speed = desc.speed ?? 0;
+    if (desc.corn !== undefined) s.corn = desc.corn;
+    for (let index = 0; index < 8; index += 1) {
+      turkeyModel.update(1 / 60, {
+        speed: desc.speed ?? 0, time, sprinting: Boolean(desc.sprinting),
+        airborne: Boolean(desc.airborne), rising: Boolean(desc.rising),
+        panic: desc.panic ?? 0, dodging: Boolean(desc.dodging), hidden: Boolean(desc.hidden),
+      });
+    }
+    placeTurkey();
+  }
+
+  return {
+    startLoop,
+    resize,
+    goToTitle,
+    get phase() { return phase; },
+    // Shot API (used by shots.js for the deterministic screenshot scenes).
+    shot: {
+      view, cameraRig, hud, scene, audio, input,
+      models: { turkeyModel, farmerModel, turkeyBubble, farmerBubble },
+      feathers,
+      loadStage,
+      poseTurkey,
+      poseFarmer: (desc) => current.farmer.poseForShot(desc, time),
+      get current() { return current; },
+      get time() { return time; },
+      setTime(value) { time = value; },
+      setLives(value) { lives = value; },
+      placeTurkey,
+      setPhase(value) { phase = value; },
+      callout: (text, kind, ms) => hud.callout(text, kind, ms),
+      refreshHud: () => updateHud(),
+      showHud: (on) => hudRoot.classList.toggle('hidden', !on),
+      hideMenus: () => { titleScreen.hide(); pauseMenu.hide(); endScreen.hide(); },
+      showTitle: () => { if (!current) loadStage(0); setupTitleView(); titleScreen.show(); },
+      endScreenSample: (result) => { hudRoot.classList.add('hidden'); endScreen.show(result); phase = 'end'; },
+      /** Runs the real game loop for a span with scripted input, then freezes for the capture. */
+      simulate(seconds, frameFn) {
+        const dt = 1 / 60;
+        const steps = Math.round(seconds / dt);
+        phase = 'playing';
+        for (let i = 0; i < steps; i += 1) {
+          scriptedInput = buildFakeInput(frameFn ? frameFn(i) : {});
+          time += dt;
+          updatePlaying(dt);
+          feathers.update(dt);
+          turkeyBubble.update(dt, time);
+          farmerBubble.update(dt, time);
+          if (phase !== 'playing') break;
+        }
+        scriptedInput = null;
+        if (phase === 'playing') phase = 'shot';
+      },
+      render: () => view.render(),
+      focusLight: (x, z) => view.focusLight(x, z),
+    },
+  };
+}

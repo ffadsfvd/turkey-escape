@@ -1,0 +1,213 @@
+// Farmer Gristle, built from toon shapes: straw hat, bushy brows and beard, plaid shirt, denim
+// overalls over a round belly, big boots, and the carving knife in his right hand. His pose follows
+// the brain's state: patrol stroll, chase sprint, head sweeps when searching, the knife raised for a
+// wind-up, the lunge, the throw, the grab, and the comic falls (slipping on mud, singed by the oven).
+import * as THREE from 'three';
+import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
+
+export function createFarmerModel() {
+  const root = new THREE.Group();
+  root.name = 'farmer';
+  const body = new THREE.Group();
+  root.add(body);
+
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.19, 0.86, 0);
+    body.add(hip);
+    addPart(hip, shapes.cylinder(10), PALETTE.denim, [0.13, 0.7, 0.13], [0, -0.38, 0]);
+    addPart(hip, shapes.roundedBox(), PALETTE.woodDark, [0.24, 0.17, 0.38], [0, -0.78, 0.07]);
+    legs.push(hip);
+  }
+
+  // Belly in overalls, plaid chest, straps and a pocket.
+  const torso = new THREE.Group();
+  torso.position.set(0, 0.9, 0);
+  body.add(torso);
+  addPart(torso, shapes.sphere(20), PALETTE.denim, [0.47, 0.5, 0.42], [0, 0.32, 0.03]);
+  addPart(torso, shapes.sphere(18), PALETTE.plaid, [0.42, 0.36, 0.34], [0, 0.66, -0.02]);
+  addPart(torso, shapes.box(), PALETTE.plaid, [0.5, 0.06, 0.3], [0, 0.5, 0.18], null, { outline: 0 });
+  addPart(torso, shapes.box(), 0x7a2620, [0.44, 0.035, 0.36], [0, 0.6, 0.02], null, { outline: 0 });
+  addPart(torso, shapes.box(), PALETTE.denim, [0.3, 0.26, 0.06], [0, 0.48, 0.39], [-0.15, 0, 0], { outline: 0.025 });
+  for (const side of [-1, 1]) {
+    addPart(torso, shapes.box(), PALETTE.denim, [0.07, 0.4, 0.05], [side * 0.17, 0.7, 0.28], [-0.3, 0, 0], { outline: 0.02 });
+    addPart(torso, shapes.cylinder(8), PALETTE.gold, [0.035, 0.02, 0.035], [side * 0.15, 0.56, 0.42], [Math.PI / 2, 0, 0], { outline: 0.01 });
+  }
+
+  // Arms on shoulder pivots; the right hand holds the carving knife.
+  const arms = [];
+  let knife = null;
+  for (const side of [-1, 1]) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * 0.46, 0.72, 0);
+    torso.add(shoulder);
+    addPart(shoulder, shapes.capsule(), PALETTE.plaid, [0.2, 0.42, 0.2], [0, -0.22, 0]);
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -0.46, 0);
+    shoulder.add(elbow);
+    addPart(elbow, shapes.capsule(), PALETTE.skin, [0.15, 0.34, 0.15], [0, -0.14, 0]);
+    addPart(elbow, shapes.sphere(12), PALETTE.skin, [0.11, 0.11, 0.11], [0, -0.33, 0.02]);
+    if (side === 1) {
+      knife = new THREE.Group();
+      knife.position.set(0, -0.36, 0.06);
+      elbow.add(knife);
+      addPart(knife, shapes.roundedBox(), PALETTE.woodDark, [0.05, 0.06, 0.18], [0, 0, 0.02], null, { outline: 0.018 });
+      addPart(knife, shapes.box(), PALETTE.steel, [0.02, 0.11, 0.44], [0, 0.015, 0.32], null, { outline: 0.018 });
+      addPart(knife, shapes.cone(4), PALETTE.steel, [0.035, 0.12, 0.012], [0, 0.03, 0.59], [Math.PI / 2, 0, Math.PI / 4], { outline: 0.014 });
+      addPart(knife, shapes.box(), PALETTE.gold, [0.08, 0.08, 0.025], [0, 0, 0.1], null, { outline: 0.01 });
+    }
+    arms.push({ shoulder, elbow });
+  }
+
+  // Head: big nose, brows that tilt with his mood, beard, mouth that opens to shout, straw hat.
+  const head = new THREE.Group();
+  head.position.set(0, 1.0, 0);
+  torso.add(head);
+  addPart(head, shapes.sphere(18), PALETTE.skin, [0.25, 0.27, 0.25], [0, 0.16, 0]);
+  addPart(head, shapes.sphere(12), 0xe2876a, [0.08, 0.075, 0.08], [0, 0.13, 0.26], null, { outline: 0.02 });
+  addPart(head, shapes.sphere(14), PALETTE.beard, [0.25, 0.17, 0.17], [0, -0.02, 0.1], null, { outline: 0.025 });
+  addPart(head, shapes.capsule(), PALETTE.beard, [0.08, 0.17, 0.08], [0, 0.065, 0.24], [0, 0, Math.PI / 2], { outline: 0.016 });
+  const mouth = addPart(head, shapes.sphere(10), 0x4a1c14, [0.07, 0.025, 0.03], [0, 0.0, 0.24], null, { outline: 0 });
+  const brows = [];
+  for (const side of [-1, 1]) {
+    addPart(head, shapes.sphere(10), PALETTE.white, [0.05, 0.055, 0.03], [side * 0.09, 0.22, 0.22], null, { outline: 0.012 });
+    addPart(head, shapes.sphere(8), PALETTE.ink, [0.025, 0.03, 0.02], [side * 0.09, 0.22, 0.245], null, { outline: 0 });
+    brows.push(addPart(head, shapes.box(), PALETTE.beard, [0.12, 0.035, 0.04], [side * 0.09, 0.29, 0.22], null, { outline: 0.01 }));
+  }
+  const hat = new THREE.Group();
+  hat.position.set(0, 0.36, -0.01);
+  hat.rotation.x = -0.08;
+  head.add(hat);
+  addPart(hat, shapes.cylinder(24), PALETTE.hay, [0.46, 0.035, 0.46], [0, 0, 0], null, { outline: 0.025 });
+  addPart(hat, shapes.taper(0.85, 18), PALETTE.hay, [0.24, 0.2, 0.24], [0, 0.1, 0], null, { outline: 0.025 });
+  addPart(hat, shapes.cylinder(18), PALETTE.barnRed, [0.245, 0.05, 0.245], [0, 0.04, 0], null, { outline: 0 });
+
+  let walkPhase = 0;
+  let fall = 0;
+
+  /**
+   * Poses the farmer. `pose`: speed (m/s), action (walk|search|windup|lunge|throw|grab|hold|slip|
+   * singed|stunned|shout|celebrate), actionT (0..1 through it), mood (calm|curious|angry),
+   * armed (holds a knife), lookYaw (head sweep, radians) and time.
+   */
+  function update(dt, pose) {
+    const speed = pose.speed ?? 0;
+    const time = pose.time ?? 0;
+    const action = pose.action ?? 'walk';
+    const t = pose.actionT ?? 0;
+    walkPhase += dt * (3 + speed * 2.4);
+    const stride = Math.min(1.2, speed / 2.4);
+
+    const swing = Math.sin(walkPhase) * 0.7 * stride;
+    legs[0].rotation.x = swing;
+    legs[1].rotation.x = -swing;
+    body.position.y = Math.abs(Math.cos(walkPhase)) * 0.05 * stride;
+    torso.rotation.z = Math.sin(walkPhase) * 0.05 * stride;
+
+    // Arms swing with the stride by default; actions override the right (knife) arm or both.
+    let leftArm = -swing * 0.8;
+    let rightArm = swing * 0.8;
+    let rightElbow = -0.35;
+    let leftElbow = -0.25;
+    let leanX = stride * 0.12;
+    let headPitch = 0;
+    let mouthOpen = 0;
+
+    switch (action) {
+      case 'windup':
+        rightArm = -2.7 - Math.sin(time * 30) * 0.06;
+        rightElbow = -0.6;
+        leanX = -0.12;
+        mouthOpen = 0.6;
+        break;
+      case 'lunge':
+        rightArm = -1.5 + t * 0.2;
+        rightElbow = 0;
+        leanX = 0.45;
+        leftArm = 0.6;
+        mouthOpen = 1;
+        break;
+      case 'throw':
+        rightArm = -2.7 + Math.min(1, t * 3) * 2.2;
+        rightElbow = -0.1;
+        leanX = 0.3;
+        mouthOpen = 1;
+        break;
+      case 'grab':
+        rightArm = -1.4;
+        leftArm = -1.4;
+        rightElbow = -0.2;
+        leftElbow = -0.2;
+        leanX = 0.35;
+        mouthOpen = 1;
+        break;
+      case 'hold':
+        rightArm = -2.9;
+        rightElbow = 0;
+        leftArm = -0.4;
+        leanX = -0.1;
+        mouthOpen = 1;
+        headPitch = -0.3;
+        break;
+      case 'search':
+        leanX = 0.55 + Math.sin(time * 5) * 0.08;
+        leftArm = -0.9;
+        rightArm = -0.6;
+        headPitch = 0.4;
+        break;
+      case 'shout':
+        rightArm = -2.4;
+        leftArm = -0.3;
+        headPitch = -0.35;
+        mouthOpen = 1;
+        break;
+      case 'celebrate':
+        rightArm = -2.8 + Math.sin(time * 12) * 0.3;
+        leftArm = -2.6 - Math.sin(time * 12) * 0.3;
+        mouthOpen = 1;
+        break;
+      case 'stunned':
+        leftArm = Math.sin(time * 9) * 0.6;
+        rightArm = -Math.sin(time * 9) * 0.6;
+        torso.rotation.z = Math.sin(time * 6) * 0.15;
+        mouthOpen = 0.5;
+        break;
+      default:
+        break;
+    }
+
+    arms[0].shoulder.rotation.x += (leftArm - arms[0].shoulder.rotation.x) * Math.min(1, dt * 18);
+    arms[1].shoulder.rotation.x += (rightArm - arms[1].shoulder.rotation.x) * Math.min(1, dt * 18);
+    arms[0].elbow.rotation.x = leftElbow;
+    arms[1].elbow.rotation.x = rightElbow;
+    torso.rotation.x += (leanX - torso.rotation.x) * Math.min(1, dt * 12);
+    head.rotation.x = headPitch;
+    head.rotation.y = pose.lookYaw ?? 0;
+    mouth.scale.set(0.07, 0.025 + mouthOpen * 0.06, 0.03);
+
+    // Brows: level when calm, raised when curious, a hard V when angry.
+    const mood = pose.mood ?? 'calm';
+    const browTilt = mood === 'angry' ? 0.45 : mood === 'curious' ? -0.2 : 0;
+    brows[0].rotation.z = -browTilt;
+    brows[1].rotation.z = browTilt;
+    brows[0].position.y = mood === 'curious' ? 0.33 : 0.29;
+    brows[1].position.y = mood === 'curious' ? 0.31 : 0.29;
+
+    if (knife) knife.visible = pose.armed !== false;
+
+    // Falls: tip over backwards with his boots in the air, then get back up.
+    const falling = action === 'slip' || action === 'singed';
+    const targetFall = falling ? Math.min(1, t * 4) * (t < 0.8 ? 1 : (1 - t) * 5) : 0;
+    fall += (targetFall - fall) * Math.min(1, dt * 14);
+    body.rotation.x = -fall * 1.45;
+    body.position.z = -fall * 0.5;
+    body.position.y += fall * 0.25;
+    if (falling) {
+      legs[0].rotation.x = -0.9 + Math.sin(time * 18) * 0.5;
+      legs[1].rotation.x = -0.6 - Math.sin(time * 18) * 0.5;
+    }
+  }
+
+  return { root, update };
+}

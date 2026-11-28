@@ -1,0 +1,132 @@
+// The title screen: the game's name big over the farm scene, a feature line counted from the real
+// stage data, and a compact menu on one side (New run, Stage select, How to play, Sound). The 3D
+// cast behind it is set up by the game; this builds only the overlay and its menus.
+import { attachMenuNav } from './menu-nav.js';
+import { totalStars } from '../save/save.js';
+import { TURKEY_HATS } from '../characters/turkey-hats.js';
+
+function button(label, parent, onClick) {
+  const node = document.createElement('button');
+  node.className = 'menu-btn';
+  node.textContent = label;
+  node.addEventListener('click', onClick);
+  parent.appendChild(node);
+  return node;
+}
+
+export function createTitleScreen(root, options) {
+  const { audio, save, facts, stages, onStart } = options;
+  root.innerHTML = '';
+  const panel = document.createElement('div');
+  panel.className = 'title-panel';
+  root.appendChild(panel);
+
+  const wordmark = document.createElement('h1');
+  wordmark.className = 'title-wordmark';
+  wordmark.innerHTML = 'UN<span>BASTED</span>';
+  panel.appendChild(wordmark);
+
+  const tagline = document.createElement('p');
+  tagline.className = 'title-tagline';
+  tagline.textContent = 'One turkey. One farmer. One very bad idea for dinner.';
+  panel.appendChild(tagline);
+
+  const features = document.createElement('p');
+  features.className = 'title-features';
+  features.textContent = `${facts.stages} stages · farmer AI · ${facts.goals} goals · ${facts.hazardKinds} hazards · ${TURKEY_HATS.length} hats`;
+  panel.appendChild(features);
+
+  const menu = document.createElement('div');
+  menu.className = 'title-menu';
+  panel.appendChild(menu);
+
+  const sub = document.createElement('div');
+  sub.className = 'title-sub hidden';
+  panel.appendChild(sub);
+
+  const starLine = document.createElement('p');
+  starLine.className = 'title-stars';
+  starLine.textContent = `★ ${totalStars(save)} stars earned`;
+  panel.appendChild(starLine);
+
+  let nav = null;
+  function setNav(buttons) {
+    nav?.detach();
+    nav = attachMenuNav(buttons, audio);
+  }
+
+  function showMain() {
+    sub.classList.add('hidden');
+    menu.classList.remove('hidden');
+    setNav(mainButtons);
+  }
+
+  function showStages() {
+    menu.classList.add('hidden');
+    sub.classList.remove('hidden');
+    sub.innerHTML = '<h2>Stage select</h2>';
+    const buttons = stages.map((stage, index) => {
+      const cleared = save.cleared[stage.id];
+      const best = save.best[stage.id] ?? 0;
+      const stars = save.stars[stage.id] ?? 0;
+      const locked = index > 0 && !save.cleared[stages[index - 1].id];
+      const label = locked
+        ? `${index + 1}. ??? (clear ${stages[index - 1].name})`
+        : `${index + 1}. ${stage.name}  ${'★'.repeat(stars)}${'·'.repeat(3 - stars)}  best ${best}`;
+      const node = button(label, sub, () => { if (!locked) onStart(index); });
+      node.disabled = locked;
+      return node;
+    });
+    const back = button('Back', sub, showMain);
+    setNav([...buttons, back]);
+  }
+
+  function showHowTo() {
+    menu.classList.add('hidden');
+    sub.classList.remove('hidden');
+    sub.innerHTML = `
+      <h2>How to play</h2>
+      <p>You are Wattles. Reach the glowing exit of each stage without being caught by Farmer Gristle.</p>
+      <ul class="howto">
+        <li><b>WASD</b> or <b>arrows</b> — run</li>
+        <li><b>Shift</b> — sprint (drains stamina)</li>
+        <li><b>Space</b> — flap over fences and pots (tap again for a second flap)</li>
+        <li><b>J</b> — dodge roll (brief invulnerability, beats the knife)</li>
+        <li><b>E</b> — hide in hay, pumpkins, sacks or under the table</li>
+        <li><b>Q</b> — throw a corn cob to send Gristle the wrong way</li>
+        <li><b>Esc / P</b> — pause</li>
+      </ul>
+      <p>Watch his cone of sight and his mood: <b>?</b> means he heard you, <b>!</b> means he has seen you.</p>`;
+    const back = button('Back', sub, showHowTo._back ?? showMain);
+    setNav([back]);
+  }
+
+  function soundLabel() {
+    return `Sound: ${audio.isMuted() ? 'Off' : 'On'}`;
+  }
+
+  const newRun = button('New run', menu, () => onStart(0));
+  const stageSelect = button('Stage select', menu, showStages);
+  const howTo = button('How to play', menu, showHowTo);
+  const sound = button(soundLabel(), menu, () => {
+    audio.setMuted(!audio.isMuted());
+    save.settings.muted = audio.isMuted();
+    sound.textContent = soundLabel();
+  });
+  const mainButtons = [newRun, stageSelect, howTo, sound];
+
+  return {
+    show() {
+      root.classList.remove('hidden');
+      showMain();
+    },
+    hide() {
+      root.classList.add('hidden');
+      nav?.detach();
+      nav = null;
+    },
+    refreshStars() {
+      starLine.textContent = `★ ${totalStars(save)} stars earned`;
+    },
+  };
+}

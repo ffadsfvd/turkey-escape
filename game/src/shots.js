@@ -1,79 +1,121 @@
-// The screenshot scenes behind ?shot=start|play|end. Each one plays the real rules forward from a
-// fresh world for a fixed number of steps, steered by a simple autopilot (look ahead each way the
-// turkey could move, keep clear of knives, chase the lowest corn when that is safe), so the frame
-// is what a short game really looks like and the same seed always gives the same frame.
-import { FIELD, PLAYER, STEP } from './config.js';
-import { EVENT_OVER, KIND_KNIFE } from './world.js';
-import { SCREEN_OVER, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
+// Deterministic screenshot scenes reachable by a URL query (?shot=cover, ?shot=stealth, ?shot=end,
+// ?shot=title). Each composes a real game state through the game's own systems: it loads the actual
+// stage, places the real turkey and farmer, runs the real ovens, knives, farmer sight cone and HUD,
+// then freezes for the capture. tools/take-screenshots.mjs opens these and photographs them.
 
-const START_SECONDS = 5;
-const PLAY_SECONDS = 26;
-const END_LIMIT_SECONDS = 600;
-/**
- * How far ahead, in seconds, the autopilot checks each way it could move: the play scene's pilot
- * looks well ahead and keeps all its lives; the end scene's looks only a moment ahead, so it is
- * caught out once the knives speed up, as a hurried player is.
- */
-const HORIZON_PLAY = 0.7;
-const HORIZON_END = 0.25;
-const SAMPLE = 1 / 30;
-const DIRECTIONS = [0, -1, 1];
-/** Extra room, each side, it keeps between the turkey and a knife. */
-const MARGIN = 10;
+function cover(game) {
+  const s = game.shot;
+  s.loadStage(1);
+  s.hideMenus();
+  s.showHud(true);
+  const r = s.current;
 
-/** Seconds until moving in `direction` (-1, 0, 1) runs the turkey into a knife; Infinity when it never does. */
-function timeToHit(state, direction, horizon) {
-  const player = state.player;
-  for (let t = SAMPLE; t <= horizon; t += SAMPLE) {
-    const x = Math.min(FIELD.width - player.width, Math.max(0, player.x + direction * PLAYER.speed * t));
-    for (let index = 0; index < state.items.length; index += 1) {
-      const item = state.items[index];
-      if (!item.active || item.kind !== KIND_KNIFE) continue;
-      const y = item.y + item.speed * t;
-      if (y + item.height > player.y && y < player.y + player.height && item.x < x + player.width + MARGIN && item.x + item.width > x - MARGIN) return t;
-    }
-  }
-  return Infinity;
+  s.poseTurkey({ x: 0.3, z: -21, facing: Math.PI, sprinting: false, panic: 1, speed: 4.6, corn: 3 });
+  const fx = -3.4;
+  const fz = -17.8;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(0.3 - fx, -21 - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: Math.hypot(0.3 - fx, -21 - fz), actionT: 0.7, speed: 0 });
+  s.models.farmerBubble.show('alert', 999);
+  s.models.farmerBubble.update(0.3, s.time);
+
+  s.setTime(4.2);
+  r.ovens.update(1 / 60, 4.2);
+  r.pots.update(1 / 60, 4.2);
+
+  r.knives.throwKnife(-0.2, -23.5, 0.3, 0.95);
+  for (let i = 0; i < 3; i += 1) r.knives.update(1 / 60, { x: 0.3, z: -21, feet: 0, invulnerable: true });
+
+  s.feathers.burst(0.4, 1.1, -22.2, 10, 3);
+  for (let i = 0; i < 8; i += 1) s.feathers.update(1 / 60);
+
+  const sc = r.scoring;
+  sc.pickCorn(); sc.pickCorn(); sc.pickCorn();
+  sc.bump('knivesDodged', 2);
+  sc.bump('potsHopped', 2);
+  sc.closeCall(160); sc.closeCall(160); sc.closeCall(160);
+  s.setLives(2);
+
+  s.cameraRig.setOffset(0, 5.6, 8.0);
+  s.cameraRig.setLookAhead(5.5);
+  s.cameraRig.follow(-0.4, -20.5, 0.016, { snap: true });
+  s.focusLight(-0.4, -22);
+  s.refreshHud();
+  s.callout('KNIFE DODGED  +480', 'good', 999999);
+  s.setPhase('shot');
 }
 
-/** Of the safe ways to move, the one toward the lowest corn (or the centre); else the one that is hit last. */
-function autopilot(state, horizon) {
-  const player = state.player;
-  let corn = null;
-  for (let index = 0; index < state.items.length; index += 1) {
-    const item = state.items[index];
-    if (item.active && item.kind !== KIND_KNIFE && (corn === null || item.y > corn.y)) corn = item;
-  }
-  const target = corn === null ? FIELD.width / 2 : corn.x + corn.width / 2;
-  const centre = player.x + player.width / 2;
-  const wanted = target > centre + 8 ? 1 : target < centre - 8 ? -1 : 0;
-  let best = wanted;
-  let bestTime = timeToHit(state, wanted, horizon);
-  for (let index = 0; index < DIRECTIONS.length && bestTime !== Infinity; index += 1) {
-    const time = timeToHit(state, DIRECTIONS[index], horizon);
-    if (time > bestTime) {
-      bestTime = time;
-      best = DIRECTIONS[index];
-    }
-  }
-  return best;
+function stealth(game) {
+  const s = game.shot;
+  s.loadStage(0);
+  s.hideMenus();
+  s.showHud(true);
+  const r = s.current;
+
+  s.poseTurkey({ x: -6, z: -12.6, facing: 0.6, hidden: true, speed: 0, corn: 4 });
+  const fx = -0.6;
+  const fz = -15.2;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(-6 - fx, -12.6 - fz), state: 'SEARCH', mood: 'curious', action: 'search', detection: 0.42, distance: Math.hypot(-6 - fx, -12.6 - fz), lookYaw: 0.5, speed: 0 });
+  s.models.farmerBubble.show('question', 999);
+  s.models.farmerBubble.update(0.3, s.time);
+
+  const sc = r.scoring;
+  sc.pickCorn(); sc.pickCorn();
+  sc.bump('hiddenPasses', 1);
+  s.setLives(3);
+
+  s.cameraRig.setOffset(6.5, 8.5, 9.5);
+  s.cameraRig.setLookAhead(1.5);
+  s.cameraRig.follow(-3.2, -13.4, 0.016, { snap: true });
+  s.focusLight(-3.2, -13.4);
+  s.refreshHud();
+  s.callout('HIDDEN', 'good', 999999);
+  s.setPhase('shot');
 }
 
-/**
- * Set `world` to the named scene (start, play or end; any other name is start) and return the
- * screen to draw over it and the best score to show.
- */
-export function stageShot(name, world) {
-  world.reset();
-  if (name !== 'play' && name !== 'end') {
-    for (let index = 0; index < START_SECONDS / STEP; index += 1) world.step(STEP, 0, true);
-    return { screen: SCREEN_TITLE, best: 0 };
-  }
-  const limit = name === 'end' ? END_LIMIT_SECONDS : PLAY_SECONDS;
-  const horizon = name === 'end' ? HORIZON_END : HORIZON_PLAY;
-  for (let index = 0; index < limit / STEP; index += 1) {
-    if (world.step(STEP, autopilot(world.state, horizon), false) & EVENT_OVER) break;
-  }
-  const over = world.state.lives === 0;
-  return { screen: over ? SCREEN_OVER : SCREEN_PLAY, best: world.state.score };
+function end(game) {
+  const s = game.shot;
+  s.loadStage(1);
+  s.hideMenus();
+  s.showHud(false);
+  s.poseTurkey({ x: 0, z: -43.6, facing: Math.PI, speed: 0 });
+  s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
+  s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
+  s.cameraRig.setOffset(0, 6.5, 8.5);
+  s.cameraRig.setLookAhead(3);
+  s.cameraRig.follow(0, -43.6, 0.016, { snap: true });
+  s.focusLight(0, -43.6);
+  s.render();
+  s.endScreenSample({
+    escaped: true,
+    stageName: 'The Kitchen',
+    stageIndex: 1,
+    stageCount: 2,
+    score: 4820,
+    best: 4820,
+    isBest: true,
+    stars: 3,
+    breakdown: [
+      { label: 'Goals cleared', value: 2550 },
+      { label: 'Corn pecked', value: 300 },
+      { label: 'Close calls (x4)', value: 1020 },
+      { label: 'Time bonus', value: 950 },
+    ],
+    reason: '',
+    hasNext: false,
+  });
+}
+
+function title(game) {
+  const s = game.shot;
+  s.loadStage(0);
+  s.hideMenus();
+  s.showHud(false);
+  s.showTitle();
+  s.setPhase('title');
+}
+
+const SHOTS = { cover, play: cover, stealth, end, title };
+
+/** Composes the named shot (default: the title screen). */
+export function applyShot(game, name) {
+  (SHOTS[name] ?? title)(game);
 }
