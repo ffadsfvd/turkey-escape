@@ -13,7 +13,7 @@ export const KITCHEN_STAGE = {
   start: { x: -6.5, z: 0.5, facing: Math.PI },
   exit: { x: 0, z: -45.6, w: 3.2, label: 'the back door' },
   par: 70,
-  stars: [2400, 3800, 5200],
+  stars: [2000, 3600, 5000],
   farmer: {
     x: 4, z: -22, facing: 0,
     patrol: [[-4, -19], [6, -17.5], [6.5, -35], [-4.5, -36]],

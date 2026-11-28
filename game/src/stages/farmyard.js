@@ -13,7 +13,7 @@ export const FARMYARD_STAGE = {
   start: { x: -9, z: -2, facing: Math.PI },
   exit: { x: 6, z: -64.5, w: 5, label: 'the gap by the old oak' },
   par: 85,
-  stars: [2200, 3400, 4600],
+  stars: [1900, 3300, 4600],
   farmer: {
     x: 1, z: -27, facing: 0,
     patrol: [[-5, -20], [7, -26], [2, -36], [-9, -31]],

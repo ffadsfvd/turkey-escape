@@ -12,19 +12,25 @@ async function runStage(session, index) {
   await sleep(350);
   const stage = JSON.parse(await session.evaluate('JSON.stringify({id: window.__game.shot.current.stage.id, exit: window.__game.shot.current.stage.exit})'));
   let phase = 'playing';
-  for (let i = 0; i < 44 && phase === 'playing'; i += 1) {
-    const st = JSON.parse(await session.evaluate('JSON.stringify({x: window.__game.shot.current.tc.state.x, z: window.__game.shot.current.tc.state.z, stamina: window.__game.shot.current.tc.state.stamina})'));
-    await session.keyUp('ArrowLeft'); await session.keyUp('ArrowRight');
-    if (st.z > stage.exit.z + 0.4) await session.keyDown('ArrowUp'); else await session.keyUp('ArrowUp');
+  for (let i = 0; i < 55 && phase === 'playing'; i += 1) {
+    const st = JSON.parse(await session.evaluate(`(() => { const c = window.__game.shot.current; const s = c.tc.state; const fd = c.farmer.brain.distance; const hd = c.hound ? c.hound.brain.distance : 99; return JSON.stringify({x: s.x, z: s.z, stamina: s.stamina, near: Math.min(fd, hd)}); })()`));
+    await session.keyUp('ArrowLeft'); await session.keyUp('ArrowRight'); await session.keyUp('ArrowUp'); await session.keyUp('ArrowDown');
+    if (st.z > stage.exit.z + 0.4) await session.keyDown('ArrowUp'); else if (st.z < stage.exit.z - 0.4) await session.keyDown('ArrowDown');
     if (st.x < stage.exit.x - 0.5) await session.keyDown('ArrowRight');
     else if (st.x > stage.exit.x + 0.5) await session.keyDown('ArrowLeft');
-    if (st.stamina > 0.3) await session.keyDown('ShiftLeft'); else await session.keyUp('ShiftLeft');
+    if (st.stamina > 0.25) await session.keyDown('ShiftLeft'); else await session.keyUp('ShiftLeft');
     await session.keyDown('Space'); await session.keyUp('Space');
-    await sleep(410);
+    if (st.near < 2.8) { await session.keyDown('KeyJ'); await session.keyUp('KeyJ'); }
+    await sleep(380);
     phase = await session.evaluate('window.__game.phase');
   }
-  for (const code of ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ShiftLeft']) { try { await session.keyUp(code); } catch { /* up */ } }
-  return { id: stage.id, phase };
+  for (const code of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft']) { try { await session.keyUp(code); } catch { /* up */ } }
+  let score = 0; let stars = 0; let escaped = false;
+  try {
+    const sc = JSON.parse(await session.evaluate(`(() => { const s = window.__game.shot.current.scoring; return JSON.stringify({score: Math.round(s.score), stars: s.stars(), escaped: s.goals.find(g => g.main).done}); })()`));
+    score = sc.score; stars = sc.stars; escaped = sc.escaped;
+  } catch { /* torn down */ }
+  return { id: stage.id, phase, score, stars, escaped };
 }
 
 async function main() {
@@ -37,8 +43,7 @@ async function main() {
   await session.navigate(`${BASE}/`, { settleMs: 800 });
   for (let index = 0; index < 4; index += 1) {
     const result = await runStage(session, index);
-    const reached = result.phase === 'ending' || result.phase === 'end';
-    ok(`stage ${index} (${result.id}) run to the exit`, reached, `phase=${result.phase}`);
+    ok(`stage ${index} (${result.id}) ESCAPED`, result.escaped, `escaped=${result.escaped} phase=${result.phase} score=${result.score} stars=${result.stars}`);
     await session.navigate(`${BASE}/`, { settleMs: 400 });
   }
   ok('no console errors across all stages', session.consoleErrors.length === 0, session.consoleErrors.slice(0, 3).join(' | '));
@@ -46,7 +51,7 @@ async function main() {
   await session.close();
   server.kill();
   const failures = results.filter((r) => !r.pass).length;
-  console.log(failures === 0 ? '\nAll stages escapable.' : `\n${failures} stage checks failed.`);
+  console.log(failures === 0 ? '\nAll stages escaped with real input.' : `\n${failures} stage checks failed.`);
   process.exit(failures === 0 ? 0 : 1);
 }
 

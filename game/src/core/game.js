@@ -91,6 +91,7 @@ export function createGame(canvas) {
   let prevFarmerDist = 99;
   let closeCallCooldown = 0;
   let singeCooldown = 0;
+  let houndNipCooldown = 0;
   let pendingReveal = false;
   const hidePass = { armed: false };
   let farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
@@ -356,6 +357,7 @@ export function createGame(canvas) {
     if (grace > 0) grace -= dt;
     if (closeCallCooldown > 0) closeCallCooldown -= dt;
     if (singeCooldown > 0) singeCooldown -= dt;
+    if (houndNipCooldown > 0) houndNipCooldown -= dt;
 
     // Panic eases up when the farmer is close and hunting.
     const panicTarget = farmerSnapshot.chasing ? Math.max(0, 1 - farmerSnapshot.distance / 8) : farmerSnapshot.detection * 0.5;
@@ -415,7 +417,17 @@ export function createGame(canvas) {
         decoys,
       });
       if (houndEvents.bark) { audio.play('bark'); current.houndBubble.show('woof', 1.1); }
-      if (houndEvents.grab) handleGrab();
+      // The hound harasses: a nip trips the turkey (a brief stumble that lets Gristle close in), but
+      // only the farmer actually catches you, so two pursuers stay fair.
+      if (houndEvents.grab && houndNipCooldown <= 0 && grace <= 0 && !s.dodging && !s.hidden) {
+        houndNipCooldown = 1.3;
+        const away = Math.atan2(s.x - current.hound.brain.x, s.z - current.hound.brain.z);
+        current.tc.stun(0.32, Math.sin(away) * 3, Math.cos(away) * 3);
+        feathers.puff(s.x, 0.3, s.z, 6);
+        scoring.breakStreak();
+        audio.play('bark');
+        hud.callout('NIPPED!', 'warn', 700);
+      }
       current.houndBubble.update(dt, time);
     }
 
