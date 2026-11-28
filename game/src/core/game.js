@@ -278,6 +278,7 @@ export function createGame(canvas) {
   function finishRun(escaped, reason) {
     if (phase === 'ending' || phase === 'end') return;
     phase = 'ending';
+    auraRing.visible = false;
     endingEscaped = escaped;
     endingReason = reason ?? '';
     endingTimer = escaped ? 1.5 : 1.8;
@@ -650,7 +651,7 @@ export function createGame(canvas) {
     if (phase === 'playing') updatePlaying(dt);
     else if (phase === 'ending') updateEnding(dt);
     else if (phase === 'title') updateTitle(dt);
-    if (phase !== 'playing') auraRing.visible = false;
+    if (phase === 'title' || phase === 'paused' || phase === 'end') auraRing.visible = false;
     if (phase !== 'paused' && phase !== 'end') {
       feathers.update(dt);
       turkeyBubble.update(dt, time);
@@ -727,6 +728,14 @@ export function createGame(canvas) {
       startStage: (index) => startStage(index),
       poseTurkey,
       poseFarmer: (desc) => current.farmer.poseForShot(desc, time),
+      activatePower: (id) => powerups.activate(id),
+      poseAura: (hex, x, z) => {
+        auraRing.visible = true;
+        auraRing.position.set(x, 0.07, z);
+        auraRing.material.color.setHex(hex);
+        auraRing.material.opacity = 0.5;
+        auraRing.scale.set(1, 1, 1);
+      },
       get current() { return current; },
       get lives() { return lives; },
       get time() { return time; },

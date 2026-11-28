@@ -38,6 +38,8 @@ function cover(game) {
   s.cameraRig.setLookAhead(5.5);
   s.cameraRig.follow(-0.4, -20.5, 0.016, { snap: true });
   s.focusLight(-0.4, -22);
+  s.activatePower('dash');
+  s.poseAura(0xffd23f, 0.3, -21);
   s.refreshHud();
   s.callout('KNIFE DODGED  +480', 'good', 999999);
   s.setPhase('shot');
