@@ -216,7 +216,7 @@ function cornfield(game) {
 
   // A soft green highlight ring marks the hidden turkey so it reads at thumbnail size.
   s.poseAura(0x8ef0a0, 2, -13.5);
-  s.cameraRig.frame([7.0, 8.6, -4.6], [0.8, 0.8, -19.5]);
+  s.cameraRig.frame([6.0, 6.9, -6.2], [1.1, 0.9, -18.6]);
   s.focusLight(2.0, -19);
   s.refreshHud();
   s.callout('HIDDEN', 'good', 999999);
