@@ -52,13 +52,18 @@ function buildBlade() {
   const group = new THREE.Group();
   const blade = new THREE.Group();
   group.add(blade);
-  addPart(blade, shapes.roundedBox(), PALETTE.woodDark, [0.06, 0.07, 0.2], [0, 0, -0.1], null, { outline: 0.015 });
-  addPart(blade, shapes.box(), PALETTE.steel, [0.02, 0.1, 0.5], [0, 0.01, 0.2], null, { outline: 0.015 });
-  addPart(blade, shapes.cone(4), PALETTE.steel, [0.04, 0.14, 0.012], [0, 0.02, 0.5], [Math.PI / 2, 0, Math.PI / 4], { outline: 0.012 });
+  // Dark wooden handle with two brass rivets, then a steel bolster where the blade meets the grip.
+  addPart(blade, shapes.roundedBox(), PALETTE.woodDark, [0.085, 0.11, 0.26], [0, 0, -0.15], null, { outline: 0.016 });
+  for (const rz of [-0.1, -0.2]) addPart(blade, shapes.cylinder(8), 0xe8c86a, [0.028, 0.05, 0.028], [0, 0, rz], [0, 0, Math.PI / 2], { outline: 0 });
+  addPart(blade, shapes.box(), 0xb9bdc4, [0.075, 0.12, 0.05], [0, 0, 0], null, { outline: 0.014 });
+  // A long bright silver blade: a flat spine with a white cutting edge below and a pointed tip.
+  addPart(blade, shapes.box(), 0xe6ebf2, [0.024, 0.13, 0.5], [0, 0.015, 0.27], null, { outline: 0.016 });
+  addPart(blade, shapes.box(), 0xffffff, [0.03, 0.03, 0.5], [0, -0.05, 0.27], null, { outline: 0 });
+  addPart(blade, shapes.cone(4), 0xeef2f8, [0.05, 0.17, 0.014], [0, 0.015, 0.53], [Math.PI / 2, 0, Math.PI / 4], { outline: 0.014 });
   // A bright glint on the blade so a thrown knife catches the eye.
   const glint = new THREE.Mesh(shapes.sphere(8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  glint.scale.set(0.05, 0.05, 0.12);
-  glint.position.set(0.03, 0.05, 0.28);
+  glint.scale.set(0.05, 0.05, 0.14);
+  glint.position.set(0.03, 0.06, 0.3);
   blade.add(glint);
   // Motion streak: a flat strip for the high chase camera crossed with an upright one for low views.
   const maps = streakTextures();

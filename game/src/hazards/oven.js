@@ -2,9 +2,10 @@
 // brightening window, a door that drops open and hazard stripes pulsing on the floor lane, then
 // blasts a flared jet of fire down that lane for a beat. The blast hurts the turkey but also singes
 // the farmer if he is caught in it (the kitchen's lure goal). The lane is narrow at the door and wide
-// at the end, the same shape as the flames drawn. A cartoon oven that reads at a glance: a cream
-// enamel body, a big glowing round window, a row of knobs and a temperature dial with a needle, a
-// drop-down door. Built here, not in the prop kit, because the oven is a hazard, not scenery.
+// at the end, the same shape as the flames drawn. A cartoon kitchen range that reads at a glance: a
+// barn-red enamel body, a steel stovetop with burner grates, a rectangular oven window glowing
+// orange in a drop-down door, a row of knobs and a temperature dial with a needle. Built here, not in
+// the prop kit, because the oven is a hazard, not scenery.
 import * as THREE from 'three';
 import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
 
@@ -122,12 +123,14 @@ export function createOvens(stage, parent, collision) {
     const group = new THREE.Group();
     group.position.set(prop.x, 0, prop.z);
 
-    // Cream enamel body with a steel stovetop and burners.
-    addPart(group, shapes.roundedBox(), 0xdccdb0, [1.5, 2.2, 1.6], [0, 1.1, 0], null, { outline: 0.05 });
-    addPart(group, shapes.box(), 0xb9a988, [1.58, 0.14, 1.68], [0, 2.17, 0], null, { outline: 0.03 });
-    addPart(group, shapes.box(), 0x9a948c, [1.42, 0.08, 1.52], [0, 2.26, 0], null, { outline: 0.02 });
-    for (const [bx, bz] of [[-0.35, -0.3], [0.35, -0.3], [-0.35, 0.3], [0.35, 0.3]]) {
-      addPart(group, shapes.torus(0.3), PALETTE.ink, [0.14, 0.14, 0.14], [bx, 2.32, bz], [Math.PI / 2, 0, 0], { outline: 0.01 });
+    // Barn-red enamel range body with a cream kick-panel, a steel stovetop and four burner grates.
+    addPart(group, shapes.roundedBox(), 0xb2352a, [1.6, 2.1, 1.6], [0, 1.05, 0], null, { outline: 0.05 });
+    addPart(group, shapes.box(), 0xede0c4, [1.64, 0.24, 1.64], [0, 0.22, 0], null, { outline: 0.02 });
+    addPart(group, shapes.box(), 0xd4d8dd, [1.66, 0.12, 1.7], [0, 2.17, 0], null, { outline: 0.03 });
+    addPart(group, shapes.box(), 0x9aa0a6, [1.5, 0.06, 1.54], [0, 2.25, 0], null, { outline: 0.02 });
+    for (const [bx, bz] of [[-0.38, -0.3], [0.38, -0.3], [-0.38, 0.34], [0.38, 0.34]]) {
+      addPart(group, shapes.cylinder(14), 0x332d27, [0.24, 0.035, 0.24], [bx, 2.28, bz], null, { outline: 0.02 });
+      addPart(group, shapes.torus(0.3), PALETTE.ink, [0.15, 0.15, 0.12], [bx, 2.3, bz], [Math.PI / 2, 0, 0], { outline: 0.01 });
     }
 
     // Everything that faces the aisle lives on a face group, its local +z pointing outward.
@@ -136,33 +139,37 @@ export function createOvens(stage, parent, collision) {
     group.add(face);
     const FZ = 0.78;
 
-    // A big round window, dark glass over an orange glow, in an ink frame.
-    const winDark = new THREE.Mesh(new THREE.CircleGeometry(0.42, 22), basic(0x231610));
-    winDark.position.set(0, 0.98, FZ + 0.005);
-    face.add(winDark);
-    const glow = new THREE.Mesh(new THREE.CircleGeometry(0.35, 22), basic(PALETTE.ovenGlow, 0.5));
-    glow.position.set(0, 0.98, FZ + 0.012);
-    face.add(glow);
-    addPart(face, shapes.torus(0.14), PALETTE.ink, [0.5, 0.5, 0.26], [0, 0.98, FZ], null, { outline: 0 });
+    // A rear backsplash standing up behind the stovetop (away from the aisle).
+    addPart(face, shapes.roundedBox(), 0x8c2a20, [1.46, 0.6, 0.16], [0, 2.52, -0.68], null, { outline: 0.03 });
 
-    // Control panel across the top with three knobs and a temperature dial with a needle.
-    addPart(face, shapes.box(), 0xb7a684, [1.3, 0.34, 0.12], [0, 1.78, FZ - 0.02], null, { outline: 0.025 });
+    // Front control strip above the door: dark enamel, three knobs and a temperature dial + needle.
+    addPart(face, shapes.box(), 0x2e2622, [1.46, 0.4, 0.1], [0, 1.78, FZ - 0.02], null, { outline: 0.03 });
     for (let index = 0; index < 3; index += 1) {
-      addPart(face, shapes.cylinder(10), PALETTE.ink, [0.055, 0.05, 0.055], [-0.5 + index * 0.26, 1.78, FZ + 0.03], [Math.PI / 2, 0, 0], { outline: 0.012 });
-      addPart(face, shapes.box(), PALETTE.cream, [0.012, 0.05, 0.012], [-0.5 + index * 0.26, 1.78, FZ + 0.06], [0, 0, index], { outline: 0 });
+      addPart(face, shapes.cylinder(12), 0xd8dadd, [0.07, 0.05, 0.07], [-0.52 + index * 0.26, 1.82, FZ + 0.03], [Math.PI / 2, 0, 0], { outline: 0.014 });
+      addPart(face, shapes.box(), PALETTE.ink, [0.014, 0.05, 0.014], [-0.52 + index * 0.26, 1.82, FZ + 0.07], [0, 0, 0.5 + index * 0.6], { outline: 0 });
     }
-    addPart(face, shapes.cylinder(16), 0xf1ead9, [0.15, 0.04, 0.15], [0.46, 1.78, FZ + 0.02], [Math.PI / 2, 0, 0], { outline: 0.015 });
+    addPart(face, shapes.cylinder(18), 0xf1ead9, [0.17, 0.04, 0.17], [0.5, 1.78, FZ + 0.02], [Math.PI / 2, 0, 0], { outline: 0.016 });
     const needle = new THREE.Group();
-    needle.position.set(0.46, 1.78, FZ + 0.06);
+    needle.position.set(0.5, 1.78, FZ + 0.07);
     face.add(needle);
-    addPart(needle, shapes.box(), PALETTE.barnRed, [0.018, 0.12, 0.018], [0, 0.05, 0], null, { outline: 0 });
+    addPart(needle, shapes.box(), PALETTE.barnRed, [0.02, 0.14, 0.02], [0, 0.06, 0], null, { outline: 0 });
 
-    // A drop-down door hinged at the bottom, covering the window when shut.
+    // A drop-down oven door hinged at the bottom, with a rectangular window onto the orange interior
+    // and a chrome handle bar. The window glow brightens as the oven heats; the door tilts open and
+    // the flames gush out on the blast.
     const doorPivot = new THREE.Group();
-    doorPivot.position.set(0, 0.42, FZ);
+    doorPivot.position.set(0, 0.28, FZ);
     face.add(doorPivot);
-    addPart(doorPivot, shapes.roundedBox(), 0xcfc0a0, [1.16, 1.12, 0.1], [0, 0.56, 0.02], null, { outline: 0.03 });
-    addPart(doorPivot, shapes.box(), PALETTE.ink, [0.9, 0.08, 0.06], [0, 1.0, 0.08], null, { outline: 0.012 });
+    addPart(doorPivot, shapes.roundedBox(), 0xc23d30, [1.3, 1.28, 0.1], [0, 0.64, 0], null, { outline: 0.03 });
+    addPart(doorPivot, shapes.box(), PALETTE.ink, [1.02, 0.84, 0.08], [0, 0.72, 0.045], null, { outline: 0.02 });
+    const winDark = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.72), basic(0x1c0f08));
+    winDark.position.set(0, 0.72, 0.1);
+    doorPivot.add(winDark);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.64), basic(PALETTE.ovenGlow, 0.5));
+    glow.position.set(0, 0.72, 0.11);
+    doorPivot.add(glow);
+    addPart(doorPivot, shapes.cylinder(10), 0x26251f, [0.045, 0.56, 0.045], [0, 1.22, 0.12], [0, 0, Math.PI / 2], { outline: 0.012 });
+    for (const hx of [-0.5, 0.5]) addPart(doorPivot, shapes.box(), 0x26251f, [0.05, 0.14, 0.05], [hx, 1.15, 0.1], null, { outline: 0.01 });
 
     // The heat blast: a billowing stream of cartoon flames gushing out of the open door and growing
     // down the whole danger lane, over a soft glow, so the fire drawn matches the zone that burns.

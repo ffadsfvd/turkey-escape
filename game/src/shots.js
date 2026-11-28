@@ -20,7 +20,7 @@ function cover(game) {
   const tx = -4.4;
   const tz = -41.0;
   s.poseTurkey({ x: tx, z: tz, facing: 2.7, panic: 1, speed: 6, corn: 3 });
-  for (let i = 0; i < 8; i += 1) s.models.turkeyModel.update(1 / 60, { speed: 6, time: s.time, panic: 1, lookYaw: 1.0 });
+  for (let i = 0; i < 8; i += 1) s.models.turkeyModel.update(1 / 60, { speed: 6, time: s.time, panic: 1, lookYaw: 0.45 });
   r.tc.state.feet = 0.3;
   s.placeTurkey();
   const fx = -9.0;
@@ -40,11 +40,13 @@ function cover(game) {
   const t = 1.8;
   for (let step = 12; step >= 0; step -= 1) r.ovens.update(1 / 60, t - step / 60);
   r.pots.update(1 / 60, t);
+  // Keep the near rolling pot (the z=-39.6 lane) out of the hero frame so nothing crowds the knife.
+  if (r.pots.groups[1]) r.pots.groups[1].visible = false;
   s.setTime(t);
 
-  // A carving knife big in mid-air between Gristle and the turkey, flying blade-first at the turkey
-  // behind its motion streak, at mid-height so it reads clearly as the hazard (not lost in the fire).
-  r.knives.poseForShot({ x: -5.4, y: 1.35, z: -41.9, dirX: 1, dirZ: 0.15, scale: 1.8, spin: 0.15 });
+  // A carving knife flying blade-first past Wattles' beak at head height, its wooden handle and motion
+  // streak trailing back toward Gristle, clear of the oven and the pot so it reads as the hazard.
+  r.knives.poseForShot({ x: -5.7, y: 1.52, z: -41.5, dirX: 1, dirZ: -0.08, scale: 1.7, spin: 0.12 });
 
   // Flying feathers off the turkey for comic panic (seeded, so the scene is deterministic).
   s.feathers.clear();

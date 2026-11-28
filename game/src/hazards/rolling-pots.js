@@ -47,5 +47,5 @@ export function createRollingPots(stage, parent) {
     return null;
   }
 
-  return { update, sample };
+  return { update, sample, get groups() { return lanes.map((pot) => pot.group); } };
 }
