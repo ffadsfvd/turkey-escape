@@ -45,19 +45,11 @@ export function createEndScreen(root, options) {
       : result.reason ?? 'Gristle got you.');
     panel.appendChild(summary);
 
-    // A per-goal checklist: which of the stage's goals this run met, ticked green.
-    if (result.goals && result.goals.length) {
-      const goalsWrap = document.createElement('div');
-      goalsWrap.className = 'end-goals';
-      for (const goal of result.goals) {
-        const row = document.createElement('div');
-        row.className = `end-goal ${goal.done ? 'done' : goal.failed ? 'failed' : 'miss'}`;
-        const mark = goal.done ? '✓' : goal.failed ? '✕' : '○';
-        row.innerHTML = `<span class="eg-check">${mark}</span><span class="eg-text">${goal.text}</span><span class="eg-pts">+${goal.points}</span>`;
-        goalsWrap.appendChild(row);
-      }
-      panel.appendChild(goalsWrap);
-    }
+    // The score, big and bold — the headline number of the run.
+    const scoreBig = document.createElement('div');
+    scoreBig.className = 'end-score-big';
+    scoreBig.innerHTML = `<span class="esb-cap">SCORE</span><span class="esb-num">${result.score}</span>`;
+    panel.appendChild(scoreBig);
 
     const table = document.createElement('div');
     table.className = 'end-breakdown';
@@ -67,10 +59,6 @@ export function createEndScreen(root, options) {
       line.innerHTML = `<span>${row.label}</span><span>${row.value}</span>`;
       table.appendChild(line);
     }
-    const totalRow = document.createElement('div');
-    totalRow.className = 'end-row total';
-    totalRow.innerHTML = `<span>Score</span><span>${result.score}</span>`;
-    table.appendChild(totalRow);
     const bestRow = document.createElement('div');
     bestRow.className = 'end-row best';
     bestRow.innerHTML = `<span>${result.isBest ? 'New best!' : 'Best'}</span><span>${result.best}</span>`;

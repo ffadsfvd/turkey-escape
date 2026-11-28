@@ -83,16 +83,17 @@ function stealth(game) {
 
 function end(game) {
   const s = game.shot;
-  s.loadStage(4);
+  // A warm, lit farm vista behind the panel (the dark treeline read too dim at thumbnail size).
+  s.loadStage(0);
   s.hideMenus();
   s.showHud(false);
-  s.poseTurkey({ x: 0, z: -53.5, facing: Math.PI, speed: 0 });
+  s.poseTurkey({ x: 1.5, z: -52, facing: 2.4, speed: 0 });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
-  s.cameraRig.setOffset(0, 6.5, 8.5);
-  s.cameraRig.setLookAhead(3);
-  s.cameraRig.follow(0, -53.5, 0.016, { snap: true });
-  s.focusLight(0, -53.5);
+  s.feathers.burst(1.5, 1.4, -52, 10, 3);
+  for (let i = 0; i < 5; i += 1) s.feathers.update(1 / 60);
+  s.cameraRig.frame([5.5, 4.6, -43], [1.5, 1.8, -55]);
+  s.focusLight(1.5, -52);
   s.render();
   s.endScreenSample({
     escaped: true,
@@ -104,14 +105,6 @@ function end(game) {
     isBest: true,
     stars: 3,
     summary: 'Free at last! Gristle goes hungry this year.',
-    goals: [
-      { text: 'Reach the treeline', points: 1200, done: true, failed: false, main: true },
-      { text: 'Dodge 3 carving knives', points: 450, done: true, failed: false },
-      { text: 'Grab 4 corn on the run', points: 240, done: true, failed: false },
-      { text: 'Make Gristle skid over', points: 400, done: true, failed: false },
-      { text: 'Grab the golden corn', points: 250, done: true, failed: false },
-      { text: 'Lose no lives', points: 500, done: true, failed: false },
-    ],
     breakdown: [
       { label: 'Goals cleared', value: 3040 },
       { label: 'Corn pecked', value: 240 },
