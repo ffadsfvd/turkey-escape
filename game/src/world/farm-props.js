@@ -2,7 +2,7 @@
 // collision map (with a height, so low ones can be flapped over), hiding spots, and named landmarks
 // the caught screen can mention ("cornered by the barn").
 import * as THREE from 'three';
-import { PALETTE, addPart, shapes, toonMesh } from './toon-kit.js';
+import { PALETTE, addPart, shapes, toonMesh, toonMaterial, outlineMaterial } from './toon-kit.js';
 
 function signTexture(text) {
   const canvas = document.createElement('canvas');
@@ -245,6 +245,58 @@ export const FARM_PROPS = {
     ctx.group.add(group);
     ctx.collision.addCircle(prop.x, prop.z, r * 0.9, 2.2, { sight: true, tag: 'corn' });
     ctx.hidingSpot(prop.x, prop.z, r, 'corn', prop.name, group);
+  },
+
+  /**
+   * A wall of hay bales stacked `tiers` high (S4), for the cornfield's bale maze. A full stack (three
+   * tiers, about 1.9 m) blocks the way and the farmer's eye and takes a well-timed double flap to
+   * clear; a toppled stretch (one tier) is a quick hop. The wall runs along x at `at` (or along z with
+   * along: 'z') from `from` to `to`; its bales are staggered tier to tier like real stacking, and all
+   * of them are two instanced draws (fill + ink hull), so long walls stay cheap. One box collider.
+   */
+  hayWall(prop, ctx) {
+    const tiers = prop.tiers ?? 3;
+    const alongZ = prop.along === 'z';
+    const a0 = Math.min(prop.from, prop.to);
+    const a1 = Math.max(prop.from, prop.to);
+    const BALE = 1.5;
+    const H = 0.62;
+    const D = 0.9;
+    const bales = [];
+    for (let tier = 0; tier < tiers; tier += 1) {
+      let s = a0;
+      if (tier % 2 === 1 && a1 - a0 > BALE) { bales.push({ s, len: BALE / 2, tier }); s += BALE / 2; }
+      while (s < a1 - 0.3) { const len = Math.min(BALE, a1 - s); bales.push({ s, len, tier }); s += len; }
+    }
+    const geometry = shapes.roundedBox();
+    const fill = new THREE.InstancedMesh(geometry, toonMaterial(PALETTE.hay), bales.length);
+    const hull = new THREE.InstancedMesh(geometry, outlineMaterial(0.035), bales.length);
+    const matrix = new THREE.Matrix4();
+    const quat = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    const tone = new THREE.Color();
+    bales.forEach((bale, index) => {
+      const mid = bale.s + bale.len / 2;
+      const jitter = Math.sin(index * 12.9898) * 0.05;
+      quat.setFromAxisAngle(up, (alongZ ? Math.PI / 2 : 0) + jitter);
+      const pos = alongZ ? new THREE.Vector3(prop.at, bale.tier * H + H / 2, mid) : new THREE.Vector3(mid, bale.tier * H + H / 2, prop.at);
+      matrix.compose(pos, quat, new THREE.Vector3(bale.len - 0.05, H - 0.03, D));
+      fill.setMatrixAt(index, matrix);
+      hull.setMatrixAt(index, matrix);
+      fill.setColorAt(index, tone.setScalar(index % 3 === 0 ? 0.86 : 1));
+    });
+    fill.castShadow = true;
+    fill.frustumCulled = false;
+    hull.frustumCulled = false;
+    hull.userData.isOutline = true;
+    ctx.group.add(fill);
+    ctx.group.add(hull);
+    const mid = (a0 + a1) / 2;
+    const length = a1 - a0;
+    const x = alongZ ? prop.at : mid;
+    const z = alongZ ? mid : prop.at;
+    ctx.collision.addBox(x, z, alongZ ? D : length, alongZ ? length : D, tiers * H, { sight: tiers * H > 1.2, tag: tiers > 1 ? 'haywall' : 'low' });
+    if (prop.name) ctx.landmark(x, z, prop.name);
   },
 };
 

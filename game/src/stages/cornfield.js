@@ -1,17 +1,20 @@
-// Stage 2, the Cornfield: between the yard and the house, a maze of tall corn Wattles can vanish into
-// while Gristle stalks the rows. He moves quicker and sees further than in the yard, and still swings
-// the knife rather than throwing it. The exit is the broken gate by the scarecrow at the far north.
+// Stage 2, the Cornfield: between the yard and the house. First the bale yard, a maze of stacked hay
+// walls by the chicken coop: walk the long way round through the gaps, or hop the toppled stretches
+// straight across into the mud and past a rake, while Biscuit trots the alleys. Then a maze of tall
+// corn Wattles can vanish into while Gristle stalks the rows. He moves quicker and sees further than
+// in the yard, and still swings the knife rather than throwing it. The exit is the broken gate by
+// the scarecrow at the far north.
 export const CORNFIELD_STAGE = {
   id: 'cornfield',
   name: 'The Cornfield',
   place: 'the cornfield',
   theme: 'farm',
-  intro: 'Into the corn! Vanish down the rows, but mind the mud. The broken gate is north by the scarecrow.',
-  bounds: { minX: -16, maxX: 16, minZ: -72, maxZ: 3 },
-  start: { x: -11, z: -1, facing: Math.PI },
+  intro: 'Through the bale maze (the long way round, or hop the toppled bales past the mud), then vanish down the corn rows. The broken gate is north by the scarecrow.',
+  bounds: { minX: -16, maxX: 16, minZ: -72, maxZ: 40 },
+  start: { x: -11, z: 37.5, facing: Math.PI },
   exit: { x: 11, z: -70, w: 5, label: 'the broken gate' },
   endScene: { x: 2, z: -24 },
-  par: 95,
+  par: 130,
   stars: [1800, 3500, 5000],
   farmer: {
     x: 0, z: -30, facing: 0,
@@ -21,13 +24,37 @@ export const CORNFIELD_STAGE = {
     throws: false,
     lungeReach: 2.4,
   },
+  // Biscuit starts in the bale maze's first alley, trots the alleys, then roams the corn and back.
   hound: {
-    x: 7, z: -32, facing: Math.PI,
-    patrol: [[7, -26], [-6, -32], [9, -48], [-4, -54], [3, -42]],
+    x: 7.5, z: 26.5, facing: -Math.PI / 2,
+    patrol: [[7.5, 26.5], [-12, 26.5], [-12.5, 17.5], [11.5, 17.5], [12.5, 8], [-6, 7], [7, -26], [-6, -32], [9, -48], [-4, -54], [3, -42], [0, 2]],
     speed: 4.8,
     smell: 7.0,
   },
   props: [
+    // The bale yard (S4): three stacked hay walls with their gaps at alternate ends, each with a
+    // toppled stretch that is a quick hop - the risky short way, straight into mud or past a rake.
+    { type: 'fence', x1: -16, z1: 39.6, x2: -13.5, z2: 39.6 },
+    { type: 'fence', x1: -8.5, z1: 39.6, x2: 16, z2: 39.6 },
+    { type: 'sign', x: -6.6, z: 38.4, text: 'BALES', name: 'the bale yard' },
+    { type: 'hayWall', at: 31, from: -16, to: -3.5, tiers: 3, name: 'the bale stack' },
+    { type: 'hayWall', at: 31, from: -3.5, to: -0.5, tiers: 1 },
+    { type: 'hayWall', at: 31, from: -0.5, to: 5.5, tiers: 3, name: 'the bale stack' },
+    { type: 'coop', x: 12, z: 31.2, w: 5, d: 3.6, name: 'the chicken coop' },
+    { type: 'hayWall', at: 22, from: -10, to: 0.5, tiers: 3, name: 'the bale stack' },
+    { type: 'hayWall', at: 22, from: 0.5, to: 3.5, tiers: 1 },
+    { type: 'hayWall', at: 22, from: 3.5, to: 16, tiers: 3, name: 'the bale stack' },
+    { type: 'hayWall', at: 13, from: -16, to: -4.5, tiers: 3, name: 'the bale stack' },
+    { type: 'hayWall', at: 13, from: -4.5, to: -1.5, tiers: 1 },
+    { type: 'hayWall', at: 13, from: -1.5, to: 9, tiers: 3, name: 'the bale stack' },
+    { type: 'haystack', x: -13, z: 25.8, name: 'a haystack' },
+    { type: 'haystack', x: 13.2, z: 17.4, name: 'a haystack' },
+    { type: 'cart', x: -10, z: 7.2, name: 'the bale cart' },
+    { type: 'pumpkins', x: 6.4, z: 7.6, name: 'the pumpkin pile' },
+    { type: 'crate', x: 12.4, z: 5.4, fill: 'apples' },
+    { type: 'crate', x: 13.5, z: 6.1, fill: 'squash' },
+    { type: 'tree', x: -15, z: 35, s: 1.1, leaf: 0xe8a33a },
+    { type: 'tree', x: 15.2, z: 26.5, s: 1.15, leaf: 0xd9622b },
     { type: 'sign', x: -8.5, z: 0.4, text: 'ACRE 9', name: 'the field sign' },
     { type: 'barn', x: -13.5, z: -12, w: 7.5, d: 10, name: 'the seed barn' },
     // Rows of tall corn to vanish into, loosely forming a maze.
@@ -62,6 +89,10 @@ export const CORNFIELD_STAGE = {
     { type: 'scarecrow', x: -3, z: -28, name: 'the old scarecrow' },
   ],
   hazards: [
+    // The bale yard (S4): mud and a rake wait just past each toppled stretch (the risky short way).
+    { type: 'mud', x: -2, z: 27.6, r: 1.8 },
+    { type: 'rake', x: 2, z: 19.4, rot: 0.5 },
+    { type: 'mud', x: -3, z: 9.6, r: 2.0 },
     { type: 'mud', x: -3, z: -20, r: 2.2 },
     { type: 'mud', x: 6, z: -38, r: 2.4 },
     { type: 'mud', x: -7, z: -58, r: 2.2 },
@@ -69,11 +100,11 @@ export const CORNFIELD_STAGE = {
     { type: 'rake', x: -5, z: -46, rot: -0.6 },
     { type: 'rake', x: 9, z: -56, rot: 1.0 },
   ],
-  pickups: [[-10, -8], [3, -18], [-7, -29], [10, -40], [-1, -48], [-10, -57], [4, -64]],
+  pickups: [[-6.5, 34.5], [7.6, 27.2], [-13.6, 19.8], [4.8, 16.4], [12.6, 10.4], [-1.8, 6.2], [-10, -8], [3, -18], [-7, -29], [10, -40], [-1, -48], [-10, -57], [4, -64]],
   powerups: [[0, -33, 'cloak']],
   goals: [
     { id: 'escape', text: 'Reach the broken gate', points: 1000, main: true },
-    { id: 'corn', text: 'Peck up 6 corn cobs', points: 350, stat: 'corn', target: 6 },
+    { id: 'corn', text: 'Peck up 8 corn cobs', points: 350, stat: 'corn', target: 8 },
     { id: 'hide', text: 'Sneak past him twice', points: 400, stat: 'hiddenPasses', target: 2 },
     { id: 'slip', text: 'Make Gristle slip in the mud', points: 400, stat: 'farmerSlips', target: 1 },
     { id: 'power', text: 'Grab the feather cloak', points: 250, stat: 'powerups', target: 1 },

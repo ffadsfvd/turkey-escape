@@ -38,8 +38,18 @@ function toonMat(hex, opts = {}) {
   return new THREE.MeshToonMaterial({ color: hex, fog: opts.fog ?? true, transparent: opts.transparent ?? false, opacity: opts.opacity ?? 1 });
 }
 
+/**
+ * Where the play camera stands at a stage's start (just behind the spawn, often past the fence): the
+ * scenery keeps clear of it, so a hill or a tree mass never fills the opening view (S4). Set while a
+ * backdrop is being built.
+ */
+let clearZone = null;
+
 /** One InstancedMesh placing a shared geometry at many transforms. Cheap: a single draw call. */
-function instanced(parent, geometry, material, placements) {
+function instanced(parent, geometry, material, allPlacements) {
+  const placements = clearZone
+    ? allPlacements.filter((p) => Math.hypot(p.x - clearZone.x, p.z - clearZone.z) > clearZone.r + Math.max(p.sx ?? 0, p.sz ?? 0))
+    : allPlacements;
   if (!placements.length) return null;
   const mesh = new THREE.InstancedMesh(geometry, material, placements.length);
   mesh.castShadow = false;
@@ -77,6 +87,7 @@ export function createBackdrop(stage, parent) {
   const rand = (a, b) => a + rng() * (b - a);
   const group = new THREE.Group();
   group.name = 'backdrop';
+  clearZone = { x: stage.start.x, z: stage.start.z + 8, r: 10 };
 
   // A point (x, z) at angle `a` on an ellipse `dist` metres beyond the fence, for ring placement.
   const ring = (a, dist) => ({ x: cx + Math.cos(a) * (halfW + dist), z: cz + Math.sin(a) * (halfD + dist) });
@@ -217,6 +228,7 @@ export function createBackdrop(stage, parent) {
 
   group.traverse((o) => { o.frustumCulled = true; });
   parent.add(group);
+  clearZone = null;
   return group;
 }
 

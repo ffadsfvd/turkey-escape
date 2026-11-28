@@ -19,7 +19,7 @@ export function paintGround(stage) {
   const { minX, maxX, minZ, maxZ } = stage.bounds;
   const width = maxX - minX;
   const depth = maxZ - minZ;
-  const scale = Math.min(32, 2048 / Math.max(width, depth));
+  const scale = Math.min(32, 4096 / Math.max(width, depth));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(depth * scale);
