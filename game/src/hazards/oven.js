@@ -233,9 +233,9 @@ export function createOvens(stage, parent, collision) {
   function phaseOf(oven, time) {
     const t = (time + (oven.prop.offset ?? 0)) % oven.prop.period;
     const left = oven.prop.period - t;
-    if (left < BLAST) return { phase: 'blast', k: 1 - left / BLAST };
-    if (left < BLAST + TELL) return { phase: 'tell', k: 1 - (left - BLAST) / TELL };
-    return { phase: 'idle', k: 0 };
+    if (left < BLAST) return { phase: 'blast', k: 1 - left / BLAST, left };
+    if (left < BLAST + TELL) return { phase: 'tell', k: 1 - (left - BLAST) / TELL, left };
+    return { phase: 'idle', k: 0, left };
   }
 
   function inZone(oven, x, z) {
@@ -290,6 +290,41 @@ export function createOvens(stage, parent, collision) {
     /** True when the point is inside a live heat blast. */
     blastingAt(x, z) {
       return ovens.some((oven) => oven.phase === 'blast' && inZone(oven, x, z));
+    },
+    /**
+     * The risk-or-safe choice at the oven (R2). Returns, for the turkey at (x, z):
+     *  - `prompt`: when a nearby oven is heating, { ttb } seconds until the blast, so the HUD can ask
+     *    the player to WAIT (safe) or DASH THROUGH the lane for a bonus;
+     *  - `bonus`: a one-off risk reward when the turkey threaded the lane during the tell and is clear
+     *    of it as the blast fires (it really dashed through the gap). Waiting earns nothing but is safe.
+     */
+    sampleRisk(x, z, time) {
+      let prompt = null;
+      let bonus = 0;
+      for (const oven of ovens) {
+        const { phase, left } = phaseOf(oven, time);
+        const inLane = inZone(oven, x, z);
+        const midAlong = oven.len * 0.42;
+        const mx = oven.prop.x + oven.dx * midAlong;
+        const mz = oven.prop.z + oven.dz * midAlong;
+        const near = Math.hypot(x - mx, z - mz) < oven.len * 0.72;
+        if (phase === 'idle') {
+          oven.risk = { armed: false, rewarded: false };
+        } else {
+          oven.risk ??= { armed: false, rewarded: false };
+          if (phase === 'tell') {
+            if (inLane) oven.risk.armed = true;
+            if (near && !oven.risk.rewarded) {
+              const ttb = Math.max(0, left - BLAST);
+              if (!prompt || ttb < prompt.ttb) prompt = { ttb, armed: oven.risk.armed };
+            }
+          } else if (phase === 'blast') {
+            if (inLane) oven.risk.rewarded = true;
+            else if (oven.risk.armed && !oven.risk.rewarded) { bonus += 300; oven.risk.rewarded = true; }
+          }
+        }
+      }
+      return { prompt, bonus };
     },
   };
 }

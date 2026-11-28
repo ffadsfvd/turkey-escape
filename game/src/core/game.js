@@ -138,6 +138,7 @@ export function createGame(canvas) {
   let prevFarmerDist = 99;
   let closeCallCooldown = 0;
   let singeCooldown = 0;
+  let ovenRiskPrompt = null;
   let houndNipCooldown = 0;
   let houndSayCooldown = 0;
   let featherLossTimer = 0;
@@ -200,6 +201,7 @@ export function createGame(canvas) {
     prevFarmerDist = 99;
     closeCallCooldown = 0;
     singeCooldown = 0;
+    ovenRiskPrompt = null;
     pendingReveal = false;
     hidePass.armed = false;
     powerups.clear();
@@ -428,6 +430,7 @@ export function createGame(canvas) {
       { name: 'Daredevil', when: current.scoring.closeCalls >= 5 },
       { name: 'Beat the Bell', when: current.scoring.beatDinner },
       { name: 'Gristle Flambé', when: st.farmerSinged > 0 },
+      { name: 'Flame Threader', when: (st.ovenDashes ?? 0) > 0 },
       { name: 'Blade Dancer', when: st.knivesDodged >= 3 },
       { name: 'Banana Peel', when: st.farmerSlips > 0 },
       { name: 'Forager', when: st.corn >= 5 },
@@ -645,6 +648,17 @@ export function createGame(canvas) {
       farmerSay('singe', 1.5);
       hud.callout('ROASTED HIM!', 'good', 1200);
     }
+    // The risk-or-safe choice at the oven (R2): dashing through the lane in the gap pays a bonus.
+    const risk = ovens.sampleRisk(s.x, s.z, time);
+    ovenRiskPrompt = risk.prompt;
+    if (risk.bonus > 0) {
+      scoring.bump('ovenDashes');
+      const pts = scoring.closeCall(risk.bonus);
+      hud.callout(`THREADED THE BLAST  +${pts}`, 'good', 1200);
+      audio.play('closeCall');
+      logEvent('close');
+      cameraRig.addShake(0.25);
+    }
 
     // Rolling pots.
     const potEvent = pots.sample(turkeyHazardState);
@@ -804,12 +818,14 @@ export function createGame(canvas) {
     const warnings = [];
     if (current.ovens.anyBlast) warnings.push({ text: 'OVEN HOT', kind: 'bad' });
     else if (current.ovens.anyTell) warnings.push({ text: 'OVEN WARMING', kind: 'warn' });
+    if (ovenRiskPrompt) warnings.push({ text: `BLAST IN ${Math.ceil(ovenRiskPrompt.ttb)}`, kind: 'warn' });
     if (current.knives.anyActive || (current.stage.farmer.throws && farmer.brain.action === 'windup')) warnings.push({ text: 'KNIFE!', kind: 'bad' });
     if (farmer.brain.state === 'CORNER') warnings.push({ text: 'CORNERED', kind: 'bad' });
 
     // The NEXT tip: name the coming danger and how to beat it.
     let nextTip;
-    if (current.knives.anyActive || (stage.farmer.throws && farmer.brain.action === 'windup')) nextTip = 'Carving knife \u2014 dodge (J) or flap (Space)';
+    if (ovenRiskPrompt) nextTip = `Oven blast in ${Math.ceil(ovenRiskPrompt.ttb)}s \u2014 WAIT or DASH THROUGH (RISKY +300)`;
+    else if (current.knives.anyActive || (stage.farmer.throws && farmer.brain.action === 'windup')) nextTip = 'Carving knife \u2014 dodge (J) or flap (Space)';
     else if (current.ovens.anyBlast) nextTip = 'Oven blast \u2014 stay out of the flames';
     else if (current.ovens.anyTell) nextTip = 'Oven heating \u2014 it is about to blast';
     else if (farmer.brain.state === 'CORNER') nextTip = 'Cornered \u2014 juke past or throw corn (Q)';
