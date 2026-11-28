@@ -25,6 +25,7 @@ import { createPauseMenu } from '../ui/pause-menu.js';
 import { createEndScreen } from '../ui/end-screen.js';
 import { createStageCard } from '../ui/stage-card.js';
 import { createFeatherSystem } from '../effects/feathers.js';
+import { createSkidMarks } from '../effects/skid-marks.js';
 import { createAlertBubble } from '../characters/alert-bubbles.js';
 // Core utilities last.
 import { createRenderer } from './renderer.js';
@@ -58,6 +59,7 @@ export function createGame(canvas) {
   turkeyModel.root.add(turkeyBubble.sprite);
   farmerModel.root.add(farmerBubble.sprite);
   const feathers = createFeatherSystem(scene);
+  const skidMarks = createSkidMarks(scene);
   const powerups = createPowerUps();
   // A glowing ground ring under the turkey while any power-up is active, tinted to the effect.
   const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.86, 30), markerMaterial(0xffffff, 0.5));
@@ -157,6 +159,7 @@ export function createGame(canvas) {
     hidePass.armed = false;
     powerups.clear();
     auraRing.visible = false;
+    skidMarks.clear();
     farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
 
     placeTurkey();
@@ -413,7 +416,15 @@ export function createGame(canvas) {
 
     // Farmer AI.
     const farmerEvents = farmer.update(dt, farmerWorld());
-    if (farmerEvents.alert) { audio.play('alert'); farmerBubble.show('alert', 1.4); scoring.bump('spotted'); hud.callout('SPOTTED!', 'bad', 1100); s.spottedFlash = 0.5; }
+    if (farmerEvents.alert) {
+      audio.play('alert');
+      farmerBubble.show('alert', 1.4);
+      scoring.bump('spotted');
+      hud.callout('SPOTTED!', 'bad', 1100);
+      s.spottedFlash = 0.5;
+      // With a hound in the stage, Gristle whistles it in to help run the turkey down.
+      if (current.hound) { audio.play('whistle'); current.houndBubble.show('woof', 1.0); }
+    }
     if (farmerEvents.shout) audio.play('shout');
     if (farmerEvents.question) { audio.play('question'); farmerBubble.show('question', 1.4); }
     if (farmerEvents.windup) audio.play('shout');
@@ -465,6 +476,7 @@ export function createGame(canvas) {
       farmer.stun('slip');
       scoring.bump('farmerSlips');
       feathers.puff(farmer.brain.x, 0.2, farmer.brain.z, 8);
+      skidMarks.spawn(farmer.brain.x, farmer.brain.z, farmer.brain.facing);
       audio.play('slip');
       farmerBubble.show('whoa', 1.2);
       hud.callout('HE SLIPPED!', 'good', 1100);
@@ -660,6 +672,7 @@ export function createGame(canvas) {
     if (phase === 'title' || phase === 'paused' || phase === 'end') auraRing.visible = false;
     if (phase !== 'paused' && phase !== 'end') {
       feathers.update(dt);
+      skidMarks.update(dt);
       turkeyBubble.update(dt, time);
       farmerBubble.update(dt, time);
     }

@@ -127,6 +127,13 @@ export function createAudio(settings) {
       tone(300, t, 0.1, 'square', 0.18);
       tone(240, t + 0.11, 0.12, 'square', 0.15);
     },
+    whistle() {
+      const t = ctx.currentTime;
+      const osc = tone(1600, t, 0.18, 'sine', 0.12);
+      osc.frequency.exponentialRampToValueAtTime(2400, t + 0.16);
+      const osc2 = tone(2000, t + 0.2, 0.2, 'sine', 0.12);
+      osc2.frequency.exponentialRampToValueAtTime(2800, t + 0.36);
+    },
     alert() {
       const t = ctx.currentTime;
       tone(880, t, 0.1, 'square', 0.14);
