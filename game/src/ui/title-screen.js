@@ -22,6 +22,18 @@ export function createTitleScreen(root, options) {
   panel.className = 'title-panel';
   root.appendChild(panel);
 
+  // A small crossed fork-and-knife emblem above the wordmark, so the logo reads as a dinner mark.
+  const mark = document.createElement('div');
+  mark.className = 'title-mark';
+  mark.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">'
+    + '<circle cx="24" cy="24" r="21" fill="#e8731c" stroke="#2b1a12" stroke-width="3"/>'
+    + '<g fill="none" stroke="#f6e7c8" stroke-linecap="round" stroke-linejoin="round">'
+    + '<path d="M15 34 L30 17" stroke-width="4.2"/>'
+    + '<path d="M33 34 L22 19" stroke-width="3"/>'
+    + '<path d="M18 15 L22 19 M21 13.5 L23.4 18 M24 13.5 L24.6 18" stroke-width="2.2"/>'
+    + '</g></svg>';
+  panel.appendChild(mark);
+
   const wordmark = document.createElement('h1');
   wordmark.className = 'title-wordmark';
   wordmark.innerHTML = 'UN<span>BASTED</span>';

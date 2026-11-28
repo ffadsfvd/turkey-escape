@@ -401,12 +401,21 @@ html, body {
   padding: 1.4em 1.6em;
   box-shadow: 0 1em 3em rgba(0, 0, 0, 0.5);
 }
+.title-mark {
+  width: clamp(38px, 5.4vmin, 58px);
+  height: clamp(38px, 5.4vmin, 58px);
+  margin: 0 0 0.15em;
+  filter: drop-shadow(0 0.1em 0.2em rgba(0, 0, 0, 0.5));
+}
+.title-mark svg { width: 100%; height: 100%; display: block; }
 .title-wordmark {
   font-size: clamp(42px, 9vmin, 104px);
   font-weight: 900;
   line-height: 0.9;
   letter-spacing: 0.02em;
   color: var(--amber);
+  -webkit-text-stroke: 0.045em #2b1a12;
+  paint-order: stroke fill;
   text-shadow: 0 0.06em 0 var(--barn), 0 0.12em 0.3em rgba(0, 0, 0, 0.6);
 }
 .title-wordmark span { color: var(--pumpkin); }

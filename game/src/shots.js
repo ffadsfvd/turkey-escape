@@ -184,26 +184,29 @@ function endShot(game, escaped) {
 
 function title(game) {
   const s = game.shot;
-  // The cornfield backdrop (warm dusk) carries a hound, so the whole cast can pose for the title.
-  s.loadStage(1);
+  // The farmyard at golden hour makes a warm, rich title backdrop: the red barn, autumn trees,
+  // haystacks and pumpkins behind the whole cast, under a low sun and soft clouds.
+  s.loadStage(0);
   s.hideMenus();
   s.showHud(false);
-  const r = s.current;
-  // A posed, frozen cast filling the right of the frame (the menu panel sits on the left): Wattles
-  // proud and large, Farmer Gristle beside him lunging with the raised knife, Biscuit the hound alert
-  // in the open to the right so all three read.
-  s.poseTurkey({ x: 2.2, z: -10.0, facing: -0.4, speed: 0 });
+  s.goldenSky(0.75, 0.16);
+  // The cast large and near the centre: Wattles proud up front, Farmer Gristle behind with the raised
+  // knife, Biscuit the hound alert at his side (the farmyard has no hound of its own, so one is posed).
+  const tx = 3.4;
+  const tz = -15.4;
+  s.poseTurkey({ x: tx, z: tz, facing: -0.3, speed: 0 });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
-  const fx = 4.4;
-  const fz = -11.2;
-  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(2.2 - fx, -10.0 - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: 3, actionT: 0.7, speed: 0 });
-  r.hound.poseForShot({ x: 6.3, z: -12.1, facing: Math.atan2(2.2 - 6.3, -10.0 - (-12.1)), action: 'gallop', speed: 3 }, s.time);
+  const fx = 5.7;
+  const fz = -16.6;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(tx - fx, tz - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: 3, actionT: 0.7, speed: 0 });
+  const hound = s.spawnHound();
+  hound.poseForShot({ x: 7.2, z: -17.0, facing: Math.atan2(tx - 7.2, tz + 17.0), action: 'gallop', speed: 3 }, s.time);
   s.feathers.clear();
-  s.feathers.burst(2.2, 1.3, -10.3, 7, 2.6, createRng(5));
+  s.feathers.burst(tx, 1.3, tz - 0.3, 7, 2.6, createRng(5));
   for (let i = 0; i < 5; i += 1) s.feathers.update(1 / 60);
-  s.cameraRig.frame([-1.2, 3.1, -2.6], [3.6, 1.3, -11.4]);
-  s.focusLight(3.0, -11.0);
+  s.cameraRig.frame([0.0, 2.8, -5.8], [5.2, 1.2, -16.6]);
+  s.focusLight(4.0, -16.0);
   s.render();
   s.seedDemoSave();
   s.showTitlePanel();

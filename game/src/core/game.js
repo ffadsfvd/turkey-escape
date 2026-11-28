@@ -959,6 +959,62 @@ export function createGame(canvas) {
         auraRing.material.opacity = 0.5;
         auraRing.scale.set(1, 1, 1);
       },
+      /** Spawns a posed hound model in the current scene (for stages without one, e.g. the title). */
+      spawnHound: () => {
+        const houndModel = createHoundModel();
+        current.built.root.add(houndModel.root);
+        const bubble = createAlertBubble(1.6, 0.8);
+        houndModel.root.add(bubble.sprite);
+        return {
+          bubble,
+          poseForShot: (desc, t) => {
+            houndModel.root.position.set(desc.x, 0, desc.z);
+            houndModel.root.rotation.y = desc.facing ?? 0;
+            houndModel.update(1 / 60, { speed: desc.speed ?? 0, time: t, action: desc.action ?? 'sniff' });
+          },
+        };
+      },
+      /** Paints a warm golden-hour sky (low sun, soft clouds) as the scene background for a shot. */
+      goldenSky: (sunX = 0.66, sunY = 0.46) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 320;
+        const g = canvas.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 0, 320);
+        grad.addColorStop(0, '#53639e');
+        grad.addColorStop(0.34, '#9f7fb0');
+        grad.addColorStop(0.58, '#e89f6e');
+        grad.addColorStop(0.8, '#f6c477');
+        grad.addColorStop(1, '#f7dca0');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 512, 320);
+        const sx = sunX * 512;
+        const sy = sunY * 320;
+        const glow = g.createRadialGradient(sx, sy, 6, sx, sy, 170);
+        glow.addColorStop(0, 'rgba(255,246,214,0.95)');
+        glow.addColorStop(0.3, 'rgba(255,214,130,0.55)');
+        glow.addColorStop(1, 'rgba(255,214,130,0)');
+        g.fillStyle = glow;
+        g.fillRect(0, 0, 512, 320);
+        g.fillStyle = '#fff6da';
+        g.beginPath();
+        g.arc(sx, sy, 28, 0, Math.PI * 2);
+        g.fill();
+        const cloud = (cx, cy, s, alpha) => {
+          g.fillStyle = `rgba(255,230,198,${alpha})`;
+          for (const [ox, oy, r] of [[-42, 6, 22], [-16, -6, 28], [14, -2, 26], [40, 8, 20], [-2, 12, 34]]) {
+            g.beginPath();
+            g.ellipse(cx + ox * s / 28, cy + oy * s / 28, r * s / 28, r * 0.6 * s / 28, 0, 0, Math.PI * 2);
+            g.fill();
+          }
+        };
+        cloud(140, 66, 32, 0.5);
+        cloud(330, 40, 28, 0.42);
+        cloud(452, 104, 24, 0.4);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        scene.background = texture;
+      },
       /** Draws a dotted arrow route along a polyline on the ground (shot decoration for route choices). */
       routeArrows: (points, hex) => {
         const group = new THREE.Group();
