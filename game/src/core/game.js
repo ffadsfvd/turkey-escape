@@ -972,8 +972,8 @@ export function createGame(canvas) {
         current.built.root.add(group);
         return group;
       },
-      /** A flat ground label (e.g. SAFE / RISKY) for the route-choice shot. */
-      routeLabel: (text, hex, x, z) => {
+      /** A flat ground label (e.g. SAFE / RISKY) for the route-choice shot; `scale` sizes it. */
+      routeLabel: (text, hex, x, z, scale = 1) => {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 96;
@@ -989,7 +989,7 @@ export function createGame(canvas) {
         const texture = new THREE.CanvasTexture(canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
         const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
-        sprite.scale.set(2.6, 0.98, 1);
+        sprite.scale.set(2.6 * scale, 0.98 * scale, 1);
         sprite.position.set(x, 1.6, z);
         sprite.renderOrder = 22;
         current.built.root.add(sprite);

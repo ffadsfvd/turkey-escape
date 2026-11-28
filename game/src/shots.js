@@ -209,24 +209,28 @@ function cornfield(game) {
   s.showHud(true);
   const r = s.current;
 
-  // Wattles hidden in the corn, weighing two ways north while Gristle sweeps his sight cone over the
-  // short way and Biscuit blocks the long way: a stealth puzzle with a real choice, read at a glance.
-  s.poseTurkey({ x: 2, z: -13.5, facing: 2.3, hidden: true, speed: 0, corn: 4 });
-  const fx = 5.2;
-  const fz = -24;
-  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(2.8 - fx, -14 - fz), state: 'SEARCH', mood: 'curious', action: 'search', detection: 0.4, distance: Math.hypot(2 - fx, -13.5 - fz), lookYaw: 0.35, speed: 0, coneOpacity: 0.6 });
+  // A low, close stealth beat, characters big: Wattles crouched at the near edge of a corn clump
+  // (hidden but peeking, green-ringed and tagged), Gristle close behind sweeping his bright sight
+  // cone with a "?", Biscuit sniffing to the side, and two short routes north out of the corn - a
+  // safe long way and a risky short way past the rake - so the choice reads at a glance.
+  s.poseTurkey({ x: 1.3, z: -14.2, facing: 0.5, hidden: true, speed: 0, corn: 4 });
+  const fx = 3.4;
+  const fz = -20.2;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(1.8 - fx, -15 - fz), state: 'SEARCH', mood: 'curious', action: 'search', detection: 0.4, distance: Math.hypot(1.3 - fx, -14.2 - fz), lookYaw: 0.35, speed: 0, coneOpacity: 0.62 });
   s.models.farmerBubble.show('question', 999, 1.7);
   s.models.farmerBubble.update(0.3, s.time);
-  // Biscuit stands in the open on the safe long way, cutting it off, barking.
-  r.hound.poseForShot({ x: -3.7, z: -16.8, facing: Math.atan2(2 - (-3.7), -13.5 - (-16.8)), action: 'bark', speed: 0 }, s.time);
-  if (r.houndBubble) { r.houndBubble.show('woof', 999); r.houndBubble.update(0.3, s.time); }
+  // Biscuit stands on the safe long way, cutting it off, barking.
+  r.hound.poseForShot({ x: -2.6, z: -17.6, facing: Math.atan2(1.3 + 2.6, -14.2 + 17.6), action: 'bark', speed: 0 }, s.time);
+  if (r.houndBubble) { r.houndBubble.say('WOOF!', 999, 0.72, { side: 'left' }); r.houndBubble.update(0.3, s.time); }
 
-  // Two routes north out of the corn: the safe long way west past hiding spots (but Biscuit is there),
+  // Two routes north out of the corn: the safe long way west past hiding spots (Biscuit is there),
   // and the risky short way east straight past the rake (and under Gristle's cone).
-  s.routeArrows([[0.6, -15], [-1.8, -19.5], [-3.8, -23.8]], 0x8ef0a0);
-  s.routeArrows([[3.2, -15], [3.6, -19.5], [4.1, -24]], 0xff6a52);
-  s.routeLabel('SAFE', 0x8ef0a0, -4.4, -24.6);
-  s.routeLabel('RISKY', 0xff6a52, 5.0, -22.6);
+  s.routeArrows([[-0.2, -16.4], [-1.9, -19.0], [-3.4, -21.8]], 0x8ef0a0);
+  s.routeArrows([[2.7, -16.4], [3.0, -19.0], [3.4, -21.8]], 0xff6a52);
+  s.routeLabel('SAFE', 0x8ef0a0, -4.0, -21.2);
+  s.routeLabel('RISKY', 0xff6a52, 4.2, -20.6);
+  // A small HIDDEN tag beside the turkey (not over it), so the hero reads as the hidden one.
+  s.routeLabel('HIDDEN', 0x8ef0a0, -1.4, -13.4, 0.62);
 
   const sc = r.scoring;
   sc.pickCorn(); sc.pickCorn();
@@ -234,11 +238,10 @@ function cornfield(game) {
   s.setLives(3);
 
   // A soft green highlight ring marks the hidden turkey so it reads at thumbnail size.
-  s.poseAura(0x8ef0a0, 2, -13.5);
-  s.cameraRig.frame([6.0, 6.9, -6.2], [1.1, 0.9, -18.6]);
-  s.focusLight(2.0, -19);
+  s.poseAura(0x8ef0a0, 1.3, -14.2);
+  s.cameraRig.frame([4.9, 4.7, -8.2], [0.4, 1.2, -17.4]);
+  s.focusLight(1.4, -18);
   s.refreshHud();
-  s.callout('HIDDEN', 'good', 999999);
   s.setPhase('shot');
 }
 
