@@ -119,6 +119,9 @@ function endShot(game, escaped) {
   s.showHud(false);
   const center = escaped ? { x: 0, z: -26 } : { x: 0, z: -9 };
   s.endTableau(escaped, center);
+  // Brighten the lit scene behind the panel so the shot reads warm, not dark, at thumbnail size.
+  s.view.renderer.toneMappingExposure = 1.3;
+  s.view.sun.intensity += 0.25;
   s.render();
   const sampleLog = (n, fn, events) => {
     const samples = [];

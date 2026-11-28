@@ -16,34 +16,34 @@ function drawRunChart(canvas, runLog) {
   const maxT = Math.max(1, ...samples.map((s) => s.t), ...events.map((e) => e.t));
   const maxGap = Math.max(6, ...samples.map((s) => s.gap));
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(0,0,0,0.32)';
+  g.fillStyle = 'rgba(20, 10, 4, 0.42)';
   g.fillRect(0, 0, w, h);
   // Danger band: the farmer within 2 m.
   const dangerY = h - (2 / maxGap) * h;
-  g.fillStyle = 'rgba(255,90,70,0.2)';
+  g.fillStyle = 'rgba(255,90,70,0.22)';
   g.fillRect(0, dangerY, w, h - dangerY);
   // The gap line (higher = safer).
   if (samples.length > 1) {
     g.strokeStyle = '#ffd27a';
-    g.lineWidth = 2.5;
+    g.lineWidth = 3.5;
     g.lineJoin = 'round';
     g.beginPath();
     samples.forEach((s, i) => {
       const x = (s.t / maxT) * w;
-      const y = h - Math.min(1, s.gap / maxGap) * (h - 4) - 2;
+      const y = h - Math.min(1, s.gap / maxGap) * (h - 6) - 3;
       if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
     });
     g.stroke();
   }
   // Event marks along the top.
   for (const e of events) {
-    const x = Math.max(5, Math.min(w - 5, (e.t / maxT) * w));
+    const x = Math.max(7, Math.min(w - 7, (e.t / maxT) * w));
     g.fillStyle = EVENT_COLORS[e.type] ?? '#fff';
     g.beginPath();
-    g.arc(x, 9, 4.5, 0, Math.PI * 2);
+    g.arc(x, 12, 6, 0, Math.PI * 2);
     g.fill();
-    g.strokeStyle = 'rgba(0,0,0,0.55)';
-    g.lineWidth = 1.5;
+    g.strokeStyle = 'rgba(0,0,0,0.6)';
+    g.lineWidth = 2;
     g.stroke();
   }
 }
@@ -125,8 +125,8 @@ export function createEndScreen(root, options) {
       cap.textContent = 'WHAT HAPPENED · the farmer\u2019s gap';
       chart.appendChild(cap);
       const canvas = document.createElement('canvas');
-      canvas.width = 520;
-      canvas.height = 92;
+      canvas.width = 580;
+      canvas.height = 100;
       canvas.className = 'end-chart-canvas';
       chart.appendChild(canvas);
       const legend = document.createElement('div');
