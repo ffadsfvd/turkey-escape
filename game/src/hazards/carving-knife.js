@@ -92,5 +92,5 @@ export function createKnives(parent, collision) {
     for (const knife of pool) { knife.active = false; knife.stuck = 0; knife.mesh.visible = false; }
   }
 
-  return { throwKnife, update, clear };
+  return { throwKnife, update, clear, get anyActive() { return pool.some((knife) => knife.active); } };
 }

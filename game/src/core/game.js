@@ -566,6 +566,7 @@ export function createGame(canvas) {
     const warnings = [];
     if (current.ovens.anyBlast) warnings.push({ text: 'OVEN HOT', kind: 'bad' });
     else if (current.ovens.anyTell) warnings.push({ text: 'OVEN WARMING', kind: 'warn' });
+    if (current.knives.anyActive || (current.stage.farmer.throws && farmer.brain.action === 'windup')) warnings.push({ text: 'KNIFE!', kind: 'bad' });
     if (farmer.brain.state === 'CORNER') warnings.push({ text: 'CORNERED', kind: 'bad' });
     hud.update({
       score: scoring.score,
