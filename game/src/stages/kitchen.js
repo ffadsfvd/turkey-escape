@@ -23,7 +23,12 @@ export const KITCHEN_STAGE = {
     throwCooldown: 3.4,
     lungeReach: 2.5,
   },
-  hound: null,
+  hound: {
+    x: 7.5, z: -20, facing: Math.PI,
+    patrol: [[7, -14], [-5, -18], [6, -33], [-6, -35]],
+    speed: 4.3,
+    smell: 6.8,
+  },
   props: [
     { type: 'floor', pattern: 'tiles' },
     { type: 'wall', x1: -11, z1: 2.5, x2: -11, z2: -47 },

@@ -10,36 +10,43 @@ function cover(game) {
   s.showHud(true);
   const r = s.current;
 
-  // A dramatic low 3/4 at the laid Thanksgiving table: the EMPTY roasting platter fills the
-  // foreground (Wattles just bolted off it), Gristle lunges from the table with his "!" and raised
-  // knife, a thrown knife trails at the fleeing turkey, the oven blasts left, the back door and the
-  // "ROAST TURKEY" chalkboard are ahead. It reads as "a turkey fleeing the dinner table" at a glance.
-  const tx = 1.6;
-  const tz = -34.8;
-  s.poseTurkey({ x: tx, z: tz, facing: 2.6, sprinting: true, panic: 1, speed: 6, corn: 3 });
-  const fx = -3.3;
-  const fz = -30.4;
+  // A low, close comic-action moment, characters filling the frame: Wattles huge in the middle
+  // running at the camera with a panicked face and feathers flying; Gristle large just behind to the
+  // left, face and moustache readable, knife raised, his "!" up; Biscuit barking; the oven roaring
+  // with a fire burst on the right; a thrown knife in the foreground; the laid dinner table behind.
+  const tx = -3.6;
+  const tz = -38;
+  s.poseTurkey({ x: tx, z: tz, facing: Math.PI, sprinting: true, panic: 1, speed: 6, corn: 3 });
+  r.tc.state.feet = 0.35;
+  s.placeTurkey();
+  const fx = -1.5;
+  const fz = -34.5;
   s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(tx - fx, tz - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: Math.hypot(tx - fx, tz - fz), actionT: 0.7, speed: 0 });
   s.models.farmerBubble.show('alert', 999);
   s.models.farmerBubble.update(0.3, s.time);
+  // Biscuit barks at the turkey's heels on the right.
+  if (r.hound) {
+    r.hound.poseForShot({ x: -6.6, z: -35, facing: Math.atan2(tx + 6.6, tz + 35), action: 'bark', speed: 3 }, s.time);
+    if (r.houndBubble) { r.houndBubble.show('woof', 999); r.houndBubble.update(0.3, s.time); }
+  }
 
   // The left-wall oven blasts east across the aisle (time chosen so it is mid-blast).
   s.setTime(1.8);
   r.ovens.update(1 / 60, 1.8);
   r.pots.update(1 / 60, 1.8);
 
-  // A carving knife big in mid-air, trailing, flying at the turkey; enlarged so it reads shrunk.
-  const kx1 = 1.2;
-  const kz1 = -32.6;
-  const kdx = 1.9 - kx1;
-  const kdz = -34.2 - kz1;
+  // A carving knife big in mid-air, trailing, between Gristle and the turkey; enlarged to read shrunk.
+  const kx1 = -2.4;
+  const kz1 = -36.1;
+  const kdx = -3.1 - kx1;
+  const kdz = -37.4 - kz1;
   const kd = Math.hypot(kdx, kdz);
   r.knives.throwKnife(kx1, kz1, kdx / kd, kdz / kd);
   r.knives.update(1 / 600, { x: tx, z: tz, feet: 0, invulnerable: true });
-  r.knives.setShotScale(2.4);
+  r.knives.setShotScale(2.7);
 
   // Flying feathers off the turkey for comic panic.
-  s.feathers.burst(tx - 0.1, 1.2, tz - 0.5, 12, 3.4);
+  s.feathers.burst(tx - 0.1, 1.3, tz - 0.3, 14, 3.6);
   for (let i = 0; i < 7; i += 1) s.feathers.update(1 / 60);
 
   const sc = r.scoring;
@@ -52,9 +59,9 @@ function cover(game) {
 
   s.activatePower('dash');
   s.poseAura(0xffd23f, tx, tz);
-  // A low 3/4 at the dinner table: empty platter foreground, turkey fleeing, oven left, door ahead.
-  s.cameraRig.frame([5.3, 5.8, -24.3], [-0.4, 1.15, -35.0]);
-  s.focusLight(-6, -36);
+  // A low camera at the characters' height, ahead of the turkey looking back: everyone huge.
+  s.cameraRig.frame([-3.8, 2.3, -43.6], [-4.6, 1.25, -36.8]);
+  s.focusLight(-7, -37);
   s.refreshHud();
   s.callout('KNIFE DODGED  +480', 'good', 999999);
   s.setPhase('shot');
