@@ -96,7 +96,7 @@ export function createGame(canvas) {
   scene.add(endPlatter);
 
   const hudRoot = document.getElementById('hud-root');
-  const hud = createHud(hudRoot);
+  const hud = createHud(hudRoot, { stages: STAGES, save });
   const titleScreen = createTitleScreen(document.getElementById('title-screen'), {
     audio, save, facts, stages: STAGES,
     onStart: (index) => startRun(index),
@@ -202,7 +202,7 @@ export function createGame(canvas) {
 
     placeTurkey();
     farmer.update(1 / 60, farmerWorld());
-    hud.setStage(stage);
+    hud.setStage(stage, index);
     hud.setLives(MAX_LIVES);
     return current;
   }
@@ -752,6 +752,17 @@ export function createGame(canvas) {
     else if (current.ovens.anyTell) warnings.push({ text: 'OVEN WARMING', kind: 'warn' });
     if (current.knives.anyActive || (current.stage.farmer.throws && farmer.brain.action === 'windup')) warnings.push({ text: 'KNIFE!', kind: 'bad' });
     if (farmer.brain.state === 'CORNER') warnings.push({ text: 'CORNERED', kind: 'bad' });
+
+    // The NEXT tip: name the coming danger and how to beat it.
+    let nextTip;
+    if (current.knives.anyActive || (stage.farmer.throws && farmer.brain.action === 'windup')) nextTip = 'Carving knife \u2014 dodge (J) or flap (Space)';
+    else if (current.ovens.anyBlast) nextTip = 'Oven blast \u2014 stay out of the flames';
+    else if (current.ovens.anyTell) nextTip = 'Oven heating \u2014 it is about to blast';
+    else if (farmer.brain.state === 'CORNER') nextTip = 'Cornered \u2014 juke past or throw corn (Q)';
+    else if (current.hound && current.hound.brain.state === 'CHASE') nextTip = 'Hound on your tail \u2014 lose him in cover';
+    else if (farmer.brain.state === 'CHASE') nextTip = 'Chased \u2014 sprint (Shift), flap (Space) over obstacles';
+    else if (farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS') nextTip = 'He is searching \u2014 hide (E) or slip away';
+    else nextTip = `Make for ${stage.exit.label} \u2014 peck corn, mind the dangers`;
     hud.update({
       score: scoring.score,
       streak: scoring.streak,
@@ -771,6 +782,9 @@ export function createGame(canvas) {
       stamina: s.stamina,
       corn: s.corn,
       hidden: s.hidden,
+      sprinting: s.sprinting,
+      dodgeReady: s.dodgeCooldown <= 0,
+      nextTip,
       goalState,
       warnings,
       powerups: powerups.list(),

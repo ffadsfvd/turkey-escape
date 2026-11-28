@@ -52,7 +52,7 @@ html, body {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  font-size: clamp(13px, 1.65vmin, 21px);
+  font-size: clamp(14px, 1.9vmin, 24px);
   z-index: 5;
 }
 
@@ -91,9 +91,22 @@ html, body {
   top: 0.8em;
   left: 50%;
   transform: translateX(-50%);
-  width: 22em;
+  width: 26em;
   text-align: center;
 }
+/* In-play route strip: the five stages, current lit, with stars earned. */
+.hud-route { display: flex; justify-content: center; gap: 0.25em; margin-bottom: 0.35em; }
+.hud-route-stop { display: flex; flex-direction: column; align-items: center; gap: 0.05em; opacity: 0.6; }
+.hud-route-stop .hrs-dot {
+  width: 1.5em; height: 1.5em; border-radius: 50%;
+  background: #5a3c2c; color: #cbb; font-weight: 900; font-size: 0.8em;
+  display: flex; align-items: center; justify-content: center; border: 0.1em solid rgba(0,0,0,0.3);
+}
+.hud-route-stop .hrs-stars { font-size: 0.6em; color: var(--warn); letter-spacing: 0.02em; }
+.hud-route-stop.cleared { opacity: 1; }
+.hud-route-stop.cleared .hrs-dot { background: var(--good); color: var(--ink); }
+.hud-route-stop.current { opacity: 1; }
+.hud-route-stop.current .hrs-dot { background: var(--pumpkin); color: #fff; border-color: var(--cream); transform: scale(1.15); }
 .hud-stage-name { font-weight: 900; font-size: 1em; letter-spacing: 0.04em; }
 .hud-exit-dist { font-size: 0.85em; color: var(--amber); margin: 0.1em 0 0.35em; }
 .hud-dinner {
@@ -121,13 +134,30 @@ html, body {
 .hud-bar-fill.stamina { background: linear-gradient(90deg, #6bd0e0, #8ef0a0); }
 .hud-bar-fill.stamina.low { background: var(--bad); }
 
-#hud-farmer-state-distance { top: 0.8em; right: 0.8em; min-width: 10.5em; text-align: right; }
-.hud-farmer-state { font-size: 1.3em; font-weight: 900; letter-spacing: 0.06em; }
-.hud-farmer-state[data-state="patrol"] { color: #cfe0a8; }
-.hud-farmer-state[data-state="search"] { color: var(--warn); }
-.hud-farmer-state[data-state="chase"] { color: var(--bad); animation: pulse 0.5s infinite alternate; }
-.hud-farmer-state[data-state="dazed"] { color: #9ab8de; }
-.hud-farmer-dist { font-size: 0.85em; color: var(--cream); margin-bottom: 0.3em; }
+#hud-farmer-state-distance { top: 0.8em; right: 0.8em; width: 12.5em; text-align: left; }
+.hud-farmer-head { display: flex; align-items: center; gap: 0.5em; margin-bottom: 0.35em; }
+.hud-portrait {
+  width: 2.8em; height: 2.8em; border-radius: 0.5em;
+  border: 0.12em solid var(--panel-edge); background: rgba(0,0,0,0.25);
+  image-rendering: auto;
+}
+.hud-farmer-headtext { flex: 1; }
+.hud-farmer-dist { font-size: 0.82em; color: var(--cream); font-weight: 700; margin-top: 0.1em; }
+.hud-ladder { display: flex; flex-direction: column; gap: 0.08em; margin-bottom: 0.4em; }
+.hud-ladder-step {
+  font-size: 0.78em; font-weight: 800; letter-spacing: 0.06em;
+  color: #7a6a52; padding: 0.04em 0.4em; border-radius: 0.3em; border-left: 0.2em solid transparent;
+}
+.hud-ladder-step.past { color: #b7a98c; }
+.hud-ladder-step.lit {
+  color: #fff; background: rgba(232,115,28,0.32); border-left-color: var(--bad);
+  animation: pulse 0.6s infinite alternate;
+}
+.hud-hound-state {
+  font-size: 0.78em; font-weight: 800; letter-spacing: 0.05em; color: #c9a06a;
+  margin-top: 0.25em; border-top: 0.06em dashed rgba(242,162,58,0.3); padding-top: 0.25em;
+}
+.hud-hound-state[data-on="1"] { color: var(--bad); }
 
 #hud-stage-goals-checklist { top: 7.6em; left: 0.8em; width: 17em; }
 .hud-goals { margin-top: 0.3em; display: flex; flex-direction: column; gap: 0.18em; }
@@ -219,7 +249,7 @@ html, body {
 
 #hud-hazard-warnings {
   position: absolute;
-  top: 6.6em;
+  top: 8.4em;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -257,13 +287,59 @@ html, body {
 #hud-live-callout.bad { color: var(--bad); }
 #hud-live-callout.warn { color: var(--warn); }
 
-#hud-key-hints {
+/* Turkey ability bar: each key with its live state (READY / RECHARGING / ACTIVE, corn count). */
+#hud-turkey-ability-bar {
   position: absolute;
-  bottom: 0.7em;
+  bottom: 2.3em;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.82em;
-  color: rgba(247, 234, 208, 0.75);
+  display: flex;
+  gap: 0.4em;
+  padding: 0.4em 0.6em;
+}
+.hud-ability { display: flex; align-items: center; gap: 0.3em; padding: 0.1em 0.4em 0.1em 0.2em; border-radius: 0.45em; background: rgba(0,0,0,0.25); }
+.hud-key {
+  font-weight: 900; font-size: 0.74em; letter-spacing: 0.04em;
+  background: var(--cream); color: var(--ink); border-radius: 0.3em;
+  padding: 0.12em 0.4em; border-bottom: 0.18em solid #b9a06f; min-width: 1.6em; text-align: center;
+}
+.hud-ability-name { font-size: 0.82em; font-weight: 700; color: var(--cream); }
+.hud-ability-state { font-size: 0.72em; font-weight: 800; letter-spacing: 0.04em; }
+.hud-ability[data-state="ready"] .hud-ability-state { color: var(--good); }
+.hud-ability[data-state="active"] { background: rgba(124,240,138,0.18); }
+.hud-ability[data-state="active"] .hud-ability-state { color: var(--good); }
+.hud-ability[data-state="cool"] .hud-ability-state { color: var(--warn); }
+.hud-ability[data-state="tired"] { opacity: 0.6; }
+.hud-ability[data-state="tired"] .hud-ability-state { color: var(--bad); }
+
+/* NEXT tip: names the coming danger and how to beat it. */
+#hud-next-hazard-tip {
+  position: absolute;
+  bottom: 5.6em;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  background: rgba(27, 18, 11, 0.62);
+  border: 0.1em solid var(--panel-edge);
+  border-radius: 0.5em;
+  padding: 0.25em 0.8em;
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--cream);
+  white-space: nowrap;
+}
+#hud-next-hazard-tip:empty { display: none; }
+#hud-next-hazard-tip .nh-cap { font-size: 0.78em; font-weight: 900; letter-spacing: 0.14em; color: var(--pumpkin); }
+
+#hud-key-hints {
+  position: absolute;
+  bottom: 0.6em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.78em;
+  color: rgba(247, 234, 208, 0.7);
   background: rgba(27, 18, 11, 0.5);
   padding: 0.2em 0.8em;
   border-radius: 0.5em;
