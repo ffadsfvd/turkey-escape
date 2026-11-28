@@ -10,27 +10,35 @@ function cover(game) {
   s.showHud(true);
   const r = s.current;
 
-  // The escape to the back door: turkey sprinting for the glowing doorway, the farmer close behind
-  // with the knife raised, the big oven blasting on the left. The door/windows/fridge fill the frame.
-  s.poseTurkey({ x: -2.0, z: -36.6, facing: Math.PI, sprinting: true, panic: 1, speed: 6, corn: 3 });
-  const fx = -2.9;
-  const fz = -33.2;
-  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(-2.0 - fx, -36.6 - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: Math.hypot(-2.0 - fx, -36.6 - fz), actionT: 0.7, speed: 0 });
+  // A 3/4 chase across the kitchen: Wattles large and in front, sprinting for the glowing back door;
+  // Farmer Gristle close behind and to the left with his "!" and the carving knife raised; the big
+  // oven blasting heat on the left; a thrown knife big in mid-air. The whole action reads in one look.
+  const tx = -0.8;
+  const tz = -35.5;
+  s.poseTurkey({ x: tx, z: tz, facing: 2.55, sprinting: true, panic: 1, speed: 6, corn: 3 });
+  const fx = -4.0;
+  const fz = -31.5;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(tx - fx, tz - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: Math.hypot(tx - fx, tz - fz), actionT: 0.7, speed: 0 });
   s.models.farmerBubble.show('alert', 999);
   s.models.farmerBubble.update(0.3, s.time);
 
-  // The big west oven blasts east across the aisle (time chosen so it is mid-blast).
+  // The left-wall oven blasts east across the aisle (time chosen so it is mid-blast).
   s.setTime(1.8);
   r.ovens.update(1 / 60, 1.8);
   r.pots.update(1 / 60, 1.8);
 
   // A carving knife big in mid-air between them, trailing, enlarged so it reads at thumbnail size.
-  r.knives.throwKnife(-2.8, -34.0, 0.29, -0.96);
-  for (let i = 0; i < 5; i += 1) r.knives.update(1 / 60, { x: -2.0, z: -36.6, feet: 0, invulnerable: true });
+  const kx1 = -2.9;
+  const kz1 = -32.4;
+  const kdx = -1.0 - kx1;
+  const kdz = -34 - kz1;
+  const kd = Math.hypot(kdx, kdz);
+  r.knives.throwKnife(kx1, kz1, kdx / kd, kdz / kd);
+  r.knives.update(1 / 600, { x: tx, z: tz, feet: 0, invulnerable: true });
   r.knives.setShotScale(2.3);
 
   // Flying feathers off the turkey for comic panic.
-  s.feathers.burst(-1.9, 1.2, -37.2, 12, 3.4);
+  s.feathers.burst(tx - 0.1, 1.2, tz - 0.6, 12, 3.4);
   for (let i = 0; i < 7; i += 1) s.feathers.update(1 / 60);
 
   const sc = r.scoring;
@@ -42,12 +50,10 @@ function cover(game) {
   s.setLives(2);
 
   s.activatePower('dash');
-  s.poseAura(0xffd23f, -2.0, -36.6);
-  // Behind-and-above chase framing up the aisle: turkey central, door ahead, oven blast on the left.
-  s.cameraRig.setOffset(0, 6.8, 10.0);
-  s.cameraRig.setLookAhead(6.5);
-  s.cameraRig.follow(-2.5, -36.0, 0.016, { snap: true });
-  s.focusLight(-2.3, -37);
+  s.poseAura(0xffd23f, tx, tz);
+  // A high 3/4 chase camera from the south-east: turkey central and large, oven blast left, door ahead.
+  s.cameraRig.frame([5.6, 6.0, -26.5], [-2.0, 1.2, -39.0]);
+  s.focusLight(-5, -37);
   s.refreshHud();
   s.callout('KNIFE DODGED  +480', 'good', 999999);
   s.setPhase('shot');
