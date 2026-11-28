@@ -22,7 +22,12 @@ export const FARMHOUSE_STAGE = {
     throws: false,
     lungeReach: 2.5,
   },
-  hound: null,
+  hound: {
+    x: 6, z: -7, facing: Math.PI,
+    patrol: [[5, -6], [-4, -15], [6, -30], [-5, -33]],
+    speed: 4.2,
+    smell: 6.0,
+  },
   props: [
     { type: 'floor', pattern: 'boards' },
     { type: 'wall', x1: -11, z1: 2.5, x2: -11, z2: -44 },

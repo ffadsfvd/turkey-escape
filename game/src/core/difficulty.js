@@ -11,7 +11,7 @@ export const DIFFICULTY_LABEL = { easy: 'Easy', normal: 'Normal', hard: 'Hard' }
 
 const TUNING = {
   easy: { chase: 0.93, search: 0.95, patrol: 1.0, sight: 0.9, throwCd: 1.35, hound: 0.92, lunge: 0.95, dinner: [1, 1.07, 1.16, 1.28], memory: false },
-  normal: { chase: 1.04, search: 1.05, patrol: 1.03, sight: 1.04, throwCd: 0.9, hound: 1.03, lunge: 1.04, dinner: [1, 1.13, 1.27, 1.42], memory: true },
+  normal: { chase: 1.04, search: 1.05, patrol: 1.03, sight: 1.04, throwCd: 0.95, hound: 1.03, lunge: 1.04, dinner: [1, 1.12, 1.25, 1.38], memory: true },
   hard: { chase: 1.13, search: 1.14, patrol: 1.08, sight: 1.18, throwCd: 0.64, hound: 1.11, lunge: 1.12, dinner: [1, 1.2, 1.38, 1.55], memory: true },
 };
 
