@@ -44,9 +44,10 @@ function cover(game) {
   if (r.pots.groups[1]) r.pots.groups[1].visible = false;
   s.setTime(t);
 
-  // A carving knife flying blade-first past Wattles' beak at head height, its wooden handle and motion
-  // streak trailing back toward Gristle, clear of the oven and the pot so it reads as the hazard.
-  r.knives.poseForShot({ x: -5.7, y: 1.52, z: -41.5, dirX: 1, dirZ: -0.08, scale: 1.7, spin: 0.12 });
+  // A carving knife flying blade-first through the gap between Wattles and the oven at head height,
+  // small and clearly a knife (thin silver blade, bright edge, wooden handle), its streak trailing
+  // back toward Gristle; placed so the oven window and flames stay fully visible behind it (Q1).
+  r.knives.poseForShot({ x: -5.5, y: 1.5, z: -41.1, dirX: 1, dirZ: -0.07, scale: 1.2, spin: 0.1 });
 
   // Flying feathers off the turkey for comic panic (seeded, so the scene is deterministic).
   s.feathers.clear();
