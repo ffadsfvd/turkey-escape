@@ -39,6 +39,20 @@ import { PALETTE, addPart, shapes, markerMaterial } from '../world/toon-kit.js';
 const MAX_LIVES = 3;
 const FARMER_MODE = { PATROL: 'patrol', SUSPICIOUS: 'search', SEARCH: 'search', CHASE: 'chase', CORNER: 'chase', STUNNED: 'dazed', CAUGHT: 'chase' };
 
+// Short spoken lines Gristle shouts, matched to his AI state (my own words, for comic character).
+const GRISTLE_LINES = {
+  spot: ["There's my dinner!", 'Gotcha now!', 'Get over here!', 'Supper time, bird!'],
+  search: ["Where'd it get to?", 'Come out, bird...', "I know you're close.", 'Hidin\u2019, are ye?'],
+  chase: ['Get back here!', "You're for the pot!", 'Run all ye like!', "C'mere, you!"],
+  corner: ['Nowhere to run!', 'End of the line!', 'Dead end, bird!'],
+  slip: ['Whoa\u2014!', 'Confound it!', 'Me back!'],
+  singe: ['YEOW! Hot!', 'Me overalls!'],
+  lose: ["Where'd it go...", 'Slippery bird.', "Lost \u2019im. Blast."],
+  gotcha: ['Dinner is served!', 'Gotcha, bird!'],
+};
+const HOUND_LINES = ['WOOF!', 'ARF! ARF!', 'RUFF!', 'BARK!'];
+const pickLine = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
 export function createGame(canvas) {
   const view = createRenderer(canvas);
   const { scene, camera } = view;
@@ -122,6 +136,9 @@ export function createGame(canvas) {
   let pendingReveal = false;
   const hidePass = { armed: false };
   let farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
+  let farmerSayCooldown = 0;
+  let wasHunting = false;
+  let chaseShoutTimer = 0;
 
   function disposeStage(runtime) {
     if (!runtime) return;
@@ -172,9 +189,14 @@ export function createGame(canvas) {
     hidePass.armed = false;
     powerups.clear();
     auraRing.visible = false;
+    farmerBubble.sprite.visible = false;
+    turkeyBubble.sprite.visible = false;
     skidMarks.clear();
     featherLossTimer = 0;
     farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
+    farmerSayCooldown = 0;
+    wasHunting = false;
+    chaseShoutTimer = 0;
 
     placeTurkey();
     farmer.update(1 / 60, farmerWorld());
@@ -317,7 +339,7 @@ export function createGame(canvas) {
     } else {
       current.tc.setCaught();
       current.farmer.celebrate();
-      farmerBubble.show('gotcha', 2);
+      farmerBubble.say(pickLine(GRISTLE_LINES.gotcha), 2.6);
       cameraRig.addShake(1.2);
       hud.callout('CAUGHT!', 'bad', 1600);
     }
@@ -348,6 +370,8 @@ export function createGame(canvas) {
       turkeyModel.update(1 / 60, { speed: 0, time, panic: 1, lookYaw: -0.7 });
       placeTurkey();
       current.farmer.poseForShot({ x: cx - 1.7, z: cz - 0.2, facing: 0.7, state: 'CAUGHT', mood: 'happy', action: 'feast', fork: true, speed: 0 }, time);
+      farmerBubble.say('Dinner is served!', 9, 0.85);
+      farmerBubble.update(0.3, time);
     }
     cameraRig.frame([cx + 6.4, 3.3, cz + 6.4], [cx + 2.6, 1.15, cz - 0.4]);
     view.focusLight(cx, cz);
@@ -425,6 +449,13 @@ export function createGame(canvas) {
     return raycaster.ray.intersectPlane(groundPlane, groundHit) ? { x: groundHit.x, z: groundHit.z } : null;
   }
 
+  /** Gristle shouts a short line matched to his state, with a cooldown so he is not a chatterbox. */
+  function farmerSay(key, seconds = 1.9) {
+    if (farmerSayCooldown > 0) return;
+    farmerBubble.say(pickLine(GRISTLE_LINES[key]), seconds);
+    farmerSayCooldown = seconds + 0.3;
+  }
+
   function updatePlaying(dt) {
     const stage = current.stage;
     const { tc, farmer, ovens, pots, ground, knives, scoring } = current;
@@ -435,6 +466,8 @@ export function createGame(canvas) {
     if (closeCallCooldown > 0) closeCallCooldown -= dt;
     if (singeCooldown > 0) singeCooldown -= dt;
     if (houndNipCooldown > 0) houndNipCooldown -= dt;
+    if (farmerSayCooldown > 0) farmerSayCooldown -= dt;
+    if (chaseShoutTimer > 0) chaseShoutTimer -= dt;
 
     // Panic eases up when the farmer is close and hunting.
     const panicTarget = farmerSnapshot.chasing ? Math.max(0, 1 - farmerSnapshot.distance / 8) : farmerSnapshot.detection * 0.5;
@@ -473,17 +506,17 @@ export function createGame(canvas) {
     const farmerEvents = farmer.update(dt, farmerWorld());
     if (farmerEvents.alert) {
       audio.play('alert');
-      farmerBubble.show('alert', 1.4);
+      farmerSay('spot', 1.7);
       scoring.bump('spotted');
       hud.callout('SPOTTED!', 'bad', 1100);
       s.spottedFlash = 0.5;
       // With a hound in the stage, Gristle whistles it in to help run the turkey down.
-      if (current.hound) { audio.play('whistle'); current.houndBubble.show('woof', 1.0); }
+      if (current.hound) { audio.play('whistle'); current.houndBubble.say(pickLine(HOUND_LINES), 1.1); }
     }
     if (farmerEvents.shout) audio.play('shout');
-    if (farmerEvents.question) { audio.play('question'); farmerBubble.show('question', 1.4); }
+    if (farmerEvents.question) { audio.play('question'); farmerSay('search', 1.8); }
     if (farmerEvents.windup) audio.play('shout');
-    if (farmerEvents.cornered) { farmerBubble.show('hey', 1.3); hud.callout('CORNERED!', 'warn', 1000); }
+    if (farmerEvents.cornered) { farmerSay('corner', 1.6); hud.callout('CORNERED!', 'warn', 1000); }
     if (farmerEvents.threwKnife) { knives.throwKnife(farmerEvents.threwKnife.x, farmerEvents.threwKnife.z, farmerEvents.threwKnife.dirX, farmerEvents.threwKnife.dirZ); audio.play('knifeWhoosh'); }
     if (farmerEvents.checkSpot) {
       if (s.hidden && Math.hypot(s.x - farmerEvents.checkSpot.x, s.z - farmerEvents.checkSpot.z) < farmerEvents.checkSpot.r + 0.6) {
@@ -503,7 +536,7 @@ export function createGame(canvas) {
         farmerChasing,
         decoys,
       });
-      if (houndEvents.bark) { audio.play('bark'); current.houndBubble.show('woof', 1.1); }
+      if (houndEvents.bark) { audio.play('bark'); current.houndBubble.say(pickLine(HOUND_LINES), 1.1); }
       // The hound harasses: a nip trips the turkey (a brief stumble that lets Gristle close in), but
       // only the farmer actually catches you, so two pursuers stay fair.
       if (houndEvents.grab && houndNipCooldown <= 0 && grace <= 0 && !s.dodging && !s.hidden) {
@@ -533,7 +566,7 @@ export function createGame(canvas) {
       feathers.puff(farmer.brain.x, 0.2, farmer.brain.z, 8);
       skidMarks.spawn(farmer.brain.x, farmer.brain.z, farmer.brain.facing);
       audio.play('slip');
-      farmerBubble.show('whoa', 1.2);
+      farmerSay('slip', 1.4);
       hud.callout('HE SLIPPED!', 'good', 1100);
     }
     if (groundEvents.turkeyBonk) { hitTurkey('Knocked silly by a rake.', groundEvents.turkeyBonk.knockX, groundEvents.turkeyBonk.knockZ); turkeyBubble.show('ouch', 1); }
@@ -546,6 +579,7 @@ export function createGame(canvas) {
       scoring.bump('farmerSinged');
       feathers.puff(farmer.brain.x, 0.3, farmer.brain.z, 10);
       singeCooldown = 3;
+      farmerSay('singe', 1.5);
       hud.callout('ROASTED HIM!', 'good', 1200);
     }
 
@@ -646,6 +680,11 @@ export function createGame(canvas) {
     if (exitDist < stage.exit.w * 0.6) { finishRun(true); }
 
     farmerSnapshot = { chasing, distance: dist, detection: farmer.brain.detection };
+
+    // Gristle shouts now and then while hunting, and grumbles when he loses the turkey.
+    if (chasing && chaseShoutTimer <= 0) { farmerSay('chase', 1.5); chaseShoutTimer = 3.4 + Math.random() * 2; }
+    if (wasHunting && !chasing && farmer.brain.state !== 'STUNNED') farmerSay('lose', 1.7);
+    wasHunting = chasing;
 
     // Camera and light.
     cameraRig.setOffset(0, 9.5, 12.5);

@@ -27,7 +27,7 @@ function cover(game) {
   // Biscuit barks at the turkey's heels on the right.
   if (r.hound) {
     r.hound.poseForShot({ x: -6.6, z: -35, facing: Math.atan2(tx + 6.6, tz + 35), action: 'bark', speed: 3 }, s.time);
-    if (r.houndBubble) { r.houndBubble.show('woof', 999); r.houndBubble.update(0.3, s.time); }
+    if (r.houndBubble) { r.houndBubble.say('ARF!', 999, 0.85); r.houndBubble.update(0.3, s.time); }
   }
 
   // The left-wall oven blasts east across the aisle (time chosen so it is mid-blast).
