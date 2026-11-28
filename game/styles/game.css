@@ -386,4 +386,35 @@ html, body {
 .end-buttons { display: flex; flex-direction: column; align-items: stretch; }
 .end-buttons .menu-btn { text-align: center; }
 
+/* Stage-intro card: a non-blocking banner that slides in at the top, holds, then fades out. */
+#stage-card {
+  position: fixed;
+  top: 16vh;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 8;
+}
+.stage-card {
+  text-align: center;
+  background: linear-gradient(160deg, rgba(40, 24, 14, 0.92), rgba(24, 15, 9, 0.82));
+  border: 0.16em solid var(--panel-edge);
+  border-radius: 0.9em;
+  padding: 0.7em 2em 0.9em;
+  box-shadow: 0 0.8em 2.4em rgba(0, 0, 0, 0.5);
+  animation: stage-card 2.8s ease-in-out forwards;
+}
+.stage-card .sc-num { font-size: clamp(11px, 1.5vmin, 16px); letter-spacing: 0.22em; color: var(--amber); font-weight: 700; }
+.stage-card .sc-name { font-size: clamp(28px, 5vmin, 56px); font-weight: 900; color: var(--cream); letter-spacing: 0.02em; text-shadow: 0 0.05em 0 var(--barn); line-height: 1.05; }
+.stage-card .sc-intro { font-size: clamp(13px, 1.9vmin, 21px); color: var(--cream); max-width: 24em; margin: 0.25em auto 0.4em; opacity: 0.92; }
+.stage-card .sc-goal { font-size: clamp(13px, 1.8vmin, 20px); color: var(--good); font-weight: 700; letter-spacing: 0.03em; }
+@keyframes stage-card {
+  0% { opacity: 0; transform: translateY(-0.8em) scale(0.92); }
+  12% { opacity: 1; transform: translateY(0) scale(1); }
+  78% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-0.5em) scale(0.98); }
+}
+
 #screen-reader-status { position: absolute; left: -9999px; }

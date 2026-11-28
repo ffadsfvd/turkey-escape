@@ -23,6 +23,7 @@ import { buildStage } from '../world/stage-builder.js';
 import { createTitleScreen } from '../ui/title-screen.js';
 import { createPauseMenu } from '../ui/pause-menu.js';
 import { createEndScreen } from '../ui/end-screen.js';
+import { createStageCard } from '../ui/stage-card.js';
 import { createFeatherSystem } from '../effects/feathers.js';
 import { createAlertBubble } from '../characters/alert-bubbles.js';
 // Core utilities last.
@@ -85,6 +86,7 @@ export function createGame(canvas) {
     onRestart: () => { endScreen.hide(); startStage(current.index); },
     onQuit: () => { endScreen.hide(); goToTitle(); },
   });
+  const stageCard = createStageCard(document.getElementById('stage-card'));
 
   let phase = 'title';
   let time = 0;
@@ -173,7 +175,7 @@ export function createGame(canvas) {
     input.setEnabled(true);
     phase = 'playing';
     time = 0;
-    hud.callout(current.stage.name, 'warn', 1400);
+    stageCard.show(current.stage, current.index, STAGES.length);
   }
 
   function startRun(index) {
@@ -184,6 +186,7 @@ export function createGame(canvas) {
     phase = 'title';
     input.setEnabled(false);
     audio.ovenRoar(false);
+    stageCard.hide();
     hudRoot.classList.add('hidden');
     if (!current) loadStage(0);
     setupTitleView();
