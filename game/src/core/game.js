@@ -139,6 +139,7 @@ export function createGame(canvas) {
   let farmerSayCooldown = 0;
   let wasHunting = false;
   let chaseShoutTimer = 0;
+  let dinnerPhase = 0;
 
   function disposeStage(runtime) {
     if (!runtime) return;
@@ -197,6 +198,7 @@ export function createGame(canvas) {
     farmerSayCooldown = 0;
     wasHunting = false;
     chaseShoutTimer = 0;
+    dinnerPhase = 0;
 
     placeTurkey();
     farmer.update(1 / 60, farmerWorld());
@@ -468,6 +470,22 @@ export function createGame(canvas) {
     if (houndNipCooldown > 0) houndNipCooldown -= dt;
     if (farmerSayCooldown > 0) farmerSayCooldown -= dt;
     if (chaseShoutTimer > 0) chaseShoutTimer -= dt;
+
+    // Dinner clock: Gristle winds up in stages as the dinner bell nears, then boils over at the bell.
+    const dinnerFrac = 1 - scoring.dinnerLeft / scoring.dinnerTotal;
+    const phaseWant = dinnerFrac >= 1 ? 3 : dinnerFrac >= 0.8 ? 2 : dinnerFrac >= 0.55 ? 1 : 0;
+    const DINNER_MUL = [1, 1.12, 1.26, 1.4];
+    if (phaseWant > dinnerPhase) {
+      dinnerPhase = phaseWant;
+      const lines = [null,
+        { text: 'DINNER PREP \u2014 he quickens', kind: 'warn' },
+        { text: 'DINNER RUSH \u2014 Gristle speeds up!', kind: 'bad' },
+        { text: "DINNER TIME \u2014 he's frantic!", kind: 'bad' },
+      ];
+      hud.callout(lines[phaseWant].text, lines[phaseWant].kind, 1500);
+      audio.play(phaseWant >= 2 ? 'alert' : 'question');
+    }
+    farmer.brain.speedMul = DINNER_MUL[dinnerPhase];
 
     // Panic eases up when the farmer is close and hunting.
     const panicTarget = farmerSnapshot.chasing ? Math.max(0, 1 - farmerSnapshot.distance / 8) : farmerSnapshot.detection * 0.5;
@@ -744,6 +762,8 @@ export function createGame(canvas) {
       exitLabel: stage.exit.label,
       metresToExit,
       progress: Math.max(0, Math.min(1, 1 - metresToExit / current.initialDist)),
+      dinnerLeft: Math.max(0, scoring.dinnerLeft),
+      dinnerPhase,
       farmerState: farmer.stateLabel,
       farmerMode: FARMER_MODE[farmer.brain.state] ?? 'patrol',
       farmerDistance: farmer.brain.distance,

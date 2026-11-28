@@ -15,6 +15,7 @@ export function createScoring(stage) {
   let time = 0;
   let timeBonus = 0;
   let escaped = false;
+  let beatDinner = false;
 
   function progressFor(goal) {
     if (goal.main) return escaped ? 1 : 0;
@@ -73,20 +74,27 @@ export function createScoring(stage) {
     },
     markEscaped() {
       escaped = true;
+      beatDinner = time < stage.par;
       timeBonus = Math.max(0, Math.round((stage.par - time) * 12));
       refreshGoals();
     },
     progressFor,
+    get beatDinner() { return beatDinner; },
+    /** The dinner countdown: seconds left before the bell, and the total, for the HUD clock. */
+    get dinnerTotal() { return stage.par; },
+    get dinnerLeft() { return stage.par - time; },
     stars() {
       const score = this.score;
-      return stage.stars.reduce((count, threshold) => count + (score >= threshold ? 1 : 0), 0);
+      let count = stage.stars.reduce((total, threshold) => total + (score >= threshold ? 1 : 0), 0);
+      if (beatDinner) count = Math.min(3, count + 1);
+      return count;
     },
     breakdown() {
       return [
         { label: 'Goals cleared', value: goalPoints },
         { label: 'Corn pecked', value: stats.corn * CORN_POINTS },
         { label: `Close calls (x${closeCalls})`, value: closeCallPoints },
-        { label: 'Time bonus', value: timeBonus },
+        { label: beatDinner ? 'Beat the dinner bell' : 'Time bonus', value: timeBonus },
       ];
     },
   };

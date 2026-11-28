@@ -96,6 +96,16 @@ html, body {
 }
 .hud-stage-name { font-weight: 900; font-size: 1em; letter-spacing: 0.04em; }
 .hud-exit-dist { font-size: 0.85em; color: var(--amber); margin: 0.1em 0 0.35em; }
+.hud-dinner {
+  margin-top: 0.3em;
+  font-size: 0.86em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--good);
+}
+.hud-dinner[data-phase="1"] { color: var(--amber); }
+.hud-dinner[data-phase="2"] { color: var(--pumpkin); }
+.hud-dinner[data-phase="3"] { color: var(--bad); animation: pulse 0.5s infinite alternate; }
 
 .hud-bar {
   height: 0.7em;
@@ -209,7 +219,7 @@ html, body {
 
 #hud-hazard-warnings {
   position: absolute;
-  top: 4.4em;
+  top: 6.6em;
   left: 50%;
   transform: translateX(-50%);
   display: flex;

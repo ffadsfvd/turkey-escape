@@ -33,6 +33,7 @@ export function createHud(root) {
   refs.exitDist = el('div', 'hud-exit-dist', progressPanel, '');
   const progressBar = el('div', 'hud-bar', progressPanel);
   refs.progressFill = el('div', 'hud-bar-fill exit', progressBar);
+  refs.dinnerClock = el('div', 'hud-dinner', progressPanel, '');
 
   const farmerPanel = root.querySelector('#hud-farmer-state-distance');
   farmerPanel.innerHTML = '';
@@ -97,6 +98,13 @@ export function createHud(root) {
     refs.stageName.textContent = `STAGE ${snapshot.stageIndex + 1}/${snapshot.stageCount} · ${snapshot.stageName.toUpperCase()}`;
     refs.exitDist.textContent = `${Math.max(0, Math.round(snapshot.metresToExit))} m to ${snapshot.exitLabel}`;
     refs.progressFill.style.width = `${Math.round(snapshot.progress * 100)}%`;
+    if (refs.dinnerClock) {
+      const left = Math.max(0, snapshot.dinnerLeft ?? 0);
+      const mm = Math.floor(left / 60);
+      const ss = Math.floor(left % 60);
+      refs.dinnerClock.textContent = left <= 0 ? 'DINNER TIME! RUN!' : `DINNER BELL IN ${mm}:${String(ss).padStart(2, '0')}`;
+      refs.dinnerClock.dataset.phase = String(snapshot.dinnerPhase ?? 0);
+    }
 
     refs.farmerState.textContent = snapshot.farmerState;
     refs.farmerState.dataset.state = snapshot.farmerMode;

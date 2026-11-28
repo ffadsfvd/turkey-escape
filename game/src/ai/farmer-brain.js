@@ -46,7 +46,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
     state: 'PATROL', mood: 'calm',
     detection: 0, distance: 99, speed: 0,
     sightCone: root,
-    action: 'walk', armed: true, fork: false,
+    action: 'walk', armed: true, fork: false, speedMul: 1,
   };
 
   let vx = 0;
@@ -269,7 +269,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
       events.shout = true;
     }
 
-    const chaseSpeed = config.speeds.chase;
+    const chaseSpeed = config.speeds.chase * (brain.speedMul ?? 1);
     const nearExit = Math.hypot(turkey.x - world.exit.x, turkey.z - world.exit.z) < world.exit.w * 2.4 + 6;
 
     switch (brain.state) {
