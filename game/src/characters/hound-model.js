@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
 
+const PUPIL_HEIGHT = 0.04;
+
 export function createHoundModel() {
   const root = new THREE.Group();
   root.name = 'hound';
@@ -33,7 +35,7 @@ export function createHoundModel() {
   const brows = [];
   for (const side of [-1, 1]) {
     addPart(head, shapes.sphere(12), PALETTE.white, [0.064, 0.072, 0.05], [side * 0.085, 0.07, 0.15], null, { outline: 0.014 });
-    const pupil = addPart(head, shapes.sphere(10), PALETTE.ink, [0.034, 0.04, 0.03], [side * 0.092, 0.06, 0.19], null, { outline: 0 });
+    const pupil = addPart(head, shapes.sphere(10), PALETTE.ink, [0.034, PUPIL_HEIGHT, 0.03], [side * 0.092, 0.06, 0.19], null, { outline: 0 });
     const shine = new THREE.Mesh(shapes.sphere(6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
     shine.scale.set(0.013, 0.015, 0.01);
     shine.position.set(0.013, 0.018, 0.03);
@@ -82,8 +84,9 @@ export function createHoundModel() {
     brows[1].position.y = keen ? 0.125 : 0.155;
     brows[0].rotation.z = keen ? 0.5 : 0.3;
     brows[1].rotation.z = keen ? -0.5 : -0.3;
+    // Squint the pupils shut in his sleep (relative to their built size, never stretched).
     const eyeClosed = action === 'sleep';
-    for (const pupil of pupils) pupil.scale.y = eyeClosed ? 0.2 : 1;
+    for (const pupil of pupils) pupil.scale.y = PUPIL_HEIGHT * (eyeClosed ? 0.2 : 1);
     head.rotation.x = action === 'sniff' || action === 'munch' ? 0.5 + Math.sin(time * 12) * 0.1 : action === 'bark' ? -0.3 + Math.sin(time * 25) * 0.15 : 0;
     if (action === 'sleep') {
       body.scale.set(1, 0.7 + Math.sin(time * 2) * 0.03, 1);

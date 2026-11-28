@@ -5,6 +5,7 @@
   --ink: #1b120b;
   --cream: #f7ead0;
   --amber: #f2a23a;
+  --gold: #ffd27a;
   --pumpkin: #e8731c;
   --barn: #a8322a;
   --good: #7cf08a;
@@ -529,11 +530,11 @@ html, body {
 .end-chart-canvas { width: 100%; height: auto; border-radius: 0.4em; border: 0.1em solid rgba(242, 162, 58, 0.4); display: block; }
 .end-chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em; font-size: clamp(10px, 1.3vmin, 14px); margin-top: 0.25em; }
 .end-chart-legend .lg { font-weight: 700; }
-.end-chart-legend .spotted { color: #ff5a46; }
-.end-chart-legend .knife { color: #ffd23f; }
-.end-chart-legend .close { color: #7cf08a; }
-.end-chart-legend .hidden { color: #6bd0e0; }
-.end-chart-legend .hit { color: #e2726a; }
+.end-chart-legend .lg-spotted { color: #ff5a46; }
+.end-chart-legend .lg-knife { color: #ffd23f; }
+.end-chart-legend .lg-close { color: #7cf08a; }
+.end-chart-legend .lg-hidden { color: #6bd0e0; }
+.end-chart-legend .lg-hit { color: #e2726a; }
 .end-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4em; margin: 0.2em 0 0.6em; }
 .end-badge {
   font-weight: 800;

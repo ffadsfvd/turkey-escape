@@ -131,7 +131,8 @@ export function createEndScreen(root, options) {
       chart.appendChild(canvas);
       const legend = document.createElement('div');
       legend.className = 'end-chart-legend';
-      legend.innerHTML = '<span class="lg spotted">● spotted</span><span class="lg knife">● knife</span><span class="lg close">● close call</span><span class="lg hidden">● hidden</span><span class="lg hit">● hit</span>';
+      // Legend classes carry an lg- prefix: a bare "hidden" class would hit the global hide rule.
+      legend.innerHTML = '<span class="lg lg-spotted">● spotted</span><span class="lg lg-knife">● knife</span><span class="lg lg-close">● close call</span><span class="lg lg-hidden">● hidden</span><span class="lg lg-hit">● hit</span>';
       chart.appendChild(legend);
       panel.appendChild(chart);
       drawRunChart(canvas, result.runLog);
