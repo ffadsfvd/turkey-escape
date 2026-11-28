@@ -1,16 +1,17 @@
 // The last stage, the Kitchen: the oven is preheated for Wattles. He comes in through the larder,
-// where pots tumble off the bench into one aisle and Biscuit sniffs the sack store in the other (a
-// choice: hop the pots and skate the lard, or sneak the long way past the hound). Then the kitchen
-// proper: two ovens blast heat across the aisles on a clear count, pots roll across the floor,
-// butter on the tiles, and Gristle throws the carving knife and rearms at the knife block. Hide
-// under the table or behind the flour sacks; the back door to freedom is at the far end.
+// Hettie Gristle's domain, where pots tumble off the bench into one aisle and Biscuit sniffs the
+// sack store in the other while she makes her rounds with her rolling pin (a choice: hop the pots
+// and skate the lard, or sneak the long way past the hound). Then the kitchen proper: two ovens
+// blast heat across the aisles on a clear count, pots roll across the floor, butter on the tiles,
+// and Gristle throws the carving knife and rearms at the knife block. Hide under the table or
+// behind the flour sacks; the back door to freedom is at the far end.
 
 export const KITCHEN_STAGE = {
   id: 'kitchen',
   name: 'The Kitchen',
   place: 'the kitchen',
   theme: 'kitchen',
-  intro: 'Through the larder (hop the pots or sneak past Biscuit), then dodge the knife and the oven blasts, out the back door!',
+  intro: 'Sneak past Hettie in the larder (or hop the pots), then dodge the knife and the oven blasts, out the back door!',
   bounds: { minX: -11, maxX: 11, minZ: -47, maxZ: 27 },
   start: { x: -6.5, z: 25, facing: Math.PI },
   exit: { x: 0, z: -45.6, w: 3.2, label: 'the back door' },

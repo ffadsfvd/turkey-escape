@@ -1,15 +1,16 @@
-// Stage 3, the Farmhouse: indoors at last. Wattles slips in through the mudroom, where a cart of cans
-// rolls across the boards and soap suds slick the floor by the west door, while Biscuit noses round
-// the laundry on the east side (skate the suds or sneak past the hound). Then a cluttered parlour and
-// pantry to cross to the kitchen door. Polished floorboards and spilled butter send everyone
-// skidding, more cans roll across the hall, and Gristle hunts the tight space with a keen eye. Hide
-// under the tables or behind the sacks. Still no knife throwing: he saves that for the kitchen.
+// Stage 3, the Farmhouse: indoors at last. Wattles slips in through the mudroom, where Hettie Gristle
+// is doing the wash, a cart of cans rolls across the boards and soap suds slick the floor by the west
+// door, while Biscuit noses round the laundry on the east side (skate the suds or sneak past them).
+// Then a cluttered parlour and pantry to cross to the kitchen door. Polished floorboards and spilled
+// butter send everyone skidding, more cans roll across the hall, and Gristle hunts the tight space
+// with a keen eye. Hide under the tables or behind the sacks. Still no knife throwing: he saves that
+// for the kitchen.
 export const FARMHOUSE_STAGE = {
   id: 'farmhouse',
   name: 'The Farmhouse',
   place: 'the farmhouse',
   theme: 'house',
-  intro: 'In through the mudroom (skate the suds or sneak past Biscuit), then cross the parlour to the kitchen door. Mind the rolling cans.',
+  intro: 'In through the mudroom past Hettie\u2019s wash (skate the suds or sneak by), then cross the parlour to the kitchen door. Mind the rolling cans.',
   bounds: { minX: -11, maxX: 11, minZ: -44, maxZ: 25.5 },
   start: { x: -6.5, z: 23.5, facing: Math.PI },
   exit: { x: 0, z: -42.6, w: 3.2, label: 'the kitchen door' },
@@ -30,6 +31,16 @@ export const FARMHOUSE_STAGE = {
     patrol: [[5, 19.5], [2.5, 8], [5, -6], [-4, -15], [6, -30], [-5, -33], [-3, -1], [7, 12]],
     speed: 4.2,
     smell: 6.0,
+  },
+  // Hettie Gristle (R6) is doing the wash: she makes her rounds of the mudroom - wash tub, laundry
+  // sacks, folding table - with a short sight cone and her rolling pin, slower than Wattles on foot.
+  cook: {
+    x: 2, z: 13, facing: 0,
+    patrol: [[-1.5, 19], [6, 16.6], [4.6, 7.2], [-6.2, 9.2]],
+    speeds: { patrol: 1.5, search: 2.1, chase: 3.9 },
+    sight: { range: 8, halfAngle: 0.58 },
+    throws: false,
+    lungeReach: 2.0,
   },
   props: [
     { type: 'floor', pattern: 'boards' },
