@@ -48,12 +48,42 @@ export const KITCHEN_PROPS = {
   window(prop, ctx) {
     const group = new THREE.Group();
     addPart(group, shapes.box(), PALETTE.woodDark, [1.9, 1.7, 0.16], [0, 2.3, 0], null, { outline: 0.03 });
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.3), new THREE.MeshBasicMaterial({ color: 0x8fb6d8 }));
+    // Warm daylight behind the glass (reads as warm window light in the scene).
+    const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.3), new THREE.MeshBasicMaterial({ color: 0xffdca0 }));
     pane.position.set(0, 2.3, 0.1);
     group.add(pane);
     addPart(group, shapes.box(), PALETTE.cream, [0.08, 1.3, 0.04], [0, 2.3, 0.12], null, { outline: 0 });
     addPart(group, shapes.box(), PALETTE.cream, [1.5, 0.08, 0.04], [0, 2.3, 0.12], null, { outline: 0 });
     group.position.set(prop.x, 0, prop.z);
+    ctx.group.add(group);
+  },
+
+  /** A pot rack hung from the ceiling: a bar with pots and a frying pan on short chains. Pure dressing. */
+  potrack(prop, ctx) {
+    const group = new THREE.Group();
+    const y = prop.y ?? 3.2;
+    const w = prop.w ?? 2.6;
+    addPart(group, shapes.box(), PALETTE.ink, [w, 0.08, 0.1], [0, y, 0], null, { outline: 0.02 });
+    for (const sx of [-1, 1]) addPart(group, shapes.cylinder(6), PALETTE.steel, [0.02, 0.5, 0.02], [sx * (w / 2 - 0.1), y + 0.25, 0], null, { outline: 0 });
+    const hangs = [
+      { off: -w / 2 + 0.4, kind: 'pot', color: 0x6a6f74 },
+      { off: -w / 2 + 1.1, kind: 'pot', color: 0xb5692f },
+      { off: 0.1, kind: 'pan' },
+      { off: w / 2 - 0.9, kind: 'pot', color: 0x8a8f94 },
+      { off: w / 2 - 0.3, kind: 'pot', color: 0x9a5a2c },
+    ];
+    for (const hang of hangs) {
+      addPart(group, shapes.cylinder(5), PALETTE.steel, [0.012, 0.42, 0.012], [hang.off, y - 0.24, 0], null, { outline: 0 });
+      if (hang.kind === 'pan') {
+        addPart(group, shapes.cylinder(16), 0x3a3736, [0.32, 0.08, 0.32], [hang.off, y - 0.5, 0], null, { outline: 0.025 });
+        addPart(group, shapes.box(), PALETTE.woodDark, [0.05, 0.05, 0.5], [hang.off + 0.5, y - 0.48, 0], null, { outline: 0.015 });
+      } else {
+        addPart(group, shapes.cylinder(16), hang.color, [0.24, 0.26, 0.24], [hang.off, y - 0.6, 0], null, { outline: 0.025 });
+        addPart(group, shapes.torus(0.05), PALETTE.ink, [0.1, 0.1, 0.1], [hang.off - 0.26, y - 0.55, 0], [0, 0, Math.PI / 2], { outline: 0 });
+      }
+    }
+    group.position.set(prop.x, 0, prop.z);
+    group.rotation.y = prop.rot ?? 0;
     ctx.group.add(group);
   },
 

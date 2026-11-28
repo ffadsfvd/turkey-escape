@@ -12,6 +12,16 @@ function buildBlade() {
   addPart(group, shapes.roundedBox(), PALETTE.woodDark, [0.06, 0.07, 0.2], [0, 0, -0.1], null, { outline: 0.015 });
   addPart(group, shapes.box(), PALETTE.steel, [0.02, 0.1, 0.5], [0, 0.01, 0.2], null, { outline: 0.015 });
   addPart(group, shapes.cone(4), PALETTE.steel, [0.04, 0.14, 0.012], [0, 0.02, 0.5], [Math.PI / 2, 0, Math.PI / 4], { outline: 0.012 });
+  // Motion trail: a soft streak that lies flat behind the blade, shown only in flight so a thrown
+  // knife reads clearly as it whistles across the kitchen.
+  const trail = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.34, 1.9),
+    new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  trail.rotation.x = -Math.PI / 2;
+  trail.position.set(0, -0.02, -0.75);
+  group.add(trail);
+  group.userData.trail = trail;
   return group;
 }
 
@@ -21,7 +31,7 @@ export function createKnives(parent, collision) {
     const mesh = buildBlade();
     mesh.visible = false;
     parent.add(mesh);
-    pool.push({ mesh, active: false, x: 0, z: 0, dirX: 0, dirZ: 1, travelled: 0, counted: false, stuck: 0 });
+    pool.push({ mesh, trail: mesh.userData.trail, active: false, x: 0, z: 0, dirX: 0, dirZ: 1, travelled: 0, counted: false, stuck: 0 });
   }
 
   function spawn() {
@@ -40,6 +50,7 @@ export function createKnives(parent, collision) {
     knife.counted = false;
     knife.stuck = 0;
     knife.mesh.visible = true;
+    knife.trail.material.opacity = 0.55;
     knife.mesh.position.set(x, 1.05, z);
     knife.mesh.rotation.set(0, Math.atan2(dirX, dirZ), 0);
   }
@@ -65,6 +76,7 @@ export function createKnives(parent, collision) {
         knife.z = nextZ;
         knife.mesh.position.set(nextX, 1.0, nextZ);
         knife.mesh.rotation.z = 0.4;
+        knife.trail.material.opacity = 0;
         events.push({ type: 'thunk', x: nextX, z: nextZ });
         continue;
       }
@@ -79,6 +91,7 @@ export function createKnives(parent, collision) {
         knife.active = false;
         knife.stuck = 0.5;
         knife.mesh.rotation.z = 0.4;
+        knife.trail.material.opacity = 0;
         events.push({ type: 'hit', x: knife.x, z: knife.z });
       } else if (d < 1.3 && !knife.counted) {
         knife.counted = true;
@@ -89,8 +102,13 @@ export function createKnives(parent, collision) {
   }
 
   function clear() {
-    for (const knife of pool) { knife.active = false; knife.stuck = 0; knife.mesh.visible = false; }
+    for (const knife of pool) { knife.active = false; knife.stuck = 0; knife.mesh.visible = false; knife.mesh.scale.setScalar(1); knife.trail.material.opacity = 0; }
   }
 
-  return { throwKnife, update, clear, get anyActive() { return pool.some((knife) => knife.active); } };
+  /** Enlarges the blades for a screenshot scene so a thrown knife reads at thumbnail size. */
+  function setShotScale(scale) {
+    for (const knife of pool) knife.mesh.scale.setScalar(scale);
+  }
+
+  return { throwKnife, update, clear, setShotScale, get anyActive() { return pool.some((knife) => knife.active); } };
 }

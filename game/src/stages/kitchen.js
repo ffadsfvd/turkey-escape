@@ -46,6 +46,8 @@ export const KITCHEN_STAGE = {
     { type: 'chair', x: 0.4, z: -13, rot: -0.2 },
     { type: 'chair', x: -2.5, z: -15.2, rot: 0 },
     { type: 'island', x: 3, z: -30.5, w: 5, d: 1.7, knifeBlock: true, name: 'the carving island' },
+    { type: 'potrack', x: 2.6, z: -20, y: 3.2, w: 2.8 },
+    { type: 'potrack', x: 6.6, z: -14, y: 3.2, w: 2.4, rot: 0.15 },
     { type: 'sacks', x: -8.6, z: -26.5, name: 'the flour sacks' },
     { type: 'sacks', x: 7.8, z: -43.4, name: 'the flour sacks' },
     { type: 'rug', x: -2.5, z: -12.5, w: 6.2, d: 4.2 },
