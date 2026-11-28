@@ -26,6 +26,7 @@ import { createEndScreen } from '../ui/end-screen.js';
 import { createStageCard } from '../ui/stage-card.js';
 import { createFeatherSystem } from '../effects/feathers.js';
 import { createSkidMarks } from '../effects/skid-marks.js';
+import { createLeafDrift } from '../effects/leaf-drift.js';
 import { createAlertBubble } from '../characters/alert-bubbles.js';
 // Core utilities last.
 import { createRenderer } from './renderer.js';
@@ -79,6 +80,7 @@ export function createGame(canvas) {
   farmerModel.root.add(farmerSpeech.sprite);
   const feathers = createFeatherSystem(scene);
   const skidMarks = createSkidMarks(scene);
+  const leafDrift = createLeafDrift(scene);
   const powerups = createPowerUps();
   // A glowing ground ring under the turkey while any power-up is active, tinted to the effect.
   const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.86, 30), markerMaterial(0xffffff, 0.5));
@@ -162,6 +164,7 @@ export function createGame(canvas) {
     const built = buildStage(stage);
     scene.add(built.root);
     view.setTheme(stage.theme);
+    leafDrift.setTheme(stage.theme);
 
     const tc = createTurkeyController({ collision: built.collision, hidingSpots: built.hidingSpots }, turkeyModel);
     tc.reset(stage.start);
@@ -863,6 +866,10 @@ export function createGame(canvas) {
     else if (phase === 'ending') updateEnding(dt);
     else if (phase === 'title') updateTitle(dt);
     if (phase === 'title' || phase === 'paused' || phase === 'end') auraRing.visible = false;
+    // Ambient leaves drift only in the live scenes, never in a frozen screenshot ('shot').
+    const leavesLive = phase === 'playing' || phase === 'title' || phase === 'ending';
+    leafDrift.setShown(leavesLive);
+    if (leavesLive && current) leafDrift.update(dt, current.tc.state.x, current.tc.state.z, time);
     if (phase !== 'paused' && phase !== 'end') {
       feathers.update(dt);
       skidMarks.update(dt);
