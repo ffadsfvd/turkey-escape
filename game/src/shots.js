@@ -16,8 +16,8 @@ function cover(game) {
   // with a fire burst on the right; a thrown knife in the foreground; the laid dinner table behind.
   const tx = -3.6;
   const tz = -38;
-  s.poseTurkey({ x: tx, z: tz, facing: Math.PI, sprinting: true, panic: 1, speed: 6, corn: 3 });
-  r.tc.state.feet = 0.35;
+  s.poseTurkey({ x: tx, z: tz, facing: Math.PI, sprinting: false, panic: 1, speed: 6, corn: 3 });
+  r.tc.state.feet = 0.3;
   s.placeTurkey();
   const fx = -1.5;
   const fz = -34.5;
