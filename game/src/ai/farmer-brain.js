@@ -37,6 +37,7 @@ function buildSightCone(range, halfAngle) {
 
 export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpots) {
   const config = stage.farmer;
+  const remembers = stage.remembers ?? false;
   const cone = buildSightCone(config.sight.range, config.sight.halfAngle);
   const root = new THREE.Group();
   root.add(cone);
@@ -71,6 +72,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
   let celebrating = false;
   let checkedSpot = null;
   let announced = false;
+  let prevHidden = false;
 
   function reset() {
     brain.x = config.x;
@@ -94,6 +96,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
     stunTimer = 0;
     stunKind = null;
     caught = false;
+    prevHidden = false;
     celebrating = false;
     checkedSpot = null;
     announced = false;
@@ -241,6 +244,16 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
       brain.detection = Math.max(0, brain.detection - dt * 0.55);
       lostTimer += dt;
     }
+
+    // Smarter on Normal and Hard: if the turkey ducks into cover while Gristle is already onto it, he
+    // fixes that spot in mind and commits to checking it, instead of wandering off (P3).
+    if (remembers && turkey.hidden && !prevHidden && (brain.detection > 0.3 || lostTimer < 0.5)) {
+      lastKnown = { x: turkey.x, z: turkey.z };
+      brain.detection = Math.max(brain.detection, 0.5);
+      if (brain.state === 'PATROL' || brain.state === 'SUSPICIOUS') { brain.state = 'SEARCH'; stateTimer = 0; }
+      repath(lastKnown.x, lastKnown.z);
+    }
+    prevHidden = turkey.hidden;
 
     // A corn decoy he can hear pulls his attention; otherwise loud running does.
     let heardPoint = null;

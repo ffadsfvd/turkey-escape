@@ -12,7 +12,7 @@ function emptySave() {
     cleared: {},
     hat: 'none',
     plumage: 'classic',
-    settings: { volume: 0.7, muted: false },
+    settings: { volume: 0.7, muted: false, difficulty: 'normal' },
   };
 }
 

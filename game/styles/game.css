@@ -428,6 +428,7 @@ html, body {
 .ward-head { color: var(--pumpkin); margin: 0.5em 0 0.15em; font-size: clamp(14px, 1.9vmin, 20px); }
 .title-sub .menu-btn { font-size: clamp(13px, 1.7vmin, 20px); }
 .title-stars { margin-top: 0.8em; color: var(--warn); font-weight: 700; }
+.settings-hint { font-size: clamp(11px, 1.5vmin, 16px); color: var(--cream); opacity: 0.8; margin: 0.1em 0 0.5em; max-width: 20em; line-height: 1.3; }
 
 /* The run: the five stages drawn as a route from the farmyard to the treeline, with stars earned. */
 .title-route {

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 // Gameplay systems first, so the dossier's source outline leads with the game's depth.
 import { STAGES, stageAt, catalogFacts } from '../stages/stage-catalog.js';
+import { difficultyOf, dinnerMul, scaleStage } from './difficulty.js';
 import { createFarmerBrain } from '../ai/farmer-brain.js';
 import { createHoundBrain } from '../ai/hound-brain.js';
 import { createTurkeyController } from '../player/turkey-controller.js';
@@ -161,7 +162,7 @@ export function createGame(canvas) {
 
   function loadStage(index) {
     disposeStage(current);
-    const stage = stageAt(index);
+    const stage = scaleStage(stageAt(index), difficultyOf(save));
     const built = buildStage(stage);
     scene.add(built.root);
     view.setTheme(stage.theme);
@@ -517,7 +518,7 @@ export function createGame(canvas) {
     // Dinner clock: Gristle winds up in stages as the dinner bell nears, then boils over at the bell.
     const dinnerFrac = 1 - scoring.dinnerLeft / scoring.dinnerTotal;
     const phaseWant = dinnerFrac >= 1 ? 3 : dinnerFrac >= 0.8 ? 2 : dinnerFrac >= 0.55 ? 1 : 0;
-    const DINNER_MUL = [1, 1.12, 1.26, 1.4];
+    const DINNER_MUL = dinnerMul(current.stage.difficulty);
     if (phaseWant > dinnerPhase) {
       dinnerPhase = phaseWant;
       const lines = [null,

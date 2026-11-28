@@ -5,6 +5,7 @@ import { attachMenuNav } from './menu-nav.js';
 import { totalStars, writeSave } from '../save/save.js';
 import { TURKEY_HATS } from '../characters/turkey-hats.js';
 import { TURKEY_PLUMAGE } from '../characters/turkey-plumage.js';
+import { DIFFICULTIES, DIFFICULTY_LABEL, difficultyOf } from '../core/difficulty.js';
 
 function button(label, parent, onClick) {
   const node = document.createElement('button');
@@ -182,6 +183,20 @@ export function createTitleScreen(root, options) {
     menu.classList.add('hidden');
     sub.classList.remove('hidden');
     sub.innerHTML = '<h2>Settings</h2>';
+    const diffBtn = button('', sub, () => {
+      const order = DIFFICULTIES;
+      const now = difficultyOf(save);
+      const next = order[(order.indexOf(now) + 1) % order.length];
+      save.settings.difficulty = next;
+      writeSave(save);
+      diffBtn.textContent = `Difficulty: ${DIFFICULTY_LABEL[next]}`;
+      audio.play('uiClick');
+    });
+    diffBtn.textContent = `Difficulty: ${DIFFICULTY_LABEL[difficultyOf(save)]}`;
+    const diffHint = document.createElement('p');
+    diffHint.className = 'settings-hint';
+    diffHint.textContent = 'Normal is the default. Easy eases the chase; Hard makes Gristle faster, sharper-eyed and quicker with the knife.';
+    sub.appendChild(diffHint);
     const soundBtn = button('', sub, () => {
       audio.setMuted(!audio.isMuted());
       save.settings.muted = audio.isMuted();
@@ -202,7 +217,7 @@ export function createTitleScreen(root, options) {
     });
     volBtn.textContent = `Volume: ${Math.round(audio.getVolume() * 100)}%`;
     const back = button('Back', sub, showMain);
-    setNav([soundBtn, volBtn, back]);
+    setNav([diffBtn, soundBtn, volBtn, back]);
   }
 
   function showChallenges() {
