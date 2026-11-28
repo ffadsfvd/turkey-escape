@@ -190,24 +190,26 @@ function title(game) {
   s.loadStage(0);
   s.hideMenus();
   s.showHud(false);
-  s.goldenSky(0.75, 0.16);
-  // The cast large and near the centre: Wattles proud up front, Farmer Gristle behind with the raised
-  // knife, Biscuit the hound alert at his side (the farmyard has no hound of its own, so one is posed).
-  const tx = 3.4;
-  const tz = -15.4;
-  s.poseTurkey({ x: tx, z: tz, facing: -0.3, speed: 0 });
+  s.goldenSky(0.72, 0.16);
+  // The cast large in the open centre of the free area, clear of the menu, every prop behind them:
+  // Wattles proud up front and fully visible, Farmer Gristle beside him with the knife raised,
+  // Biscuit the hound alert on his other side (the farmyard has no hound of its own, so one is posed).
+  // The low camera stands past the hay cart, so no cut-off bale fills the corner (Q2).
+  const tx = 5.2;
+  const tz = -12.0;
+  s.poseTurkey({ x: tx, z: tz, facing: -0.5, speed: 0 });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
-  const fx = 5.7;
-  const fz = -16.6;
-  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(tx - fx, tz - fz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: 3, actionT: 0.7, speed: 0 });
+  const fx = 4.7;
+  const fz = -14.7;
+  s.poseFarmer({ x: fx, z: fz, facing: -0.8, state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: 3, actionT: 0.7, speed: 0 });
   const hound = s.spawnHound();
-  hound.poseForShot({ x: 7.2, z: -17.0, facing: Math.atan2(tx - 7.2, tz + 17.0), action: 'gallop', speed: 3 }, s.time);
+  hound.poseForShot({ x: 8.3, z: -12.9, facing: Math.atan2(tx - 8.3, tz + 12.9), action: 'gallop', speed: 3 }, s.time);
   s.feathers.clear();
-  s.feathers.burst(tx, 1.3, tz - 0.3, 7, 2.6, createRng(5));
+  s.feathers.burst(tx, 1.3, tz - 0.3, 5, 2.6, createRng(5));
   for (let i = 0; i < 5; i += 1) s.feathers.update(1 / 60);
-  s.cameraRig.frame([0.0, 2.8, -5.8], [5.2, 1.2, -16.6]);
-  s.focusLight(4.0, -16.0);
+  s.cameraRig.frame([1.5, 2.2, -8.0], [6.2, 1.2, -17.2]);
+  s.focusLight(tx, tz);
   s.render();
   s.seedDemoSave();
   s.showTitlePanel();

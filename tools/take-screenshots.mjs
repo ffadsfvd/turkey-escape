@@ -26,7 +26,9 @@ function shotKey(query) {
 
 async function main() {
   mkdirSync('screenshots', { recursive: true });
-  const shots = JSON.parse(readFileSync('shots.json', 'utf8'));
+  // Optional filter: `node tools/take-screenshots.mjs title` retakes only the shots whose name matches.
+  const only = process.argv[2];
+  const shots = JSON.parse(readFileSync('shots.json', 'utf8')).filter((shot) => !only || shot.name.includes(only));
   const server = spawn('node', ['serve.ts'], { stdio: 'ignore' });
   await sleep(700);
   const session = await openSession({ width: 1280, height: 800 });
