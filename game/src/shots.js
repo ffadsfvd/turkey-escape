@@ -40,6 +40,16 @@ function cover(game) {
     r.hound.poseForShot({ x: -5.9, z: -41.9, facing: 1.4, action: 'bark', speed: 3 }, s.time);
     if (r.houndBubble) { r.houndBubble.say('ARF!', 999, 0.6); r.houndBubble.update(0.3, s.time); }
   }
+  // Hettie (R6) has chased him out of her larder and closes in from the other side, rolling pin up:
+  // Wattles is caught between the farmer and his wife, the oven and the knife. (Her HUD line stays
+  // folded away so Gristle's panel and shout keep their room.)
+  if (r.cook) {
+    r.cookModel.root.visible = true;
+    const hx = -4.7;
+    const hz = -34.8;
+    r.cook.poseForShot({ x: hx, z: hz, facing: Math.atan2(tx - hx, tz - hz), state: 'CHASE', mood: 'angry', action: 'windup', detection: 1, distance: Math.hypot(tx - hx, tz - hz), actionT: 0.6, speed: 0, coneOpacity: 0 }, s.time);
+    r.cook.brain.sightCone.visible = false;
+  }
 
   // The west-wall oven blasts east across the aisle; step its clock so the door is open and the jet
   // of fire is mid-blast (t chosen to land inside a blast beat).
