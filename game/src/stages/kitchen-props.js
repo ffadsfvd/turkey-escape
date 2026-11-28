@@ -7,6 +7,9 @@ import * as THREE from 'three';
 import { PALETTE, addPart, shapes, toonMesh } from '../world/toon-kit.js';
 import { farmVistaTexture } from '../world/backdrop.js';
 
+// Yaw for a wall-mounted prop so its front faces into the room, by which wall it sits on.
+const WALL_FACE = { north: 0, east: Math.PI / 2, south: Math.PI, west: -Math.PI / 2 };
+
 function wallSegment(prop, ctx, height, color) {
   const dx = prop.x2 - prop.x1;
   const dz = prop.z2 - prop.z1;
@@ -50,7 +53,8 @@ export const KITCHEN_PROPS = {
   window(prop, ctx) {
     const group = new THREE.Group();
     // The frame and pane sit proud of the wall's inner face (the wall is 0.3 m thick), so the room
-    // side actually shows them rather than the wall occluding them.
+    // side actually shows them rather than the wall occluding them. `facing` turns the window to sit
+    // on a side wall (the proud offsets rotate with it, so the pane always faces into the room).
     addPart(group, shapes.box(), PALETTE.woodDark, [1.9, 1.7, 0.16], [0, 2.3, 0.16], null, { outline: 0.03 });
     // The same farm outside, painted on the pane (S2): rolling hills, a red barn and silo, tree lines
     // and a fence, so the kitchen and farmhouse windows look out onto the farm rather than a flat glow.
@@ -59,7 +63,68 @@ export const KITCHEN_PROPS = {
     group.add(pane);
     addPart(group, shapes.box(), PALETTE.cream, [0.08, 1.3, 0.04], [0, 2.3, 0.3], null, { outline: 0 });
     addPart(group, shapes.box(), PALETTE.cream, [1.5, 0.08, 0.04], [0, 2.3, 0.3], null, { outline: 0 });
+    // Short gingham curtains either side, for a homely Thanksgiving kitchen window (R1).
+    for (const sx of [-1, 1]) {
+      const curtain = addPart(group, shapes.box(), 0xcf5a3c, [0.3, 1.4, 0.05], [sx * 0.78, 2.35, 0.32], null, { outline: 0.02 });
+      curtain.scale.z = 1;
+    }
+    addPart(group, shapes.box(), 0xcf5a3c, [1.9, 0.26, 0.06], [0, 3.02, 0.33], null, { outline: 0.02 });
     group.position.set(prop.x, 0, prop.z);
+    group.rotation.y = WALL_FACE[prop.facing] ?? 0;
+    ctx.group.add(group);
+  },
+
+  /**
+   * A wall calendar turned to NOVEMBER with Thanksgiving circled in red (R1): a quick, unmistakable
+   * "the big dinner is today" cue in the kitchen, painted to a canvas. Wall-mounted, `facing` aware.
+   */
+  calendar(prop, ctx) {
+    const group = new THREE.Group();
+    addPart(group, shapes.box(), PALETTE.woodDark, [1.0, 1.25, 0.08], [0, 0, 0.04], null, { outline: 0.03 });
+    const canvas = document.createElement('canvas');
+    canvas.width = 200;
+    canvas.height = 250;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#f3ead0';
+    g.fillRect(0, 0, 200, 250);
+    g.fillStyle = '#b5472f';
+    g.fillRect(0, 0, 200, 52);
+    g.fillStyle = '#fff';
+    g.font = '900 34px "Arial Black", "Segoe UI Black", sans-serif';
+    g.textAlign = 'center';
+    g.fillText('NOVEMBER', 100, 38);
+    g.fillStyle = '#5a4030';
+    g.font = '700 18px "Trebuchet MS", sans-serif';
+    const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    for (let c = 0; c < 7; c += 1) g.fillText(days[c], 18 + c * 27, 78);
+    g.font = '16px "Trebuchet MS", sans-serif';
+    let day = 1;
+    for (let row = 0; row < 5 && day <= 30; row += 1) {
+      for (let col = 0; col < 7 && day <= 30; col += 1) {
+        if (row === 0 && col < 2) continue;
+        const x = 18 + col * 27;
+        const y = 104 + row * 30;
+        g.fillStyle = '#5a4030';
+        g.fillText(String(day), x, y);
+        day += 1;
+      }
+    }
+    // Circle the fourth Thursday (Thanksgiving) in red, with a tiny turkey glyph.
+    g.strokeStyle = '#d4342a';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.arc(18 + 5 * 27, 104 + 3 * 30 - 5, 15, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = '#d4342a';
+    g.font = 'italic 900 15px "Arial Black", sans-serif';
+    g.fillText('EAT!', 18 + 5 * 27, 104 + 4 * 30 + 6);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 1.08), new THREE.MeshBasicMaterial({ map: texture }));
+    face.position.set(0, 0, 0.085);
+    group.add(face);
+    group.position.set(prop.x, prop.y ?? 2.35, prop.z);
+    group.rotation.y = WALL_FACE[prop.facing] ?? 0;
     ctx.group.add(group);
   },
 
@@ -374,7 +439,8 @@ export const KITCHEN_PROPS = {
     ctx.group.add(group);
   },
 
-  /** A small decorative pumpkin or gourd on a counter top. Pure autumn dressing. */
+  /** A small decorative pumpkin or gourd. On a counter it is pure dressing; a fat one on the floor
+   * gets a collider so the turkey cannot walk through it (S1). */
   gourd(prop, ctx) {
     const group = new THREE.Group();
     const r = prop.r ?? 0.22;
@@ -382,5 +448,6 @@ export const KITCHEN_PROPS = {
     addPart(group, shapes.cylinder(6), PALETTE.olive, [0.03, r * 0.5, 0.03], [0, r * 1.5, 0], null, { outline: 0.012 });
     group.position.set(prop.x, prop.y ?? 0, prop.z);
     ctx.group.add(group);
+    if ((prop.y ?? 0) < 0.3 && r >= 0.3) ctx.collision.addCircle(prop.x, prop.z, r * 0.95, r * 1.6, { sight: false, tag: 'low' });
   },
 };

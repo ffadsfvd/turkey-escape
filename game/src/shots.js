@@ -71,6 +71,10 @@ function cover(game) {
   s.cameraRig.frame([-2.6, 2.1, -44.6], [-7.8, 1.5, -38.2]);
   s.focusLight(-7, -39);
   s.refreshHud();
+  // Leave the minimap out of the cover so the dressed Thanksgiving kitchen gets the space (R1); it
+  // stays in play. (This shot page never transitions to play, so hiding it here is safe.)
+  const minimap = document.getElementById('hud-stage-minimap');
+  if (minimap) minimap.style.display = 'none';
   s.callout('KNIFE DODGED  +480', 'good', 999999);
   s.setPhase('shot');
 }

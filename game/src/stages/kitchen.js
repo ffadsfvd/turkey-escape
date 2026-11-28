@@ -39,8 +39,13 @@ export const KITCHEN_STAGE = {
     { type: 'wall', x1: -11, z1: 2.5, x2: -8.5, z2: 2.5, cut: true },
     { type: 'wall', x1: -4.5, z1: 2.5, x2: 11, z2: 2.5, cut: true },
     { type: 'backDoor', x: 0, z: -47, w: 3.2, name: 'the back door' },
-    { type: 'window', x: -6, z: -47 },
+    { type: 'window', x: -6, z: -47, name: 'the kitchen window' },
     { type: 'window', x: 6, z: -47 },
+    // West-wall dressing behind the chase (reads as a Thanksgiving kitchen in the cover, R1): a
+    // farm-view window, a NOVEMBER calendar with the big day circled, hanging pots and a fat pumpkin.
+    { type: 'window', x: -11, z: -40.5, facing: 'east' },
+    { type: 'calendar', x: -11, z: -32.5, y: 2.4, facing: 'east', name: 'the calendar' },
+    { type: 'gourd', x: -9.9, z: -30.4, y: 0, r: 0.42, color: 0xe8731c },
     { type: 'counter', x: -10.3, z: -11, w: 1.4, d: 15, name: 'the counter' },
     { type: 'counter', x: 10.3, z: -8, w: 1.4, d: 11, stove: true, name: 'the stove' },
     { type: 'oven', x: 10.15, z: -25, facing: 'west', period: 5.2, offset: 0.5, name: 'the oven' },
@@ -59,6 +64,7 @@ export const KITCHEN_STAGE = {
     { type: 'island', x: 6.4, z: -19.5, w: 3.4, d: 1.5, knifeBlock: true, name: 'the carving island' },
     { type: 'potrack', x: 2.6, z: -20, y: 3.2, w: 2.8 },
     { type: 'potrack', x: 6.6, z: -14, y: 3.2, w: 2.4, rot: 0.15 },
+    { type: 'potrack', x: -7, z: -35, y: 3.1, w: 2.6, rot: 0.08 },
     { type: 'garland', x: 0, z: -46.5, y: 3.35, w: 7.5 },
     { type: 'gourd', x: -9.9, z: -6, y: 1.02, r: 0.26, color: 0xe8731c },
     { type: 'gourd', x: -9.7, z: -16, y: 1.02, r: 0.22, color: 0xd9b24a },
