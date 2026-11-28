@@ -75,7 +75,8 @@ html, body {
   font-weight: 700;
 }
 
-#hud-score-streak-lives { top: 0.8em; left: 0.8em; min-width: 9em; }
+#hud-score-streak-lives { top: 0.8em; left: 0.8em; min-width: 9em; display: flex; align-items: flex-start; gap: 0.55em; }
+.hud-score-col { display: flex; flex-direction: column; }
 .hud-score {
   font-size: 2.3em;
   font-weight: 900;
@@ -83,7 +84,26 @@ html, body {
   color: #fff;
   text-shadow: 0 0.08em 0 var(--barn);
 }
-.hud-streak { font-size: 0.8em; color: var(--warn); font-weight: 700; min-height: 1em; }
+.hud-combo {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.1em;
+  height: 3.1em;
+  margin-top: 0.15em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 36%, #ffe08a, #ef7d22 66%, #b5451c);
+  border: 0.14em solid #2b1a12;
+  box-shadow: 0 0 0.55em rgba(255,150,40,0.65), inset 0 0.1em 0.2em rgba(255,255,255,0.4);
+  color: #2b1a12;
+  line-height: 1;
+}
+.hud-combo.show { display: flex; }
+.hud-combo-x { font-size: 1.5em; font-weight: 900; }
+.hud-combo-name { font-size: 0.5em; font-weight: 800; letter-spacing: 0.1em; }
+.hud-combo.pop { animation: combopop 0.3s ease; }
+@keyframes combopop { 0% { transform: scale(1.55); } 60% { transform: scale(0.92); } 100% { transform: scale(1); } }
 .hud-hearts { margin-top: 0.2em; font-size: 1.3em; letter-spacing: 0.08em; }
 .hud-heart { color: var(--bad); text-shadow: 0 0.06em 0 #5a160f; }
 .hud-heart.empty { color: #5a3c2c; text-shadow: none; }

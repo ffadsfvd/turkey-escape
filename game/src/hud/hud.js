@@ -59,13 +59,16 @@ export function createHud(root, options = {}) {
   root.insertBefore(vignette, root.firstChild);
   refs.vignette = vignette;
 
-  // Score, streak, lives.
+  // Score, lives, and a big round combo multiplier badge beside them.
   const scorePanel = root.querySelector('#hud-score-streak-lives');
   scorePanel.innerHTML = '';
-  el('div', 'hud-cap', scorePanel, 'SCORE');
-  refs.score = el('div', 'hud-score', scorePanel, '0');
-  refs.streak = el('div', 'hud-streak', scorePanel, '');
-  refs.hearts = el('div', 'hud-hearts', scorePanel);
+  const scoreCol = el('div', 'hud-score-col', scorePanel);
+  el('div', 'hud-cap', scoreCol, 'SCORE');
+  refs.score = el('div', 'hud-score', scoreCol, '0');
+  refs.hearts = el('div', 'hud-hearts', scoreCol);
+  refs.combo = el('div', 'hud-combo', scorePanel);
+  refs.comboX = el('div', 'hud-combo-x', refs.combo, '\u00d72');
+  el('div', 'hud-combo-name', refs.combo, 'SIZZLE');
 
   // Centre: route strip, stage + exit, progress, dinner clock.
   const progressPanel = root.querySelector('#hud-stage-progress-to-exit');
@@ -175,7 +178,19 @@ export function createHud(root, options = {}) {
 
   function update(snapshot) {
     refs.score.textContent = String(Math.round(snapshot.score)).padStart(5, '0');
-    refs.streak.textContent = snapshot.streak > 1 ? `CLOSE-CALL STREAK x${snapshot.streak}` : '';
+    // The close-call streak as a big round multiplier badge (SIZZLE x3), so the combo reads at
+    // thumbnail size; it pops when it climbs.
+    const combo = snapshot.streak > 1;
+    refs.combo.classList.toggle('show', combo);
+    if (combo) {
+      const txt = `\u00d7${snapshot.streak}`;
+      if (refs.comboX.textContent !== txt) {
+        refs.comboX.textContent = txt;
+        refs.combo.classList.remove('pop');
+        void refs.combo.offsetWidth;
+        refs.combo.classList.add('pop');
+      }
+    }
     if (refs.heartNodes) refs.heartNodes.forEach((node, index) => node.classList.toggle('empty', index >= snapshot.lives));
 
     refs.stageName.textContent = `${snapshot.stageName.toUpperCase()}`;
