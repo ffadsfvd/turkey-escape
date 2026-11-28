@@ -35,7 +35,7 @@ async function main() {
   const ok = (label, pass, detail = '') => { results.push({ pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${label}  ${detail}`); };
 
   await session.navigate(`${BASE}/`, { settleMs: 800 });
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < 4; index += 1) {
     const result = await runStage(session, index);
     const reached = result.phase === 'ending' || result.phase === 'end';
     ok(`stage ${index} (${result.id}) run to the exit`, reached, `phase=${result.phase}`);
