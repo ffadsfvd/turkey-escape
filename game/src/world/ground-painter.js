@@ -53,18 +53,23 @@ export function paintGround(stage) {
       g.stroke();
     }
   } else {
+    const night = stage.theme === 'night';
     const gradient = g.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, '#a3a340');
-    gradient.addColorStop(1, '#b2ab48');
+    gradient.addColorStop(0, night ? '#2d3350' : '#a3a340');
+    gradient.addColorStop(1, night ? '#333a58' : '#b2ab48');
     g.fillStyle = gradient;
     g.fillRect(0, 0, canvas.width, canvas.height);
-    // Grass tufts in two greens and a straw yellow.
+    // Grass tufts in two greens and a straw yellow (cool and dim at night).
     const tufts = Math.round(width * depth * 2.2);
     for (let index = 0; index < tufts; index += 1) {
       const x = random() * canvas.width;
       const y = random() * canvas.height;
       const tone = random();
-      g.fillStyle = tone < 0.45 ? 'rgba(122,134,48,0.55)' : tone < 0.8 ? 'rgba(190,182,84,0.5)' : 'rgba(214,170,80,0.45)';
+      if (night) {
+        g.fillStyle = tone < 0.5 ? 'rgba(60,72,104,0.55)' : tone < 0.82 ? 'rgba(74,86,120,0.5)' : 'rgba(96,104,70,0.4)';
+      } else {
+        g.fillStyle = tone < 0.45 ? 'rgba(122,134,48,0.55)' : tone < 0.8 ? 'rgba(190,182,84,0.5)' : 'rgba(214,170,80,0.45)';
+      }
       g.beginPath();
       g.ellipse(x, y, scale * (0.12 + random() * 0.25), scale * (0.06 + random() * 0.12), random() * 3, 0, Math.PI * 2);
       g.fill();
@@ -80,7 +85,10 @@ export function paintGround(stage) {
     }
     g.lineCap = 'round';
     g.lineJoin = 'round';
-    for (const [widthM, color] of [[3.6, 'rgba(160,118,66,0.55)'], [2.6, 'rgba(185,138,82,0.9)'], [1.2, 'rgba(201,156,98,0.8)']]) {
+    const trackTones = night
+      ? [[3.6, 'rgba(70,60,80,0.55)'], [2.6, 'rgba(96,84,104,0.8)'], [1.2, 'rgba(120,108,128,0.7)']]
+      : [[3.6, 'rgba(160,118,66,0.55)'], [2.6, 'rgba(185,138,82,0.9)'], [1.2, 'rgba(201,156,98,0.8)']];
+    for (const [widthM, color] of trackTones) {
       g.strokeStyle = color;
       g.lineWidth = widthM * scale;
       g.beginPath();
@@ -88,9 +96,9 @@ export function paintGround(stage) {
       for (let index = 1; index < track.length; index += 1) g.lineTo(track[index][0], track[index][1]);
       g.stroke();
     }
-    // Fallen leaves in the autumn palette.
+    // Fallen leaves in the autumn palette (muted at night).
     const leaves = Math.round(width * depth * 0.5);
-    const leafColors = ['#d9622b', '#e8a33a', '#c2452d', '#f2c14e'];
+    const leafColors = night ? ['#6a4a3a', '#5a5a6a', '#7a5a4a', '#4a5a5a'] : ['#d9622b', '#e8a33a', '#c2452d', '#f2c14e'];
     for (let index = 0; index < leaves; index += 1) {
       g.fillStyle = leafColors[Math.floor(random() * leafColors.length)];
       g.beginPath();

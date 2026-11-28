@@ -73,30 +73,31 @@ function stealth(game) {
 
 function end(game) {
   const s = game.shot;
-  s.loadStage(3);
+  s.loadStage(4);
   s.hideMenus();
   s.showHud(false);
-  s.poseTurkey({ x: 0, z: -43.6, facing: Math.PI, speed: 0 });
+  s.poseTurkey({ x: 0, z: -53.5, facing: Math.PI, speed: 0 });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time, celebrating: true });
   s.models.turkeyModel.update(1 / 60, { speed: 0, time: s.time + 0.1, celebrating: true });
   s.cameraRig.setOffset(0, 6.5, 8.5);
   s.cameraRig.setLookAhead(3);
-  s.cameraRig.follow(0, -43.6, 0.016, { snap: true });
-  s.focusLight(0, -43.6);
+  s.cameraRig.follow(0, -53.5, 0.016, { snap: true });
+  s.focusLight(0, -53.5);
   s.render();
   s.endScreenSample({
     escaped: true,
-    stageName: 'The Kitchen',
-    stageIndex: 3,
-    stageCount: 4,
-    score: 4820,
-    best: 4820,
+    stageName: 'The Treeline',
+    stageIndex: 4,
+    stageCount: 5,
+    score: 5240,
+    best: 5240,
     isBest: true,
     stars: 3,
+    summary: 'Free at last! Gristle goes hungry this year.',
     breakdown: [
-      { label: 'Goals cleared', value: 2550 },
-      { label: 'Corn pecked', value: 300 },
-      { label: 'Close calls (x4)', value: 1020 },
+      { label: 'Goals cleared', value: 2790 },
+      { label: 'Corn pecked', value: 240 },
+      { label: 'Close calls (x5)', value: 1260 },
       { label: 'Time bonus', value: 950 },
     ],
     reason: '',

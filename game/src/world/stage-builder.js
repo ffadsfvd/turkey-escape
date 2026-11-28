@@ -81,7 +81,7 @@ export function buildStage(stage) {
   if (outdoor) {
     const apron = new THREE.Mesh(
       new THREE.PlaneGeometry(width + 120, depth + 120),
-      new THREE.MeshToonMaterial({ color: 0x8f983c }),
+      new THREE.MeshToonMaterial({ color: stage.theme === 'night' ? 0x303650 : 0x8f983c }),
     );
     apron.rotation.x = -Math.PI / 2;
     apron.position.set((minX + maxX) / 2, -0.02, (minZ + maxZ) / 2);

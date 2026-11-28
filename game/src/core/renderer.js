@@ -43,6 +43,18 @@ const THEMES = {
     sunIntensity: 1.1,
     sunPosition: [10, 20, 14],
   },
+  night: {
+    sky: gradientSkyLazy(0x1a1f3a, 0x4a3a66),
+    fog: 0x2a2a4a,
+    fogNear: 30,
+    fogFar: 86,
+    hemiSky: 0x5a6aa0,
+    hemiGround: 0x2a2838,
+    hemiIntensity: 0.7,
+    sunColor: 0xbcccff,
+    sunIntensity: 0.85,
+    sunPosition: [-14, 22, 16],
+  },
 };
 
 const skyCache = {};

@@ -5,8 +5,9 @@ import { FARMYARD_STAGE } from './farmyard.js';
 import { CORNFIELD_STAGE } from './cornfield.js';
 import { FARMHOUSE_STAGE } from './farmhouse.js';
 import { KITCHEN_STAGE } from './kitchen.js';
+import { TREELINE_STAGE } from './treeline.js';
 
-export const STAGES = [FARMYARD_STAGE, CORNFIELD_STAGE, FARMHOUSE_STAGE, KITCHEN_STAGE];
+export const STAGES = [FARMYARD_STAGE, CORNFIELD_STAGE, FARMHOUSE_STAGE, KITCHEN_STAGE, TREELINE_STAGE];
 
 /** The stage at `index` (0-based), clamped to the list. */
 export function stageAt(index) {

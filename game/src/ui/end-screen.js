@@ -40,9 +40,9 @@ export function createEndScreen(root, options) {
 
     const summary = document.createElement('p');
     summary.className = 'end-summary';
-    summary.textContent = result.escaped
+    summary.textContent = result.summary ?? (result.escaped
       ? `${result.stageName} cleared.`
-      : result.reason ?? 'Gristle got you.';
+      : result.reason ?? 'Gristle got you.');
     panel.appendChild(summary);
 
     const table = document.createElement('div');

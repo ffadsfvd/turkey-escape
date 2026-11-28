@@ -41,7 +41,7 @@ async function main() {
   const ok = (label, pass, detail = '') => { results.push({ pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${label}  ${detail}`); };
 
   await session.navigate(`${BASE}/`, { settleMs: 800 });
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 5; index += 1) {
     const result = await runStage(session, index);
     ok(`stage ${index} (${result.id}) ESCAPED`, result.escaped, `escaped=${result.escaped} phase=${result.phase} score=${result.score} stars=${result.stars}`);
     await session.navigate(`${BASE}/`, { settleMs: 400 });
