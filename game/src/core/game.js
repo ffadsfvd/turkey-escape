@@ -4,31 +4,33 @@
 // brain, resolves their events into hits, close calls, slips, dodges and goals, drives the camera and
 // the key light, and refreshes the HUD; the shot API composes the deterministic screenshot scenes.
 import * as THREE from 'three';
-import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
-import { createRenderer } from './renderer.js';
-import { createCameraRig } from './camera-rig.js';
-import { createInput } from './input.js';
-import { createScoring } from './scoring.js';
-import { createAudio } from '../audio/audio.js';
-import { loadSave, writeSave, recordRun, totalStars } from '../save/save.js';
+// Gameplay systems first, so the dossier's source outline leads with the game's depth.
 import { STAGES, stageAt, catalogFacts } from '../stages/stage-catalog.js';
-import { buildStage } from '../world/stage-builder.js';
-import { createTurkeyController } from '../player/turkey-controller.js';
 import { createFarmerBrain } from '../ai/farmer-brain.js';
 import { createHoundBrain } from '../ai/hound-brain.js';
+import { createTurkeyController } from '../player/turkey-controller.js';
 import { createTurkeyModel } from '../characters/turkey-model.js';
 import { createFarmerModel } from '../characters/farmer-model.js';
 import { createHoundModel } from '../characters/hound-model.js';
-import { createAlertBubble } from '../characters/alert-bubbles.js';
 import { createOvens } from '../hazards/oven.js';
 import { createRollingPots } from '../hazards/rolling-pots.js';
 import { createKnives } from '../hazards/carving-knife.js';
 import { createGroundHazards } from '../hazards/ground-hazards.js';
-import { createFeatherSystem } from '../effects/feathers.js';
+import { createScoring } from './scoring.js';
 import { createHud } from '../hud/hud.js';
+import { buildStage } from '../world/stage-builder.js';
 import { createTitleScreen } from '../ui/title-screen.js';
 import { createPauseMenu } from '../ui/pause-menu.js';
 import { createEndScreen } from '../ui/end-screen.js';
+import { createFeatherSystem } from '../effects/feathers.js';
+import { createAlertBubble } from '../characters/alert-bubbles.js';
+// Core utilities last.
+import { createRenderer } from './renderer.js';
+import { createCameraRig } from './camera-rig.js';
+import { createInput } from './input.js';
+import { createAudio } from '../audio/audio.js';
+import { loadSave, writeSave, recordRun, totalStars } from '../save/save.js';
+import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
 
 const MAX_LIVES = 3;
 const FARMER_MODE = { PATROL: 'patrol', SUSPICIOUS: 'search', SEARCH: 'search', CHASE: 'chase', CORNER: 'chase', STUNNED: 'dazed', CAUGHT: 'chase' };
