@@ -106,6 +106,7 @@ export function createGame(canvas) {
   let closeCallCooldown = 0;
   let singeCooldown = 0;
   let houndNipCooldown = 0;
+  let featherLossTimer = 0;
   let pendingReveal = false;
   const hidePass = { armed: false };
   let farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
@@ -160,6 +161,7 @@ export function createGame(canvas) {
     powerups.clear();
     auraRing.visible = false;
     skidMarks.clear();
+    featherLossTimer = 0;
     farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
 
     placeTurkey();
@@ -391,7 +393,7 @@ export function createGame(canvas) {
     placeTurkey();
 
     if (turkeyEvents.footstep) audio.play('step');
-    if (turkeyEvents.jumped) audio.play('flap');
+    if (turkeyEvents.jumped) { audio.play('flap'); feathers.burst(s.x, 0.95, s.z, 3, 2.2); }
     if (turkeyEvents.dodged) audio.play('dodge');
     if (turkeyEvents.hid) { audio.play('hide'); turkeyBubble.hide(); }
     if (turkeyEvents.threwCorn) doThrow(turkeyEvents.threwCorn);
@@ -508,6 +510,7 @@ export function createGame(canvas) {
         const pts = scoring.closeCall(160);
         hud.callout(`KNIFE DODGED  +${pts}`, 'good', 1100);
         audio.play('closeCall');
+        cameraRig.addShake(0.3);
         closeCallCooldown = 0.8;
       }
     }
@@ -564,6 +567,13 @@ export function createGame(canvas) {
       closeCallCooldown = 1.6;
     }
     prevFarmerDist = dist;
+
+    // Comic panic: the turkey sheds a feather or two when sprinting with the farmer right behind.
+    if (featherLossTimer > 0) featherLossTimer -= dt;
+    if (s.sprinting && chasing && dist < 6 && featherLossTimer <= 0) {
+      feathers.burst(s.x, 0.85, s.z, 2, 1.6);
+      featherLossTimer = 0.33;
+    }
 
     // Sneaking past while hidden.
     if (s.hidden) {
