@@ -58,7 +58,7 @@ export function createHud(root) {
   const warningsHost = root.querySelector('#hud-hazard-warnings');
   const calloutHost = root.querySelector('#hud-live-callout');
   const keyHints = root.querySelector('#hud-key-hints');
-  keyHints.textContent = 'WASD / arrows move · Shift sprint · Space flap · J dodge · E hide · Q corn · Esc pause';
+  keyHints.textContent = 'WASD / arrows move · Shift sprint · Space flap · J dodge · E hide · Q or click corn · Esc pause';
 
   const minimapCanvas = root.querySelector('#hud-stage-minimap');
   let minimap = null;

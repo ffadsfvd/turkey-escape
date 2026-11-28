@@ -42,6 +42,13 @@ async function main() {
   ok('J triggers a dodge roll', (await session.evaluate('window.__game.shot.current.tc.state.dodging')) === true);
   await sleep(500);
 
+  // Mouse aim: clicking throws a corn cob decoy (keyboard and mouse together).
+  const cornBefore = await session.evaluate('window.__game.shot.current.tc.state.corn');
+  await session.mouseClick(640, 300);
+  await sleep(150);
+  const cornAfter = await session.evaluate('window.__game.shot.current.tc.state.corn');
+  ok('clicking throws a corn decoy', cornAfter === cornBefore - 1, `corn ${cornBefore} -> ${cornAfter}`);
+
   // Pause and resume.
   await session.keyDown('Escape'); await session.keyUp('Escape');
   await sleep(200);

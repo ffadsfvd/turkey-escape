@@ -28,14 +28,15 @@ export function createInput(targetElement) {
     justReleased.add(event.code);
   };
   const onBlur = () => held.clear();
-  const onMouseMove = (event) => {
+  const setMouse = (event) => {
     const rect = targetElement.getBoundingClientRect();
     mouse.x = event.clientX - rect.left;
     mouse.y = event.clientY - rect.top;
     mouse.ndcX = (mouse.x / rect.width) * 2 - 1;
     mouse.ndcY = -(mouse.y / rect.height) * 2 + 1;
   };
-  const onMouseDown = (event) => { if (event.button === 0) { mouse.down = true; mouse.clicked = true; } };
+  const onMouseMove = (event) => setMouse(event);
+  const onMouseDown = (event) => { if (event.button === 0) { setMouse(event); mouse.down = true; mouse.clicked = true; } };
   const onMouseUp = (event) => { if (event.button === 0) mouse.down = false; };
 
   window.addEventListener('keydown', onKeyDown);

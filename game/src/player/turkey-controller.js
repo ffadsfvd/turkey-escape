@@ -70,6 +70,18 @@ export function createTurkeyController(stageData, model) {
     state.corn = Math.min(state.maxCorn, state.corn + amount);
   }
 
+  /** Throws a corn cob toward a ground point (mouse aim), clamped to throw range; null if it cannot. */
+  function throwCornAt(targetX, targetZ) {
+    if (state.corn <= 0 || state.airborne || state.hidden || state.stunned > 0 || state.caught || state.celebrating) return null;
+    state.corn -= 1;
+    const dx = targetX - state.x;
+    const dz = targetZ - state.z;
+    const d = Math.hypot(dx, dz) || 1;
+    const dist = Math.max(2, Math.min(8, d));
+    state.facing = Math.atan2(dx, dz);
+    return { x: state.x + (dx / d) * dist, z: state.z + (dz / d) * dist };
+  }
+
   function update(dt, input, world) {
     const events = { footstep: false, jumped: false, landed: false, dodged: false, hid: false, unhid: false, threwCorn: null };
     const time = world.time;
@@ -265,6 +277,7 @@ export function createTurkeyController(stageData, model) {
     update,
     stun,
     addCorn,
+    throwCornAt,
     celebrate() { state.celebrating = true; },
     setCaught() { state.caught = true; },
     get position() { return { x: state.x, z: state.z }; },

@@ -39,6 +39,9 @@ export function createGame(canvas) {
   const view = createRenderer(canvas);
   const { scene, camera } = view;
   const cameraRig = createCameraRig(camera);
+  const raycaster = new THREE.Raycaster();
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const groundHit = new THREE.Vector3();
   const input = createInput(canvas);
   const save = loadSave();
   const audio = createAudio(save.settings);
@@ -331,6 +334,19 @@ export function createGame(canvas) {
     thrownCorn.push({ group, life: 5 });
   }
 
+  /** Throws a corn decoy: a noise point the farmer and hound investigate, plus a short-lived cob. */
+  function doThrow(point) {
+    audio.play('throwCorn');
+    decoys.push({ x: point.x, z: point.z, life: 5 });
+    spawnThrownCorn(point.x, point.z);
+  }
+
+  /** Projects the mouse onto the ground plane, for aiming a corn throw. */
+  function groundPointFromMouse(mouse) {
+    raycaster.setFromCamera({ x: mouse.ndcX, y: mouse.ndcY }, camera);
+    return raycaster.ray.intersectPlane(groundPlane, groundHit) ? { x: groundHit.x, z: groundHit.z } : null;
+  }
+
   function updatePlaying(dt) {
     const stage = current.stage;
     const { tc, farmer, ovens, pots, ground, knives, scoring } = current;
@@ -352,10 +368,13 @@ export function createGame(canvas) {
     if (turkeyEvents.jumped) audio.play('flap');
     if (turkeyEvents.dodged) audio.play('dodge');
     if (turkeyEvents.hid) { audio.play('hide'); turkeyBubble.hide(); }
-    if (turkeyEvents.threwCorn) {
-      audio.play('throwCorn');
-      decoys.push({ x: turkeyEvents.threwCorn.x, z: turkeyEvents.threwCorn.z, life: 5 });
-      spawnThrownCorn(turkeyEvents.threwCorn.x, turkeyEvents.threwCorn.z);
+    if (turkeyEvents.threwCorn) doThrow(turkeyEvents.threwCorn);
+    if (control.mouse.clicked) {
+      const point = groundPointFromMouse(control.mouse);
+      if (point) {
+        const thrown = tc.throwCornAt(point.x, point.z);
+        if (thrown) doThrow(thrown);
+      }
     }
 
     for (let index = decoys.length - 1; index >= 0; index -= 1) {

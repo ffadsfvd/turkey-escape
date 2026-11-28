@@ -147,6 +147,12 @@ export async function openSession({ port = 9222, width = 1280, height = 800 } = 
     await keyUp(code);
   }
 
+  async function mouseClick(x, y) {
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  }
+
   async function close() {
     try { ws.close(); } catch { /* already closed */ }
     proc.kill();
@@ -154,5 +160,5 @@ export async function openSession({ port = 9222, width = 1280, height = 800 } = 
     try { rmSync(userDataDir, { recursive: true, force: true }); } catch { /* temp dir busy */ }
   }
 
-  return { send, navigate, evaluate, screenshot, keyDown, keyUp, holdKey, sleep, consoleErrors, consoleLogs, close };
+  return { send, navigate, evaluate, screenshot, keyDown, keyUp, holdKey, mouseClick, sleep, consoleErrors, consoleLogs, close };
 }
