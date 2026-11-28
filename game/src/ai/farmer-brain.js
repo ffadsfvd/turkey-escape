@@ -352,6 +352,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
           vx = vz = 0;
           if (attackKind === 'windup') {
             brain.action = 'windup';
+            brain.actionT = Math.max(0, Math.min(1, 1 - attackTimer / 0.55));
             faceToward(turkey.x, turkey.z, dt, 7);
             if (attackTimer <= 0) {
               // Release: throw the knife, leading the turkey a little.
@@ -368,6 +369,7 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
             }
           } else if (attackKind === 'lunge') {
             brain.action = 'lunge';
+            brain.actionT = Math.max(0, Math.min(1, 1 - attackTimer / 0.26));
             const fx = Math.sin(brain.facing);
             const fz = Math.cos(brain.facing);
             vx = fx * chaseSpeed * 1.5;
@@ -379,10 +381,11 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
               && !turkey.invulnerable && !events.grab) {
               events.grab = true;
             }
-            if (attackTimer <= 0) { attackKind = null; lungeCooldown = 1.1; }
+            if (attackTimer <= 0) { attackKind = null; lungeCooldown = 1.1; brain.actionT = undefined; }
           } else {
             brain.action = 'throw';
-            if (attackTimer <= 0) attackKind = null;
+            brain.actionT = Math.max(0, Math.min(1, 1 - attackTimer / 0.35));
+            if (attackTimer <= 0) { attackKind = null; brain.actionT = undefined; }
           }
           break;
         }

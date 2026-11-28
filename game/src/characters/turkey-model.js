@@ -89,12 +89,19 @@ export function createTurkeyModel() {
   const wattle = addPart(head, shapes.sphere(12), PALETTE.wattle, [0.07, 0.12, 0.06], [0, -0.16, 0.08], null, { outline: 0.02 });
   const pupils = [];
   for (const side of [-1, 1]) {
-    addPart(head, shapes.sphere(12), PALETTE.white, [0.075, 0.08, 0.06], [side * 0.08, 0.05, 0.12], null, { outline: 0.016 });
-    pupils.push(addPart(head, shapes.sphere(10), PALETTE.ink, [0.035, 0.04, 0.03], [side * 0.09, 0.05, 0.17], null, { outline: 0 }));
+    addPart(head, shapes.sphere(14), PALETTE.white, [0.1, 0.11, 0.07], [side * 0.085, 0.055, 0.12], null, { outline: 0.02 });
+    const pupil = addPart(head, shapes.sphere(12), PALETTE.ink, [0.052, 0.058, 0.04], [side * 0.095, 0.05, 0.16], null, { outline: 0 });
+    pupil.userData.baseX = side * 0.095;
+    // A bright catchlight so the eye reads as a cartoon eye at thumbnail size.
+    const shine = new THREE.Mesh(shapes.sphere(8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    shine.scale.set(0.018, 0.02, 0.012);
+    shine.position.set(0.02, 0.025, 0.04);
+    pupil.add(shine);
+    pupils.push(pupil);
   }
   const brows = [];
   for (const side of [-1, 1]) {
-    brows.push(addPart(head, shapes.box(), PALETTE.ink, [0.08, 0.018, 0.02], [side * 0.08, 0.14, 0.13], [0, 0, side * -0.25], { outline: 0 }));
+    brows.push(addPart(head, shapes.box(), PALETTE.ink, [0.095, 0.02, 0.025], [side * 0.085, 0.18, 0.12], [0, 0, side * -0.3], { outline: 0 }));
   }
   const hatSlot = new THREE.Group();
   hatSlot.position.set(0, 0.15, 0);
@@ -178,9 +185,18 @@ export function createTurkeyModel() {
 
     // Face: eyes go wide (pupils shrink) when panicked or hit, brows fly up.
     const fright = Math.max(pose.panic ?? 0, pose.stunned ? 1 : 0);
-    for (const pupil of pupils) pupil.scale.setScalar(0.035 * (1 - fright * 0.45));
-    brows[0].position.y = 0.14 + fright * 0.04;
-    brows[1].position.y = 0.14 + fright * 0.04;
+    const pk = 1 - fright * 0.4;
+    for (const pupil of pupils) pupil.scale.set(0.052 * pk, 0.058 * pk, 0.04 * pk);
+    // Brows arch up and apart into a worried, wide-eyed look when frightened.
+    brows[0].position.y = 0.18 + fright * 0.055;
+    brows[1].position.y = 0.18 + fright * 0.055;
+    brows[0].rotation.z = -0.3 - fright * 0.35;
+    brows[1].rotation.z = 0.3 + fright * 0.35;
+    // Eyes and head glance toward the threat (the chasing farmer) for a comic frightened look.
+    const look = pose.lookYaw ?? 0;
+    head.rotation.y += (look * 0.5 - head.rotation.y) * Math.min(1, dt * 9);
+    const glance = Math.sin(look) * 0.028;
+    for (const pupil of pupils) pupil.position.x = pupil.userData.baseX + glance;
     wattle.rotation.z = Math.sin(walkPhase) * 0.3 * stride;
     snood.rotation.z = 0.25 + Math.sin(walkPhase + 1) * 0.35 * stride;
 

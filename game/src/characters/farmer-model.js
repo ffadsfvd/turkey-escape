@@ -35,6 +35,16 @@ export function createFarmerModel() {
     addPart(torso, shapes.cylinder(8), PALETTE.gold, [0.035, 0.02, 0.035], [side * 0.15, 0.56, 0.42], [Math.PI / 2, 0, 0], { outline: 0.01 });
   }
 
+  // A cook's apron over the overalls, tying Gristle to the Thanksgiving kitchen: a stained cream
+  // bib and skirt with shoulder straps. Its ink outline gives him a stronger silhouette.
+  const apron = new THREE.Group();
+  torso.add(apron);
+  addPart(apron, shapes.roundedBox(), 0xece4d2, [0.56, 0.72, 0.12], [0, 0.26, 0.36], [0.05, 0, 0], { outline: 0.035 });
+  addPart(apron, shapes.roundedBox(), 0xece4d2, [0.32, 0.3, 0.1], [0, 0.62, 0.38], null, { outline: 0.028 });
+  for (const side of [-1, 1]) addPart(apron, shapes.box(), 0xdbd2bb, [0.05, 0.34, 0.04], [side * 0.13, 0.78, 0.26], [-0.5, 0, 0], { outline: 0.015 });
+  addPart(apron, shapes.sphere(8), PALETTE.barnRed, [0.1, 0.13, 0.02], [0.13, 0.32, 0.43], null, { outline: 0 });
+  addPart(apron, shapes.sphere(8), 0xc27a3a, [0.07, 0.09, 0.02], [-0.11, 0.16, 0.43], null, { outline: 0 });
+
   // Arms on shoulder pivots; the right hand holds the carving knife.
   const arms = [];
   let knife = null;
@@ -56,6 +66,11 @@ export function createFarmerModel() {
       addPart(knife, shapes.box(), PALETTE.steel, [0.02, 0.11, 0.44], [0, 0.015, 0.32], null, { outline: 0.018 });
       addPart(knife, shapes.cone(4), PALETTE.steel, [0.035, 0.12, 0.012], [0, 0.03, 0.59], [Math.PI / 2, 0, Math.PI / 4], { outline: 0.014 });
       addPart(knife, shapes.box(), PALETTE.gold, [0.08, 0.08, 0.025], [0, 0, 0.1], null, { outline: 0.01 });
+      // A bright glint on the blade (unlit white so it pops at thumbnail size).
+      const glint = new THREE.Mesh(shapes.sphere(8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      glint.scale.set(0.05, 0.11, 0.02);
+      glint.position.set(0.02, 0.07, 0.4);
+      knife.add(glint);
     }
     arms.push({ shoulder, elbow });
   }
@@ -67,7 +82,9 @@ export function createFarmerModel() {
   addPart(head, shapes.sphere(18), PALETTE.skin, [0.25, 0.27, 0.25], [0, 0.16, 0]);
   addPart(head, shapes.sphere(12), 0xe2876a, [0.08, 0.075, 0.08], [0, 0.13, 0.26], null, { outline: 0.02 });
   addPart(head, shapes.sphere(14), PALETTE.beard, [0.25, 0.17, 0.17], [0, -0.02, 0.1], null, { outline: 0.025 });
-  addPart(head, shapes.capsule(), PALETTE.beard, [0.08, 0.17, 0.08], [0, 0.065, 0.24], [0, 0, Math.PI / 2], { outline: 0.016 });
+  // A big bushy moustache under the nose, with curled ends: reads as Gristle even at thumbnail size.
+  addPart(head, shapes.capsule(), PALETTE.beard, [0.08, 0.2, 0.08], [0, 0.055, 0.25], [0, 0, Math.PI / 2], { outline: 0.016 });
+  for (const side of [-1, 1]) addPart(head, shapes.sphere(10), PALETTE.beard, [0.07, 0.055, 0.06], [side * 0.15, 0.085, 0.235], [0, 0, side * 0.7], { outline: 0.012 });
   const mouth = addPart(head, shapes.sphere(10), 0x4a1c14, [0.07, 0.025, 0.03], [0, 0.0, 0.24], null, { outline: 0 });
   const brows = [];
   for (const side of [-1, 1]) {
@@ -122,10 +139,20 @@ export function createFarmerModel() {
         mouthOpen = 0.6;
         break;
       case 'lunge':
-        rightArm = -1.5 + t * 0.2;
-        rightElbow = 0;
-        leanX = 0.45;
-        leftArm = 0.6;
+        // Anticipation then extension: coil back with the knife up, then throw the whole body forward.
+        if (t < 0.32) {
+          const ant = 1 - t / 0.32;
+          rightArm = -2.2 - ant * 0.5;
+          rightElbow = -0.5;
+          leanX = -0.25 * ant;
+          leftArm = -0.4;
+        } else {
+          const ext = (t - 0.32) / 0.68;
+          rightArm = -1.9 + ext * 1.6;
+          rightElbow = 0;
+          leanX = 0.15 + ext * 0.4;
+          leftArm = 0.6 * ext;
+        }
         mouthOpen = 1;
         break;
       case 'throw':

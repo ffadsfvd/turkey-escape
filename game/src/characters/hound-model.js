@@ -28,8 +28,18 @@ export function createHoundModel() {
   addPart(head, shapes.sphere(14), PALETTE.hound, [0.19, 0.18, 0.2], [0, 0, 0]);
   addPart(head, shapes.roundedBox(), PALETTE.cream, [0.17, 0.13, 0.22], [0, -0.05, 0.17]);
   addPart(head, shapes.sphere(10), PALETTE.ink, [0.05, 0.04, 0.04], [0, -0.01, 0.29], null, { outline: 0.01 });
+  // Big cartoon eyes (white, pupil, catchlight) and brows that drop when he is on the hunt.
+  const pupils = [];
+  const brows = [];
   for (const side of [-1, 1]) {
-    addPart(head, shapes.sphere(8), PALETTE.ink, [0.03, 0.035, 0.02], [side * 0.08, 0.06, 0.17], null, { outline: 0.008 });
+    addPart(head, shapes.sphere(12), PALETTE.white, [0.064, 0.072, 0.05], [side * 0.085, 0.07, 0.15], null, { outline: 0.014 });
+    const pupil = addPart(head, shapes.sphere(10), PALETTE.ink, [0.034, 0.04, 0.03], [side * 0.092, 0.06, 0.19], null, { outline: 0 });
+    const shine = new THREE.Mesh(shapes.sphere(6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    shine.scale.set(0.013, 0.015, 0.01);
+    shine.position.set(0.013, 0.018, 0.03);
+    pupil.add(shine);
+    pupils.push(pupil);
+    brows.push(addPart(head, shapes.box(), PALETTE.houndDark, [0.075, 0.022, 0.025], [side * 0.085, 0.155, 0.13], [0, 0, side * -0.3], { outline: 0 }));
   }
   const ears = [];
   for (const side of [-1, 1]) {
@@ -66,6 +76,14 @@ export function createHoundModel() {
     ears[1].rotation.x = -stride * 0.9 + Math.sin(phase + 0.5) * 0.2;
     tail.rotation.z = Math.sin(time * (action === 'gallop' ? 20 : 9)) * 0.6;
     tongue.visible = action === 'pant' || action === 'gallop';
+    // Brows drop into a keen hunting scowl when galloping or barking.
+    const keen = action === 'gallop' || action === 'bark';
+    brows[0].position.y = keen ? 0.125 : 0.155;
+    brows[1].position.y = keen ? 0.125 : 0.155;
+    brows[0].rotation.z = keen ? 0.5 : 0.3;
+    brows[1].rotation.z = keen ? -0.5 : -0.3;
+    const eyeClosed = action === 'sleep';
+    for (const pupil of pupils) pupil.scale.y = eyeClosed ? 0.2 : 1;
     head.rotation.x = action === 'sniff' || action === 'munch' ? 0.5 + Math.sin(time * 12) * 0.1 : action === 'bark' ? -0.3 + Math.sin(time * 25) * 0.15 : 0;
     if (action === 'sleep') {
       body.scale.set(1, 0.7 + Math.sin(time * 2) * 0.03, 1);

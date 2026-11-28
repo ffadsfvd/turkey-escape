@@ -256,6 +256,15 @@ export function createTurkeyController(stageData, model) {
     state.panic += ((world.panicTarget ?? 0) - state.panic) * Math.min(1, dt * 4);
     if (state.spottedFlash > 0) state.spottedFlash -= dt;
 
+    // Where to glance: the signed bearing to the threat (the farmer), relative to facing.
+    let lookYaw = 0;
+    if (world.threat) {
+      let r = Math.atan2(world.threat.x - state.x, world.threat.z - state.z) - state.facing;
+      while (r > Math.PI) r -= Math.PI * 2;
+      while (r < -Math.PI) r += Math.PI * 2;
+      lookYaw = Math.max(-1.1, Math.min(1.1, r)) * Math.max(0.35, state.panic);
+    }
+
     model.update(dt, {
       speed: state.speed,
       time,
@@ -266,6 +275,7 @@ export function createTurkeyController(stageData, model) {
       dodging: state.dodging,
       stunned: false,
       hidden: false,
+      lookYaw,
     });
 
     return events;

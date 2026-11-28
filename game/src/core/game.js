@@ -386,7 +386,7 @@ export function createGame(canvas) {
     // Panic eases up when the farmer is close and hunting.
     const panicTarget = farmerSnapshot.chasing ? Math.max(0, 1 - farmerSnapshot.distance / 8) : farmerSnapshot.detection * 0.5;
     const speedScale = ground.turkeySpeedScale(s.x, s.z) * powerups.speedScale;
-    const turkeyEvents = tc.update(dt, control, { time, allowInput: phase === 'playing', speedScale, panicTarget, revealHide: pendingReveal });
+    const turkeyEvents = tc.update(dt, control, { time, allowInput: phase === 'playing', speedScale, panicTarget, revealHide: pendingReveal, threat: { x: farmer.brain.x, z: farmer.brain.z } });
     pendingReveal = false;
     powerups.update(dt);
     if (powerups.holdsStamina) s.stamina = 1;
