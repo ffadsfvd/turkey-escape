@@ -318,9 +318,9 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
             checkedSpot = spot;
             events.checkSpot = { x: spot.x, z: spot.z, r: spot.r };
           }
-          if (stateTimer > 2.2) { brain.state = 'PATROL'; stateTimer = 0; lastKnown = null; checkedSpot = null; }
+          if (stateTimer > 1.8) { brain.state = 'PATROL'; stateTimer = 0; lastKnown = null; checkedSpot = null; }
         }
-        if (stateTimer > 7) { brain.state = 'PATROL'; stateTimer = 0; lastKnown = null; checkedSpot = null; }
+        if (stateTimer > 5) { brain.state = 'PATROL'; stateTimer = 0; lastKnown = null; checkedSpot = null; }
         break;
       }
       case 'CHASE':

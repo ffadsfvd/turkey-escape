@@ -43,7 +43,7 @@ export function createGroundHazards(stage, parent, collision) {
     for (const zone of slows) {
       if (Math.hypot(farmer.x - zone.x, farmer.z - zone.z) < zone.r) { farmerIn = true; break; }
     }
-    if (farmerIn && farmerWasOut && world.farmerSpeed > 1.2 && slipCooldown <= 0) {
+    if (farmerIn && farmerWasOut && world.farmerSpeed > 2.5 && slipCooldown <= 0) {
       events.farmerSlipped = true;
       slipCooldown = 3.5;
     }
