@@ -63,6 +63,7 @@ export const FARMHOUSE_STAGE = {
     { id: 'hop', text: 'Hop 2 rolling cans', points: 300, stat: 'potsHopped', target: 2 },
     { id: 'corn', text: 'Peck up 5 corn cobs', points: 300, stat: 'corn', target: 5 },
     { id: 'slip', text: 'Make Gristle skid over', points: 450, stat: 'farmerSlips', target: 1 },
+    { id: 'power', text: 'Grab the feather cloak', points: 250, stat: 'powerups', target: 1 },
     { id: 'clean', text: 'Lose no lives', points: 500, stat: 'hits', never: true },
   ],
 };

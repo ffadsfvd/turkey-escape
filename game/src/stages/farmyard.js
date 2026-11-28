@@ -77,6 +77,7 @@ export const FARMYARD_STAGE = {
     { id: 'escape', text: 'Reach the gap by the old oak', points: 1000, main: true },
     { id: 'corn', text: 'Peck up 5 corn cobs', points: 300, stat: 'corn', target: 5 },
     { id: 'slip', text: 'Make Gristle slip in the mud', points: 400, stat: 'farmerSlips', target: 1 },
+    { id: 'power', text: 'Grab the golden corn', points: 250, stat: 'powerups', target: 1 },
     { id: 'hide', text: 'Hide while he walks past', points: 250, stat: 'hiddenPasses', target: 1 },
     { id: 'unseen', text: 'Never get spotted', points: 600, stat: 'spotted', never: true },
   ],

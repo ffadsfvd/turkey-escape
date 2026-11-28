@@ -67,6 +67,7 @@ export const TREELINE_STAGE = {
     { id: 'dodge', text: 'Dodge 3 carving knives', points: 450, stat: 'knivesDodged', target: 3 },
     { id: 'corn', text: 'Grab 4 corn on the run', points: 240, stat: 'corn', target: 4 },
     { id: 'slip', text: 'Make Gristle skid over', points: 400, stat: 'farmerSlips', target: 1 },
+    { id: 'power', text: 'Grab the golden corn', points: 250, stat: 'powerups', target: 1 },
     { id: 'clean', text: 'Lose no lives', points: 500, stat: 'hits', never: true },
   ],
 };

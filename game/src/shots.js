@@ -31,6 +31,7 @@ function cover(game) {
   sc.pickCorn(); sc.pickCorn(); sc.pickCorn();
   sc.bump('knivesDodged', 2);
   sc.bump('potsHopped', 2);
+  sc.bump('powerups');
   sc.closeCall(160); sc.closeCall(160); sc.closeCall(160);
   s.setLives(2);
 
@@ -91,8 +92,8 @@ function end(game) {
     stageName: 'The Treeline',
     stageIndex: 4,
     stageCount: 5,
-    score: 5240,
-    best: 5240,
+    score: 5490,
+    best: 5490,
     isBest: true,
     stars: 3,
     summary: 'Free at last! Gristle goes hungry this year.',
@@ -101,10 +102,11 @@ function end(game) {
       { text: 'Dodge 3 carving knives', points: 450, done: true, failed: false },
       { text: 'Grab 4 corn on the run', points: 240, done: true, failed: false },
       { text: 'Make Gristle skid over', points: 400, done: true, failed: false },
+      { text: 'Grab the golden corn', points: 250, done: true, failed: false },
       { text: 'Lose no lives', points: 500, done: true, failed: false },
     ],
     breakdown: [
-      { label: 'Goals cleared', value: 2790 },
+      { label: 'Goals cleared', value: 3040 },
       { label: 'Corn pecked', value: 240 },
       { label: 'Close calls (x5)', value: 1260 },
       { label: 'Time bonus', value: 950 },

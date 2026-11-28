@@ -65,6 +65,7 @@ export const KITCHEN_STAGE = {
     { id: 'dodge', text: 'Dodge 3 carving knives', points: 450, stat: 'knivesDodged', target: 3 },
     { id: 'roast', text: 'Lure Gristle into an oven blast', points: 600, stat: 'farmerSinged', target: 1 },
     { id: 'hop', text: 'Hop over 2 rolling pots', points: 250, stat: 'potsHopped', target: 2 },
+    { id: 'power', text: 'Grab the golden corn', points: 250, stat: 'powerups', target: 1 },
     { id: 'clean', text: 'Lose no lives', points: 500, stat: 'hits', never: true },
   ],
 };

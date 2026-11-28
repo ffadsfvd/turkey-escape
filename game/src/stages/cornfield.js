@@ -75,6 +75,7 @@ export const CORNFIELD_STAGE = {
     { id: 'corn', text: 'Peck up 6 corn cobs', points: 350, stat: 'corn', target: 6 },
     { id: 'hide', text: 'Sneak past him twice', points: 400, stat: 'hiddenPasses', target: 2 },
     { id: 'slip', text: 'Make Gristle slip in the mud', points: 400, stat: 'farmerSlips', target: 1 },
+    { id: 'power', text: 'Grab the feather cloak', points: 250, stat: 'powerups', target: 1 },
     { id: 'unseen', text: 'Never get spotted', points: 650, stat: 'spotted', never: true },
   ],
 };
