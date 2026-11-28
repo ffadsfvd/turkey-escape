@@ -13,7 +13,7 @@ export function createMinimap(canvas, stage) {
   const toX = (x) => offsetX + (x - minX) * scale;
   const toZ = (z) => offsetZ + (z - minZ) * scale;
 
-  const spots = stage.props.filter((prop) => ['haystack', 'pumpkins', 'table', 'sacks'].includes(prop.type));
+  const spots = stage.props.filter((prop) => ['haystack', 'pumpkins', 'table', 'sacks', 'cornpatch'].includes(prop.type));
   const ovens = stage.props.filter((prop) => prop.type === 'oven');
   const mud = (stage.hazards ?? []).filter((hazard) => hazard.type === 'mud' || hazard.type === 'slick');
 

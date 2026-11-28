@@ -5,7 +5,7 @@
 
 function cover(game) {
   const s = game.shot;
-  s.loadStage(1);
+  s.loadStage(2);
   s.hideMenus();
   s.showHud(true);
   const r = s.current;
@@ -73,7 +73,7 @@ function stealth(game) {
 
 function end(game) {
   const s = game.shot;
-  s.loadStage(1);
+  s.loadStage(2);
   s.hideMenus();
   s.showHud(false);
   s.poseTurkey({ x: 0, z: -43.6, facing: Math.PI, speed: 0 });
@@ -87,8 +87,8 @@ function end(game) {
   s.endScreenSample({
     escaped: true,
     stageName: 'The Kitchen',
-    stageIndex: 1,
-    stageCount: 2,
+    stageIndex: 2,
+    stageCount: 3,
     score: 4820,
     best: 4820,
     isBest: true,

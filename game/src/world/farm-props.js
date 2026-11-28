@@ -221,6 +221,29 @@ export const FARM_PROPS = {
     ctx.collision.addCircle(prop.x, prop.z, 0.25, 2.4, { sight: false });
     ctx.landmark(prop.x, prop.z, prop.name);
   },
+
+  cornpatch(prop, ctx) {
+    const group = new THREE.Group();
+    const r = prop.r ?? 1.3;
+    const stalks = prop.stalks ?? 11;
+    for (let index = 0; index < stalks; index += 1) {
+      const angle = index * 2.399;
+      const radius = (index / stalks) * r;
+      const sx = Math.cos(angle) * radius;
+      const sz = Math.sin(angle) * radius;
+      const height = 2.0 + (index % 3) * 0.3;
+      addPart(group, shapes.cylinder(5), 0x7f8a34, [0.06, height, 0.06], [sx, height / 2, sz], [0, angle, 0.05], { outline: 0.02 });
+      for (const side of [-1, 1]) {
+        addPart(group, shapes.sphere(6), PALETTE.olive, [0.1, 0.5, 0.04], [sx + side * 0.1, height * 0.6, sz], [0, angle, side * 0.7], { outline: 0 });
+      }
+      addPart(group, shapes.capsule(), PALETTE.gold, [0.08, 0.12, 0.08], [sx, height * 0.8, sz], null, { outline: 0.015 });
+      addPart(group, shapes.cone(6), 0x9aa63c, [0.06, 0.4, 0.06], [sx, height + 0.2, sz], null, { outline: 0 });
+    }
+    group.position.set(prop.x, 0, prop.z);
+    ctx.group.add(group);
+    ctx.collision.addCircle(prop.x, prop.z, r * 0.9, 2.2, { sight: true, tag: 'corn' });
+    ctx.hidingSpot(prop.x, prop.z, r, 'corn', prop.name, group);
+  },
 };
 
 /** The mud puddle: a glossy brown pool the turkey slogs through and the farmer slips in. */

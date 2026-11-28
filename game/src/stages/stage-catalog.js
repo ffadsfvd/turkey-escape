@@ -2,9 +2,10 @@
 // farmer sees further, runs faster and starts throwing the carving knife; the hound joins in;
 // hazards grow from mud and rakes to ovens and rolling pots.
 import { FARMYARD_STAGE } from './farmyard.js';
+import { CORNFIELD_STAGE } from './cornfield.js';
 import { KITCHEN_STAGE } from './kitchen.js';
 
-export const STAGES = [FARMYARD_STAGE, KITCHEN_STAGE];
+export const STAGES = [FARMYARD_STAGE, CORNFIELD_STAGE, KITCHEN_STAGE];
 
 /** The stage at `index` (0-based), clamped to the list. */
 export function stageAt(index) {
@@ -23,7 +24,7 @@ export function catalogFacts() {
   const hazardKinds = new Set();
   for (const stage of STAGES) {
     goals += stage.goals.length;
-    for (const prop of stage.props) if (['haystack', 'pumpkins', 'table', 'sacks', 'corn'].includes(prop.type)) hidingSpots += 1;
+    for (const prop of stage.props) if (['haystack', 'pumpkins', 'table', 'sacks', 'cornpatch', 'corn'].includes(prop.type)) hidingSpots += 1;
     for (const hazard of stage.hazards) hazardKinds.add(hazard.type);
     for (const prop of stage.props) if (prop.type === 'oven') hazardKinds.add('oven');
   }
