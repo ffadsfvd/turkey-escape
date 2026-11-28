@@ -36,6 +36,17 @@ html, body {
 
 .hidden { display: none !important; }
 
+/* Danger vignette: fades in at the screen edges when the farmer is onto the turkey. */
+.hud-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease-out;
+  background: radial-gradient(ellipse 78% 68% at 50% 50%, rgba(210, 40, 20, 0) 58%, rgba(205, 35, 18, 0.62) 100%);
+}
+.hud-vignette.alarm { animation: pulse 0.5s infinite alternate; }
+
 /* ---- HUD ---- */
 #hud-root {
   position: fixed;

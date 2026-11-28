@@ -16,6 +16,10 @@ function el(tag, className, parent, text) {
 export function createHud(root) {
   const refs = {};
 
+  const vignette = el('div', 'hud-vignette', null);
+  root.insertBefore(vignette, root.firstChild);
+  refs.vignette = vignette;
+
   const scorePanel = root.querySelector('#hud-score-streak-lives');
   scorePanel.innerHTML = '';
   el('div', 'hud-cap', scorePanel, 'SCORE');
@@ -110,6 +114,10 @@ export function createHud(root) {
     refs.stamFill.classList.toggle('low', snapshot.stamina < 0.25);
     refs.corn.textContent = '🌽'.repeat(snapshot.corn) || '—';
     refs.hidden.classList.toggle('show', snapshot.hidden);
+
+    // Danger vignette: red edges fade in as the farmer notices and lock in on a full chase.
+    refs.vignette.style.opacity = String(Math.min(0.85, snapshot.detection));
+    refs.vignette.classList.toggle('alarm', snapshot.detection > 0.9);
 
     const warningKey = snapshot.warnings.join('|');
     if (warningKey !== lastWarnings) {
