@@ -299,6 +299,10 @@ export function createGame(canvas) {
 
   function startStage(index) {
     loadStage(index);
+    // Start the chase camera already behind the turkey, not swooping across the map from the last view.
+    cameraRig.setOffset(0, 9.5, 12.5);
+    cameraRig.setLookAhead(5.5);
+    cameraRig.follow(current.tc.state.x, current.tc.state.z, 0.016, { snap: true });
     titleScreen.hide();
     pauseMenu.hide();
     endScreen.hide();
