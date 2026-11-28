@@ -156,14 +156,14 @@ export function createCollisionMap(bounds) {
     return false;
   }
 
-  /** Distance along a ray to the first sight-blocking shape, at most `max`. */
-  function rayDistance(x, z, dirX, dirZ, max) {
+  /** Distance along a ray to the first sight-blocking shape, at most `max` (`out.h`: its height). */
+  function rayDistance(x, z, dirX, dirZ, max, out = null) {
     let best = max;
     const list = query(x + (dirX * max) / 2, z + (dirZ * max) / 2, max / 2 + 1);
     for (const shape of list) {
       if (!shape.sight) continue;
       const hit = shape.kind === 'circle' ? rayCircle(x, z, dirX, dirZ, shape) : rayBox(x, z, dirX, dirZ, shape);
-      if (hit !== null && hit < best) best = hit;
+      if (hit !== null && hit < best) { best = hit; if (out) out.h = shape.h; }
     }
     return best;
   }

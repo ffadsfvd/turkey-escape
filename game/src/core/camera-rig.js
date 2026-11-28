@@ -27,22 +27,35 @@ export function createCameraRig(camera) {
     extraPull += ((options.pull ?? 0) - extraPull) * Math.min(1, dt * 3);
 
     // Keep the camera inside the room: if a wall close to the turkey stands between them, pull the
-    // camera in to just this side of it (the high camera already sees over distant, low walls). Never
-    // during a snapped shot frame, so the screenshot cameras stay exactly where they are placed.
+    // camera in to just this side of it (the high camera already sees over distant, low walls). A low
+    // obstacle (a haystack, a bale stack, a half-wall) only draws the camera in as far as it takes to
+    // see over it, staying high. Never during a snapped shot frame, so the screenshot cameras stay
+    // exactly where they are placed. Pulled in, it also looks nearer ahead, keeping the turkey framed.
+    let reach = 1;
     if (collision && !options.snap) {
       const dx = camera.position.x - x;
       const dz = camera.position.z - z;
       const horiz = Math.hypot(dx, dz) || 1;
-      const clear = collision.rayDistance(x, z, dx / horiz, dz / horiz, horiz);
+      const hit = { h: 0 };
+      const clear = collision.rayDistance(x, z, dx / horiz, dz / horiz, horiz, hit);
       if (clear < horiz - 0.1 && clear < 2.6) {
-        const d = Math.max(2.4, clear - 0.3);
-        camera.position.x = x + (dx / horiz) * d;
-        camera.position.z = z + (dz / horiz) * d;
-        camera.position.y = Math.max(5.0, 1.1 + d * 0.72);
+        const overD = ((camera.position.y - 0.3) * clear) / Math.max(0.4, hit.h - 0.3);
+        if (hit.h < 2.4 && overD > 2.4) {
+          const d = Math.min(horiz, overD);
+          camera.position.x = x + (dx / horiz) * d;
+          camera.position.z = z + (dz / horiz) * d;
+          reach = Math.max(0.3, d / horiz);
+        } else {
+          const d = Math.max(2.4, clear - 0.3);
+          camera.position.x = x + (dx / horiz) * d;
+          camera.position.z = z + (dz / horiz) * d;
+          camera.position.y = Math.max(5.0, 1.1 + d * 0.72);
+          reach = Math.max(0.15, d / horiz);
+        }
       }
     }
 
-    lookTarget.set(x + (options.leadX ?? 0), 1.0, z - lookAhead);
+    lookTarget.set(x + (options.leadX ?? 0), 1.0, z - lookAhead * reach);
     if (shake > 0) {
       shake = Math.max(0, shake - dt * 2.5);
       const amount = shake * shake * 0.5;
