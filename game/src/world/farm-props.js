@@ -256,6 +256,27 @@ export function buildMud(zone, group) {
   group.add(shine);
 }
 
+/** A butter slick or polished patch: a pale glossy sheen laid flat, so it reads as slippery and
+ * never fights with a rug under it. Both the turkey and the farmer skid on it. */
+export function buildSlick(zone, group) {
+  const sheen = new THREE.Mesh(
+    new THREE.CircleGeometry(zone.r, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfff0cf, transparent: true, opacity: 0.4, depthWrite: false }),
+  );
+  sheen.rotation.x = -Math.PI / 2;
+  sheen.position.set(zone.x, 0.06, zone.z);
+  sheen.renderOrder = 1;
+  group.add(sheen);
+  const shine = new THREE.Mesh(
+    new THREE.CircleGeometry(zone.r * 0.5, 20),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }),
+  );
+  shine.rotation.x = -Math.PI / 2;
+  shine.position.set(zone.x - zone.r * 0.3, 0.065, zone.z - zone.r * 0.2);
+  shine.renderOrder = 1;
+  group.add(shine);
+}
+
 /** A rake lying tines-up: step on it and the handle swings up into your face. */
 export function buildRake(zone, group) {
   const pivot = new THREE.Group();

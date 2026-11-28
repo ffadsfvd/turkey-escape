@@ -2,7 +2,7 @@
 // onto his back, butter slicks in the kitchen that do the same, and rakes lying tines-up that swing
 // their handle into whoever treads on them. Each frame the game samples these against the turkey and
 // farmer and reacts to the events they return (a slip lets the turkey dash past; a bonk costs a life).
-import { buildMud, buildRake } from '../world/farm-props.js';
+import { buildMud, buildRake, buildSlick } from '../world/farm-props.js';
 
 export function createGroundHazards(stage, parent, collision) {
   const hazards = stage.hazards ?? [];
@@ -10,7 +10,7 @@ export function createGroundHazards(stage, parent, collision) {
   for (const hazard of hazards) {
     if (hazard.type === 'mud') { buildMud(hazard, parent); slows.push({ ...hazard, slick: false }); }
     if (hazard.type === 'slick') {
-      buildMud({ x: hazard.x, z: hazard.z, r: hazard.r }, parent);
+      buildSlick({ x: hazard.x, z: hazard.z, r: hazard.r }, parent);
       slows.push({ ...hazard, slick: true });
     }
   }
