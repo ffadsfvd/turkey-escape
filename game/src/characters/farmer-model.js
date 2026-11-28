@@ -3,7 +3,7 @@
 // the brain's state: patrol stroll, chase sprint, head sweeps when searching, the knife raised for a
 // wind-up, the lunge, the throw, the grab, and the comic falls (slipping on mud, singed by the oven).
 import * as THREE from 'three';
-import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
+import { PALETTE, addPart, shapes, toonMesh } from '../world/toon-kit.js';
 
 export function createFarmerModel() {
   const root = new THREE.Group();
@@ -36,14 +36,27 @@ export function createFarmerModel() {
   }
 
   // A cook's apron over the overalls, tying Gristle to the Thanksgiving kitchen: a stained cream
-  // bib and skirt with shoulder straps. Its ink outline gives him a stronger silhouette.
+  // skirt and bib that hug his round belly and chest (curved patches with an ink rim), shoulder
+  // straps and a waist tie. Its pale shape gives him a strong, readable silhouette.
   const apron = new THREE.Group();
   torso.add(apron);
-  addPart(apron, shapes.roundedBox(), 0xece4d2, [0.56, 0.72, 0.12], [0, 0.26, 0.36], [0.05, 0, 0], { outline: 0.035 });
-  addPart(apron, shapes.roundedBox(), 0xece4d2, [0.32, 0.3, 0.1], [0, 0.62, 0.38], null, { outline: 0.028 });
-  for (const side of [-1, 1]) addPart(apron, shapes.box(), 0xdbd2bb, [0.05, 0.34, 0.04], [side * 0.13, 0.78, 0.26], [-0.5, 0, 0], { outline: 0.015 });
-  addPart(apron, shapes.sphere(8), PALETTE.barnRed, [0.1, 0.13, 0.02], [0.13, 0.32, 0.43], null, { outline: 0 });
-  addPart(apron, shapes.sphere(8), 0xc27a3a, [0.07, 0.09, 0.02], [-0.11, 0.16, 0.43], null, { outline: 0 });
+  const APRON = 0xefe6d2;
+  const patch = (center, size, phiHalf, thetaFrom, thetaTo, color, inset) => {
+    const geometry = new THREE.SphereGeometry(1, 22, 14, Math.PI / 2 - phiHalf, phiHalf * 2, thetaFrom, thetaTo - thetaFrom);
+    const mesh = toonMesh(geometry, color, [size[0] - inset, size[1] - inset, size[2] - inset], { outline: 0 });
+    mesh.position.set(center[0], center[1], center[2]);
+    apron.add(mesh);
+    return mesh;
+  };
+  // Skirt over the belly (belly: radius [0.47, 0.5, 0.42] at [0, 0.32, 0.03]) and bib over the chest.
+  patch([0, 0.32, 0.03], [0.49, 0.52, 0.44], 0.8, 0.62, 2.42, PALETTE.ink, 0.004);
+  patch([0, 0.32, 0.03], [0.49, 0.52, 0.44], 0.72, 0.7, 2.36, APRON, 0);
+  patch([0, 0.66, -0.02], [0.435, 0.375, 0.355], 0.56, 0.78, 1.7, PALETTE.ink, 0.004);
+  patch([0, 0.66, -0.02], [0.435, 0.375, 0.355], 0.48, 0.84, 1.66, APRON, 0);
+  addPart(apron, shapes.torus(0.14), 0xd8cdb2, [0.44, 0.44, 0.39], [0, 0.56, 0.03], [Math.PI / 2, 0, 0], { outline: 0.012 });
+  for (const side of [-1, 1]) addPart(apron, shapes.box(), 0xd8cdb2, [0.05, 0.3, 0.04], [side * 0.14, 0.86, 0.2], [-0.62, 0, 0], { outline: 0.012 });
+  addPart(apron, shapes.sphere(8), PALETTE.barnRed, [0.09, 0.12, 0.025], [0.14, 0.3, 0.45], null, { outline: 0 });
+  addPart(apron, shapes.sphere(8), 0xc27a3a, [0.065, 0.08, 0.025], [-0.12, 0.14, 0.44], null, { outline: 0 });
 
   // Arms on shoulder pivots; the right hand holds the carving knife, the left can hold a fork.
   const arms = [];

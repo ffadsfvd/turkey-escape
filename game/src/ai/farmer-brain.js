@@ -472,7 +472,8 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
       brain.actionT = descriptor.actionT ?? 0.5;
       brain.fork = Boolean(descriptor.fork);
       lookYaw = descriptor.lookYaw ?? 0;
-      place(1 / 60, {}, time, { speed: descriptor.speed ?? 0 });
+      // Run the pose a few frames so the eased limbs settle into it (a raised knife is fully up).
+      for (let step = 0; step < 14; step += 1) place(1 / 60, {}, time, { speed: descriptor.speed ?? 0 });
       // A screenshot can ask for a brighter sight cone so it reads clearly on the ground.
       if (descriptor.coneOpacity !== undefined) cone.material.opacity = descriptor.coneOpacity;
     },

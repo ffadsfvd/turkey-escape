@@ -271,7 +271,7 @@ html, body {
 
 #hud-live-callout {
   position: absolute;
-  top: 38%;
+  top: 31%;
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: clamp(26px, 5.4vmin, 64px);

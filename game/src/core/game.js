@@ -43,7 +43,7 @@ const FARMER_MODE = { PATROL: 'patrol', SUSPICIOUS: 'search', SEARCH: 'search', 
 const GRISTLE_LINES = {
   spot: ["There's my dinner!", 'Gotcha now!', 'Get over here!', 'Supper time, bird!'],
   search: ["Where'd it get to?", 'Come out, bird...', "I know you're close.", 'Hidin\u2019, are ye?'],
-  chase: ['Get back here!', "You're for the pot!", 'Run all ye like!', "C'mere, you!"],
+  chase: ['Get back here!', "You're for the pot!", 'Run all ye like!', "C'mere, you!", 'Into the oven, bird!'],
   corner: ['Nowhere to run!', 'End of the line!', 'Dead end, bird!'],
   slip: ['Whoa\u2014!', 'Confound it!', 'Me back!'],
   singe: ['YEOW! Hot!', 'Me overalls!'],
@@ -71,8 +71,12 @@ export function createGame(canvas) {
   scene.add(farmerModel.root);
   const turkeyBubble = createAlertBubble(2.3, 0.85);
   const farmerBubble = createAlertBubble(2.95, 1.0);
+  // Gristle's spoken lines get their own slot beside his head, so a "!" and a shout can share a beat.
+  const farmerSpeech = createAlertBubble(2.55, 0.95);
+  farmerSpeech.sprite.renderOrder = 19;
   turkeyModel.root.add(turkeyBubble.sprite);
   farmerModel.root.add(farmerBubble.sprite);
+  farmerModel.root.add(farmerSpeech.sprite);
   const feathers = createFeatherSystem(scene);
   const skidMarks = createSkidMarks(scene);
   const powerups = createPowerUps();
@@ -195,6 +199,7 @@ export function createGame(canvas) {
     powerups.clear();
     auraRing.visible = false;
     farmerBubble.sprite.visible = false;
+    farmerSpeech.sprite.visible = false;
     turkeyBubble.sprite.visible = false;
     skidMarks.clear();
     featherLossTimer = 0;
@@ -350,7 +355,7 @@ export function createGame(canvas) {
     } else {
       current.tc.setCaught();
       current.farmer.celebrate();
-      farmerBubble.say(pickLine(GRISTLE_LINES.gotcha), 2.6);
+      farmerSpeech.say(pickLine(GRISTLE_LINES.gotcha), 2.6, 1, { side: 'right', style: 'shout' });
       cameraRig.addShake(1.2);
       hud.callout('CAUGHT!', 'bad', 1600);
     }
@@ -381,8 +386,9 @@ export function createGame(canvas) {
       turkeyModel.update(1 / 60, { speed: 0, time, panic: 1, lookYaw: -0.7 });
       placeTurkey();
       current.farmer.poseForShot({ x: cx - 1.7, z: cz - 0.2, facing: 0.7, state: 'CAUGHT', mood: 'happy', action: 'feast', fork: true, speed: 0 }, time);
-      farmerBubble.say('Dinner is served!', 9, 0.85);
-      farmerBubble.update(0.3, time);
+      farmerBubble.sprite.visible = false;
+      farmerSpeech.say('Dinner is served!', 9, 0.9);
+      farmerSpeech.update(0.3, time);
     }
     cameraRig.frame([cx + 6.4, 3.3, cz + 6.4], [cx + 2.6, 1.15, cz - 0.4]);
     view.focusLight(cx, cz);
@@ -478,7 +484,8 @@ export function createGame(canvas) {
   /** Gristle shouts a short line matched to his state, with a cooldown so he is not a chatterbox. */
   function farmerSay(key, seconds = 1.9) {
     if (farmerSayCooldown > 0) return;
-    farmerBubble.say(pickLine(GRISTLE_LINES[key]), seconds);
+    const hot = key === 'spot' || key === 'chase' || key === 'corner';
+    farmerSpeech.say(pickLine(GRISTLE_LINES[key]), seconds, 1, { side: 'right', style: hot ? 'shout' : 'plain' });
     farmerSayCooldown = seconds + 0.3;
   }
 
@@ -836,6 +843,17 @@ export function createGame(canvas) {
   }
 
   let last = performance.now();
+  /**
+   * Ticks Gristle's two bubbles; while he is speaking, his "!" or "?" steps aside to the other side
+   * of his head from the speech bubble, so both read.
+   */
+  function updateFarmerBubbles(dt) {
+    const speaking = farmerSpeech.sprite.visible;
+    farmerBubble.setAnchorX(!speaking ? 0.5 : farmerSpeech.side === 'left' ? -0.04 : 1.04);
+    farmerBubble.update(dt, time);
+    farmerSpeech.update(dt, time);
+  }
+
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -849,7 +867,7 @@ export function createGame(canvas) {
       feathers.update(dt);
       skidMarks.update(dt);
       turkeyBubble.update(dt, time);
-      farmerBubble.update(dt, time);
+      updateFarmerBubbles(dt);
     }
     view.render();
     input.endFrame();
@@ -916,7 +934,8 @@ export function createGame(canvas) {
     // Shot API (used by shots.js for the deterministic screenshot scenes).
     shot: {
       view, cameraRig, hud, scene, audio, input,
-      models: { turkeyModel, farmerModel, turkeyBubble, farmerBubble },
+      models: { turkeyModel, farmerModel, turkeyBubble, farmerBubble, farmerSpeech },
+      updateFarmerBubbles: (dt) => updateFarmerBubbles(dt),
       feathers,
       loadStage,
       startStage: (index) => startStage(index),
@@ -1008,7 +1027,7 @@ export function createGame(canvas) {
           updatePlaying(dt);
           feathers.update(dt);
           turkeyBubble.update(dt, time);
-          farmerBubble.update(dt, time);
+          updateFarmerBubbles(dt);
           if (phase !== 'playing') break;
         }
         scriptedInput = null;

@@ -11,11 +11,12 @@ function wallSegment(prop, ctx, height, color) {
   const dz = prop.z2 - prop.z1;
   const length = Math.hypot(dx, dz) || 0.1;
   const group = new THREE.Group();
+  // The box's length runs along its local x: turn local x onto the segment (dx, dz).
+  const yaw = Math.atan2(-dz, dx);
   const panel = addPart(group, shapes.box(), color, [length, height, 0.3], [0, height / 2, 0], null, { outline: 0.05, receiveShadow: true });
-  panel.rotation.y = Math.atan2(dx, dz);
-  addPart(group, shapes.box(), PALETTE.cream, [length, 0.25, 0.34], [0, 0.12, 0], null, { outline: 0 }).rotation.y = Math.atan2(dx, dz);
+  panel.rotation.y = yaw;
+  addPart(group, shapes.box(), PALETTE.cream, [length, 0.25, 0.34], [0, 0.12, 0], null, { outline: 0 }).rotation.y = yaw;
   group.position.set(prop.x1 + dx / 2, 0, prop.z1 + dz / 2);
-  group.rotation.y = 0;
   ctx.group.add(group);
   const horizontal = Math.abs(dz) < Math.abs(dx);
   ctx.collision.addBox(prop.x1 + dx / 2, prop.z1 + dz / 2, horizontal ? length : 0.3, horizontal ? 0.3 : length, height, { sight: true, tag: 'wall' });

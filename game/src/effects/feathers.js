@@ -66,23 +66,26 @@ export function createFeatherSystem(scene, poolSize = 72) {
     return particle;
   }
 
-  /** A burst of `count` feathers from (x, y, z), thrown outward and up. */
-  function burst(x, y, z, count = 10, speed = 3.2) {
+  /**
+   * A burst of `count` feathers from (x, y, z), thrown outward and up. `random` may be a seeded
+   * generator, so a screenshot scene scatters the same feathers every time.
+   */
+  function burst(x, y, z, count = 10, speed = 3.2, random = Math.random) {
     for (let index = 0; index < count; index += 1) {
       const particle = take();
-      const angle = Math.random() * Math.PI * 2;
-      const up = 1.5 + Math.random() * speed;
+      const angle = random() * Math.PI * 2;
+      const up = 1.5 + random() * speed;
       particle.kind = 'feather';
       particle.sprite.material.map = featherMap;
-      particle.sprite.material.color.setHex(FEATHER_COLORS[Math.floor(Math.random() * FEATHER_COLORS.length)]);
+      particle.sprite.material.color.setHex(FEATHER_COLORS[Math.floor(random() * FEATHER_COLORS.length)]);
       particle.sprite.material.opacity = 1;
       particle.sprite.position.set(x, y, z);
-      const outward = 1 + Math.random() * speed;
+      const outward = 1 + random() * speed;
       particle.velocity.set(Math.cos(angle) * outward, up, Math.sin(angle) * outward);
-      particle.spin = (Math.random() - 0.5) * 10;
+      particle.spin = (random() - 0.5) * 10;
       particle.life = 0;
-      particle.maxLife = 1.1 + Math.random() * 0.7;
-      const scale = 0.28 + Math.random() * 0.18;
+      particle.maxLife = 1.1 + random() * 0.7;
+      const scale = 0.28 + random() * 0.18;
       particle.sprite.scale.set(scale, scale, scale);
       particle.sprite.visible = true;
     }
@@ -137,5 +140,10 @@ export function createFeatherSystem(scene, poolSize = 72) {
     }
   }
 
-  return { burst, puff, update };
+  /** Hides every particle at once (a fresh stage, or recomposing a screenshot scene). */
+  function clear() {
+    for (const particle of pool) particle.sprite.visible = false;
+  }
+
+  return { burst, puff, update, clear };
 }
