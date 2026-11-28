@@ -297,6 +297,8 @@ export function createGame(canvas) {
     const s = current.tc.state;
     if (escaped) {
       current.scoring.markEscaped();
+      // Comic payoff: strike the night's menu off the kitchen chalkboard.
+      current.built.dynamics?.chalkboard?.crossOut();
       current.tc.celebrate();
       feathers.burst(s.x, 1.2, s.z, 20, 5);
       hud.callout('ESCAPED!', 'good', 1600);

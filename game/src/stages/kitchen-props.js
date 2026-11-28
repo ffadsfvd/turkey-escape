@@ -156,6 +156,116 @@ export const KITCHEN_PROPS = {
     ctx.hidingSpot(prop.x, prop.z, Math.max(prop.w, prop.d) / 2, 'table', prop.name, group);
   },
 
+  /**
+   * The Thanksgiving dinner table, laid for the feast with an EMPTY roasting platter at its centre
+   * (waiting for Wattles), pies, a cranberry bowl, a plate of corn and a lit candle. It is also a
+   * hiding spot — dive under the table. This prop is what makes the kitchen read as Thanksgiving.
+   */
+  feastTable(prop, ctx) {
+    const group = new THREE.Group();
+    const h = 1.05;
+    addPart(group, shapes.roundedBox(), PALETTE.wood, [prop.w, 0.16, prop.d], [0, h, 0], null, { outline: 0.04 });
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      addPart(group, shapes.box(), PALETTE.woodDark, [0.16, h, 0.16], [sx * (prop.w / 2 - 0.3), h / 2, sz * (prop.d / 2 - 0.3)], null, { outline: 0.02 });
+      ctx.collision.addCircle(prop.x + sx * (prop.w / 2 - 0.3), prop.z + sz * (prop.d / 2 - 0.3), 0.12, 1.2, { sight: false });
+    }
+    // A cream tablecloth draped over the top.
+    addPart(group, shapes.roundedBox(), 0xf1e7cf, [prop.w + 0.3, 0.08, prop.d + 0.3], [0, h + 0.1, 0], null, { outline: 0.03 });
+    // The empty silver roasting platter at the centre, with a garnish ring and a lonely sprig.
+    addPart(group, shapes.cylinder(22), 0xd7dbdf, [0.64, 0.05, 0.46], [0, h + 0.19, 0], null, { outline: 0.03 });
+    addPart(group, shapes.torus(0.18), 0xc2c7cc, [0.62, 0.62, 0.42], [0, h + 0.2, 0], [Math.PI / 2, 0, 0], { outline: 0.02 });
+    for (let index = 0; index < 7; index += 1) {
+      const a = (index / 7) * Math.PI * 2;
+      addPart(group, shapes.sphere(6), PALETTE.olive, [0.05, 0.03, 0.05], [Math.sin(a) * 0.5, h + 0.21, Math.cos(a) * 0.32], null, { outline: 0 });
+    }
+    addPart(group, shapes.capsule(), PALETTE.maple, [0.04, 0.07, 0.04], [0.1, h + 0.24, 0], [0.4, 0, 0.3], { outline: 0 });
+    // Two pumpkin pies with a lattice-brown filling.
+    for (const px of [-1, 1]) {
+      addPart(group, shapes.cylinder(18), 0xe8d3a6, [0.3, 0.1, 0.3], [px * prop.w * 0.3, h + 0.17, -prop.d * 0.24], null, { outline: 0.025 });
+      addPart(group, shapes.cylinder(18), 0xb9772f, [0.25, 0.05, 0.25], [px * prop.w * 0.3, h + 0.23, -prop.d * 0.24], null, { outline: 0 });
+    }
+    // A bowl of cranberry sauce.
+    addPart(group, shapes.sphere(14), PALETTE.cream, [0.2, 0.13, 0.2], [prop.w * 0.33, h + 0.19, prop.d * 0.25], null, { outline: 0.02 });
+    addPart(group, shapes.sphere(12), 0x8c1f22, [0.16, 0.11, 0.16], [prop.w * 0.33, h + 0.25, prop.d * 0.25], null, { outline: 0 });
+    // A plate of corn cobs.
+    addPart(group, shapes.cylinder(16), PALETTE.white, [0.24, 0.03, 0.24], [-prop.w * 0.33, h + 0.17, prop.d * 0.25], null, { outline: 0.02 });
+    for (let index = 0; index < 3; index += 1) {
+      addPart(group, shapes.capsule(), PALETTE.gold, [0.05, 0.08, 0.05], [-prop.w * 0.33 + (index - 1) * 0.11, h + 0.23, prop.d * 0.25], [Math.PI / 2, 0, 0.3], { outline: 0.015 });
+    }
+    // A lit candlestick.
+    addPart(group, shapes.cylinder(8), 0xe8dcc0, [0.05, 0.34, 0.05], [0, h + 0.3, prop.d * 0.3], null, { outline: 0.02 });
+    addPart(group, shapes.cone(8), PALETTE.gold, [0.045, 0.14, 0.045], [0, h + 0.54, prop.d * 0.3], null, { outline: 0 });
+    group.position.set(prop.x, 0, prop.z);
+    group.rotation.y = prop.rot ?? 0;
+    ctx.group.add(group);
+    ctx.hidingSpot(prop.x, prop.z, Math.max(prop.w, prop.d) / 2, 'table', prop.name, group);
+    ctx.landmark(prop.x, prop.z, prop.name);
+  },
+
+  /**
+   * A slate chalkboard on the wall: "TONIGHT'S FEAST — ROAST TURKEY". The game crosses it out with a
+   * red scrawl when Wattles escapes the kitchen. Drawn to a canvas texture, two states on demand.
+   */
+  chalkboard(prop, ctx) {
+    const group = new THREE.Group();
+    addPart(group, shapes.box(), PALETTE.woodDark, [2.3, 1.55, 0.12], [0, 0, 0], null, { outline: 0.04 });
+    function paint(crossed) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 350;
+      const g = canvas.getContext('2d');
+      g.fillStyle = '#243029';
+      g.fillRect(0, 0, 512, 350);
+      g.strokeStyle = 'rgba(243,234,208,0.5)';
+      g.lineWidth = 5;
+      g.strokeRect(20, 20, 472, 310);
+      g.fillStyle = '#f3ead0';
+      g.textAlign = 'center';
+      g.font = 'italic 700 42px "Trebuchet MS", sans-serif';
+      g.fillText("TONIGHT'S FEAST", 256, 78);
+      g.font = '900 76px "Arial Black", "Segoe UI Black", sans-serif';
+      g.fillText('ROAST TURKEY', 256, 172);
+      g.font = 'italic 34px "Trebuchet MS", sans-serif';
+      g.fillText('— with all the trimmings —', 256, 232);
+      g.font = '30px "Trebuchet MS", sans-serif';
+      g.fillText('Thursday  ·  6 o\u2019clock sharp', 256, 288);
+      if (crossed) {
+        g.strokeStyle = '#e23a2c';
+        g.lineWidth = 15;
+        g.lineCap = 'round';
+        g.beginPath(); g.moveTo(70, 120); g.lineTo(442, 210); g.stroke();
+        g.beginPath(); g.moveTo(70, 210); g.lineTo(442, 120); g.stroke();
+        g.save();
+        g.translate(256, 300);
+        g.rotate(-0.09);
+        g.fillStyle = '#ffd23f';
+        g.font = '900 italic 50px "Arial Black", sans-serif';
+        g.fillText('ESCAPED!', 0, 0);
+        g.restore();
+      }
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 4;
+      return texture;
+    }
+    const material = new THREE.MeshBasicMaterial({ map: paint(false) });
+    const slate = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.32), material);
+    slate.position.set(0, 0, 0.07);
+    group.add(slate);
+    group.position.set(prop.x, prop.y ?? 2.2, prop.z);
+    group.rotation.y = prop.rot ?? 0;
+    ctx.group.add(group);
+    ctx.addDynamic('chalkboard', {
+      crossOut() {
+        const old = material.map;
+        material.map = paint(true);
+        material.needsUpdate = true;
+        old?.dispose?.();
+      },
+    });
+    if (prop.name) ctx.landmark(prop.x, prop.z, prop.name);
+  },
+
   chair(prop, ctx) {
     const group = new THREE.Group();
     addPart(group, shapes.box(), PALETTE.wood, [0.5, 0.1, 0.5], [0, 0.55, 0], null, { outline: 0.03 });
@@ -234,5 +344,33 @@ export const KITCHEN_PROPS = {
     ctx.group.add(group);
     ctx.collision.addCircle(prop.x, prop.z, 0.5, 0.6, { sight: false, tag: 'low' });
     ctx.landmark(prop.x, prop.z, prop.name);
+  },
+
+  /** A drooping autumn garland of leaves and berries, strung along a wall as Thanksgiving dressing. */
+  garland(prop, ctx) {
+    const group = new THREE.Group();
+    const w = prop.w ?? 6;
+    const n = Math.max(6, Math.round(w / 0.5));
+    const tones = [PALETTE.maple, PALETTE.amber, PALETTE.pumpkin, PALETTE.barnRed, PALETTE.olive];
+    for (let index = 0; index <= n; index += 1) {
+      const t = index / n;
+      const x = (t - 0.5) * w;
+      const y = -Math.sin(t * Math.PI) * 0.45;
+      addPart(group, shapes.sphere(6), tones[index % tones.length], [0.13, 0.1, 0.03], [x, y, 0], [0.2, 0, t * 7], { outline: 0.015 });
+      if (index % 2 === 0) addPart(group, shapes.sphere(6), PALETTE.barnRed, [0.04, 0.04, 0.04], [x, y - 0.12, 0.02], null, { outline: 0 });
+    }
+    group.position.set(prop.x, prop.y ?? 3.3, prop.z);
+    group.rotation.y = prop.rot ?? 0;
+    ctx.group.add(group);
+  },
+
+  /** A small decorative pumpkin or gourd on a counter top. Pure autumn dressing. */
+  gourd(prop, ctx) {
+    const group = new THREE.Group();
+    const r = prop.r ?? 0.22;
+    addPart(group, shapes.sphere(14), prop.color ?? PALETTE.pumpkin, [r, r * 0.8, r], [0, r * 0.8, 0], null, { outline: 0.02 });
+    addPart(group, shapes.cylinder(6), PALETTE.olive, [0.03, r * 0.5, 0.03], [0, r * 1.5, 0], null, { outline: 0.012 });
+    group.position.set(prop.x, prop.y ?? 0, prop.z);
+    ctx.group.add(group);
   },
 };

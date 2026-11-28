@@ -96,11 +96,14 @@ export function buildStage(stage) {
   const collision = createCollisionMap(stage.bounds);
   const landmarks = [];
   const hidingSpots = [];
+  const dynamics = {};
   const ctx = {
     group: root,
     collision,
     landmark(x, z, name) { if (name) landmarks.push({ x, z, name }); },
     hidingSpot(x, z, r, type, name, group) { hidingSpots.push({ x, z, r, type, name, group }); },
+    // Props that the game mutates later (e.g. the chalkboard crossed out on escape) register here.
+    addDynamic(key, value) { dynamics[key] = value; },
   };
 
   const { minX, maxX, minZ, maxZ } = stage.bounds;
@@ -146,5 +149,5 @@ export function buildStage(stage) {
   const powerUps = (stage.powerups ?? []).map(([x, z, type]) => makePowerUp(x, z, type, root));
   const pathFinder = createPathFinder(collision, 0.5);
 
-  return { root, collision, pathFinder, landmarks, hidingSpots, corn, powerUps, exit, groundTexture: texture };
+  return { root, collision, pathFinder, landmarks, hidingSpots, corn, powerUps, exit, groundTexture: texture, dynamics };
 }

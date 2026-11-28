@@ -12,6 +12,11 @@ function buildBlade() {
   addPart(group, shapes.roundedBox(), PALETTE.woodDark, [0.06, 0.07, 0.2], [0, 0, -0.1], null, { outline: 0.015 });
   addPart(group, shapes.box(), PALETTE.steel, [0.02, 0.1, 0.5], [0, 0.01, 0.2], null, { outline: 0.015 });
   addPart(group, shapes.cone(4), PALETTE.steel, [0.04, 0.14, 0.012], [0, 0.02, 0.5], [Math.PI / 2, 0, Math.PI / 4], { outline: 0.012 });
+  // A bright glint on the blade so a thrown knife catches the eye.
+  const glint = new THREE.Mesh(shapes.sphere(8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  glint.scale.set(0.05, 0.05, 0.12);
+  glint.position.set(0.03, 0.05, 0.28);
+  group.add(glint);
   // Motion trail: a soft streak that lies flat behind the blade, shown only in flight so a thrown
   // knife reads clearly as it whistles across the kitchen.
   const trail = new THREE.Mesh(
