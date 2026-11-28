@@ -91,8 +91,10 @@ export function createRenderer(canvas) {
   sun.shadow.normalBias = 0.03;
   scene.add(sun);
   scene.add(sun.target);
-  const rim = new THREE.DirectionalLight(0xffd9a0, 0.35);
-  rim.position.set(-12, 10, -16);
+  // A warm rim/fill light from low and behind, so the characters and props catch a golden edge and
+  // read cleanly against the scene (criterion 4). Kept cheap: one extra directional, no post-pass.
+  const rim = new THREE.DirectionalLight(0xffcf9a, 0.5);
+  rim.position.set(-13, 7, -17);
   scene.add(rim);
 
   let sunOffset = new THREE.Vector3(16, 24, 18);
