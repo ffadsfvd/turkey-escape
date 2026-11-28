@@ -468,6 +468,8 @@ export function createFarmerBrain(stage, collision, pathFinder, model, hidingSpo
       brain.actionT = descriptor.actionT ?? 0.5;
       lookYaw = descriptor.lookYaw ?? 0;
       place(1 / 60, {}, time, { speed: descriptor.speed ?? 0 });
+      // A screenshot can ask for a brighter sight cone so it reads clearly on the ground.
+      if (descriptor.coneOpacity !== undefined) cone.material.opacity = descriptor.coneOpacity;
     },
     get stateLabel() { return STATE_LABEL[brain.state] ?? brain.state; },
     get position() { return { x: brain.x, z: brain.z }; },

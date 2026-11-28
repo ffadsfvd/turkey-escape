@@ -139,23 +139,25 @@ function cornfield(game) {
   s.showHud(true);
   const r = s.current;
 
-  s.poseTurkey({ x: 2, z: -14, facing: 2.3, hidden: true, speed: 0, corn: 4 });
-  const fx = 6.5;
-  const fz = -19;
-  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(2 - fx, -14 - fz), state: 'SEARCH', mood: 'curious', action: 'search', detection: 0.4, distance: Math.hypot(2 - fx, -14 - fz), lookYaw: 0.4, speed: 0 });
-  s.models.farmerBubble.show('question', 999);
+  s.poseTurkey({ x: 2, z: -14.2, facing: 2.3, hidden: true, speed: 0, corn: 4 });
+  const fx = 6.3;
+  const fz = -18.6;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(2 - fx, -14.2 - fz), state: 'SEARCH', mood: 'curious', action: 'search', detection: 0.42, distance: Math.hypot(2 - fx, -14.2 - fz), lookYaw: 0.4, speed: 0, coneOpacity: 0.5 });
+  s.models.farmerBubble.show('question', 999, 1.8);
   s.models.farmerBubble.update(0.3, s.time);
-  r.hound.poseForShot({ x: -2.5, z: -17.5, facing: Math.atan2(2 - (-2.5), -14 - (-17.5)), action: 'sniff', speed: 0 }, s.time);
+  r.hound.poseForShot({ x: -1.8, z: -17.2, facing: Math.atan2(2 - (-1.8), -14.2 - (-17.2)), action: 'sniff', speed: 0 }, s.time);
 
   const sc = r.scoring;
   sc.pickCorn(); sc.pickCorn();
   sc.bump('hiddenPasses', 1);
   s.setLives(3);
 
-  s.cameraRig.setOffset(5.5, 8.5, 10.5);
-  s.cameraRig.setLookAhead(1.5);
-  s.cameraRig.follow(1.4, -16.2, 0.016, { snap: true });
-  s.focusLight(1.4, -16.2);
+  // A soft green highlight ring marks the hidden turkey so it reads at thumbnail size.
+  s.poseAura(0x8ef0a0, 2, -14.2);
+  s.cameraRig.setOffset(4.6, 7.2, 8.2);
+  s.cameraRig.setLookAhead(1.3);
+  s.cameraRig.follow(2.8, -15.9, 0.016, { snap: true });
+  s.focusLight(2.6, -15.6);
   s.refreshHud();
   s.callout('HIDDEN', 'good', 999999);
   s.setPhase('shot');

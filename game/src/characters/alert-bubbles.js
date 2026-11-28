@@ -75,14 +75,14 @@ export function createAlertBubble(height = 2.6, size = 0.95) {
   let hold = 0;
   let base = size;
 
-  function show(next, seconds = 1.6) {
+  function show(next, seconds = 1.6, scaleMul = 1) {
     if (next !== kind) {
       kind = next;
       age = 0;
       material.map = bubbleTexture(next);
       material.needsUpdate = true;
-      base = BUBBLES[next].wide ? size * 1.15 : size;
     }
+    base = (BUBBLES[next].wide ? size * 1.15 : size) * scaleMul;
     hold = seconds;
     sprite.visible = true;
   }
