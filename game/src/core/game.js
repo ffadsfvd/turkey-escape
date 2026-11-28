@@ -1050,9 +1050,11 @@ export function createGame(canvas) {
     }
   });
   window.addEventListener('pointerdown', () => audio.resume(), { once: true });
-  // Pause when the tab is hidden (another tab, a minimised window) so a run never plays on unseen,
-  // and keep the browser's context menu from popping over the game on a stray right-click mid-run.
+  // Pause when the tab is hidden (another tab, a minimised window) or the window loses focus (an
+  // alt-tab), so a run never plays on unseen, and keep the browser's context menu from popping over
+  // the game on a stray right-click mid-run.
   document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'playing') pause(); });
+  window.addEventListener('blur', () => { if (phase === 'playing') pause(); });
   window.addEventListener('contextmenu', (event) => { if (phase === 'playing' || phase === 'paused') event.preventDefault(); });
 
   function buildFakeInput(spec) {
