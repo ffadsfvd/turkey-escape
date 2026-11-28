@@ -143,11 +143,58 @@ export function createTitleScreen(root, options) {
     setNav([...hatButtons, ...plumeButtons, back]);
   }
 
-  function soundLabel() {
-    return `Sound: ${audio.isMuted() ? 'Off' : 'On'}`;
+  function showSettings() {
+    menu.classList.add('hidden');
+    sub.classList.remove('hidden');
+    sub.innerHTML = '<h2>Settings</h2>';
+    const soundBtn = button('', sub, () => {
+      audio.setMuted(!audio.isMuted());
+      save.settings.muted = audio.isMuted();
+      writeSave(save);
+      soundBtn.textContent = `Sound: ${audio.isMuted() ? 'Off' : 'On'}`;
+    });
+    soundBtn.textContent = `Sound: ${audio.isMuted() ? 'Off' : 'On'}`;
+    const volBtn = button('', sub, () => {
+      const steps = [1, 0.75, 0.5, 0.25];
+      const current = audio.getVolume();
+      const next = steps.find((step) => step < current - 0.001) ?? 1;
+      audio.setVolume(next);
+      if (audio.isMuted()) { audio.setMuted(false); save.settings.muted = false; soundBtn.textContent = 'Sound: On'; }
+      save.settings.volume = next;
+      writeSave(save);
+      volBtn.textContent = `Volume: ${Math.round(audio.getVolume() * 100)}%`;
+      audio.play('uiClick');
+    });
+    volBtn.textContent = `Volume: ${Math.round(audio.getVolume() * 100)}%`;
+    const back = button('Back', sub, showMain);
+    setNav([soundBtn, volBtn, back]);
   }
-  function volumeLabel() {
-    return `Volume: ${Math.round(audio.getVolume() * 100)}%`;
+
+  function showChallenges() {
+    menu.classList.add('hidden');
+    sub.classList.remove('hidden');
+    const have = totalStars(save);
+    const cleared = stages.filter((stage) => save.cleared[stage.id]).length;
+    const bestMax = Math.max(0, ...Object.values(save.best ?? {}));
+    const anyThreeStar = Object.values(save.stars ?? {}).some((count) => count >= 3);
+    const list = [
+      { text: `Escape all ${stages.length} stages`, done: cleared >= stages.length },
+      { text: 'Clear a stage with 3 stars', done: anyThreeStar },
+      { text: 'Break 4,000 in one stage', done: bestMax >= 4000 },
+      { text: 'Earn 10 stars', done: have >= 10 },
+      { text: 'Unlock a hat and a feather colour', done: have >= 3 },
+      { text: 'Collect all 15 stars', done: have >= 15 },
+    ];
+    const doneCount = list.filter((entry) => entry.done).length;
+    sub.innerHTML = `<h2>Challenges</h2><p>${doneCount} / ${list.length} done · keep replaying for stars.</p>`;
+    for (const entry of list) {
+      const row = document.createElement('div');
+      row.className = `challenge-row ${entry.done ? 'done' : ''}`;
+      row.innerHTML = `<span class="ch-check">${entry.done ? '✓' : '○'}</span><span>${entry.text}</span>`;
+      sub.appendChild(row);
+    }
+    const back = button('Back', sub, showMain);
+    setNav([back]);
   }
 
   /** The furthest stage the player may jump straight into: the first not-yet-cleared one. */
@@ -163,25 +210,10 @@ export function createTitleScreen(root, options) {
   const continueRun = button('Continue', menu, () => onStart(furthestUnlocked()));
   const stageSelect = button('Stage select', menu, showStages);
   const wardrobe = button('Wardrobe', menu, showWardrobe);
+  const challenges = button('Challenges', menu, showChallenges);
   const howTo = button('How to play', menu, showHowTo);
-  const sound = button(soundLabel(), menu, () => {
-    audio.setMuted(!audio.isMuted());
-    save.settings.muted = audio.isMuted();
-    writeSave(save);
-    sound.textContent = soundLabel();
-  });
-  const volume = button(volumeLabel(), menu, () => {
-    const steps = [1, 0.75, 0.5, 0.25];
-    const current = audio.getVolume();
-    const next = steps.find((step) => step < current - 0.001) ?? 1;
-    audio.setVolume(next);
-    if (audio.isMuted()) { audio.setMuted(false); save.settings.muted = false; sound.textContent = soundLabel(); }
-    save.settings.volume = next;
-    writeSave(save);
-    volume.textContent = volumeLabel();
-    audio.play('uiClick');
-  });
-  const mainButtons = [newRun, continueRun, stageSelect, wardrobe, howTo, sound, volume];
+  const settings = button('Settings', menu, showSettings);
+  const mainButtons = [newRun, continueRun, stageSelect, wardrobe, challenges, howTo, settings];
 
   return {
     show() {

@@ -331,6 +331,10 @@ html, body {
 .ward-head { color: var(--pumpkin); margin: 0.5em 0 0.15em; font-size: clamp(14px, 1.9vmin, 20px); }
 .title-sub .menu-btn { font-size: clamp(13px, 1.7vmin, 20px); }
 .title-stars { margin-top: 0.8em; color: var(--warn); font-weight: 700; }
+.challenge-row { display: flex; align-items: baseline; gap: 0.5em; font-size: clamp(13px, 1.7vmin, 19px); padding: 0.16em 0; opacity: 0.85; }
+.challenge-row .ch-check { color: var(--amber); font-weight: 900; width: 1em; }
+.challenge-row.done { color: var(--good); opacity: 1; }
+.challenge-row.done .ch-check { color: var(--good); }
 .howto { list-style: none; margin: 0.5em 0; font-size: clamp(12px, 1.6vmin, 18px); line-height: 1.5; }
 .howto b { color: var(--amber); }
 
