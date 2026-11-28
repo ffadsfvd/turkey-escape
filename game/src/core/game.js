@@ -505,6 +505,9 @@ export function createGame(canvas) {
   function resume() {
     if (phase !== 'paused') return;
     pauseMenu.hide();
+    // Drop any key press still queued from the pause itself (a slow frame can leave the Esc that
+    // opened the menu unread), so it cannot re-open the menu the moment play resumes.
+    input.endFrame();
     input.setEnabled(true);
     phase = 'playing';
   }
