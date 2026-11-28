@@ -50,6 +50,29 @@ export function createTitleScreen(root, options) {
   starLine.textContent = `★ ${totalStars(save)} stars earned`;
   panel.appendChild(starLine);
 
+  // A route map of the five stages, farmyard to treeline, with the stars earned on each — the whole
+  // game at a glance. It spans the foot of the screen, below the posed cast, and refreshes with stars.
+  const routeHost = document.createElement('div');
+  routeHost.className = 'title-route';
+  root.appendChild(routeHost);
+
+  function renderRoute() {
+    const track = stages.map((stage, index) => {
+      const stars = save.stars[stage.id] ?? 0;
+      const cleared = Boolean(save.cleared[stage.id]);
+      const locked = index > 0 && !save.cleared[stages[index - 1].id];
+      const shortName = stage.name.replace(/^The\s+/i, '');
+      const starRow = `${'★'.repeat(stars)}${'·'.repeat(3 - stars)}`;
+      return `<div class="route-stop ${cleared ? 'cleared' : ''} ${locked ? 'locked' : ''}">
+        <span class="rs-stars">${starRow}</span>
+        <span class="rs-dot">${index + 1}</span>
+        <span class="rs-name">${shortName}</span>
+      </div>`;
+    }).join('<span class="route-link"></span>');
+    routeHost.innerHTML = `<span class="route-head">THE RUN</span><div class="route-track">${track}</div>`;
+  }
+  renderRoute();
+
   let nav = null;
   function setNav(buttons) {
     nav?.detach();
@@ -227,6 +250,7 @@ export function createTitleScreen(root, options) {
     },
     refreshStars() {
       starLine.textContent = `★ ${totalStars(save)} stars earned`;
+      renderRoute();
     },
   };
 }

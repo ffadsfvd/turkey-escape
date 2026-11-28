@@ -171,6 +171,7 @@ function title(game) {
   s.cameraRig.frame([-4.6, 3.5, 3.2], [3.0, 1.35, -11.2]);
   s.focusLight(2.0, -10.6);
   s.render();
+  s.seedDemoSave();
   s.showTitlePanel();
   s.setPhase('shot');
 }

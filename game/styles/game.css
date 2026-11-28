@@ -332,6 +332,51 @@ html, body {
 .ward-head { color: var(--pumpkin); margin: 0.5em 0 0.15em; font-size: clamp(14px, 1.9vmin, 20px); }
 .title-sub .menu-btn { font-size: clamp(13px, 1.7vmin, 20px); }
 .title-stars { margin-top: 0.8em; color: var(--warn); font-weight: 700; }
+
+/* The run: the five stages drawn as a route from the farmyard to the treeline, with stars earned. */
+.title-route {
+  position: absolute;
+  left: 50%;
+  bottom: 2.2vh;
+  transform: translateX(-50%);
+  width: min(62em, 90vw);
+  background: linear-gradient(180deg, rgba(27, 18, 11, 0.5), rgba(27, 18, 11, 0.82));
+  border: 0.12em solid var(--panel-edge);
+  border-radius: 0.8em;
+  padding: 0.4em 1.4em 0.55em;
+  text-align: center;
+  box-shadow: 0 0.4em 1.4em rgba(0, 0, 0, 0.45);
+}
+.route-head { font-size: clamp(11px, 1.4vmin, 16px); letter-spacing: 0.26em; color: var(--amber); font-weight: 700; }
+.route-track { display: flex; align-items: center; justify-content: space-between; margin-top: 0.25em; }
+.route-stop { display: flex; flex-direction: column; align-items: center; gap: 0.12em; }
+.rs-stars { font-size: clamp(11px, 1.5vmin, 18px); color: var(--warn); letter-spacing: 0.06em; height: 1.15em; line-height: 1; }
+.rs-dot {
+  width: clamp(22px, 3.1vmin, 40px);
+  height: clamp(22px, 3.1vmin, 40px);
+  border-radius: 50%;
+  background: var(--pumpkin);
+  color: #fff;
+  font-weight: 900;
+  font-size: clamp(13px, 2vmin, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.14em solid var(--cream);
+  box-shadow: 0 0.15em 0.4em rgba(0, 0, 0, 0.5);
+}
+.route-stop.cleared .rs-dot { background: var(--good); color: var(--ink); }
+.route-stop.locked .rs-dot { background: #5a3c2c; color: #a98870; border-color: #7a5a44; }
+.route-stop.locked .rs-name, .route-stop.locked .rs-stars { opacity: 0.55; }
+.rs-name { font-size: clamp(10px, 1.3vmin, 16px); color: var(--cream); font-weight: 600; }
+.route-link {
+  flex: 1;
+  height: 0.28em;
+  margin: 0 0.35em;
+  border-radius: 0.2em;
+  background: repeating-linear-gradient(90deg, var(--amber) 0 0.55em, transparent 0.55em 1.05em);
+  opacity: 0.5;
+}
 .challenge-row { display: flex; align-items: baseline; gap: 0.5em; font-size: clamp(13px, 1.7vmin, 19px); padding: 0.16em 0; opacity: 0.85; }
 .challenge-row .ch-check { color: var(--amber); font-weight: 900; width: 1em; }
 .challenge-row.done { color: var(--good); opacity: 1; }

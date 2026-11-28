@@ -832,6 +832,13 @@ export function createGame(canvas) {
       hideMenus: () => { titleScreen.hide(); pauseMenu.hide(); endScreen.hide(); },
       showTitle: () => { if (!current) loadStage(0); setupTitleView(); titleScreen.show(); },
       showTitlePanel: () => titleScreen.show(),
+      /** Seeds a representative run of progress so the title shot shows stars on the route map. */
+      seedDemoSave: () => {
+        save.stars = { farmyard: 3, cornfield: 2, farmhouse: 2, kitchen: 1 };
+        save.cleared = { farmyard: true, cornfield: true, farmhouse: true, kitchen: true };
+        save.best = { farmyard: 5240, cornfield: 4680, farmhouse: 4120, kitchen: 3360 };
+        titleScreen.refreshStars();
+      },
       endScreenSample: (result) => { hudRoot.classList.add('hidden'); endScreen.show(result); phase = 'end'; },
       /** Runs the real game loop for a span with scripted input, then freezes for the capture. */
       simulate(seconds, frameFn) {
