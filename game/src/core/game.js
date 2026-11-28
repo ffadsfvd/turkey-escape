@@ -436,6 +436,9 @@ export function createGame(canvas) {
       { name: 'Forager', when: st.corn >= 5 },
     ];
     const badges = badgeDefs.filter((b) => b.when).map((b) => b.name);
+    // A rank title of our own, from how the run went (R4).
+    const RANKS_WIN = ['Plucky Runner', 'Scraped By', 'Slippery Bird', 'Ghost of the Feast'];
+    const rank = endingEscaped ? (RANKS_WIN[stars] ?? RANKS_WIN[RANKS_WIN.length - 1]) : 'One for the Platter';
     endScreen.show({
       escaped: endingEscaped,
       stageName: stage.name,
@@ -445,6 +448,8 @@ export function createGame(canvas) {
       best: save.best[stage.id] ?? score,
       isBest,
       stars,
+      rank,
+      badgeTotal: badgeDefs.length,
       breakdown: current.scoring.breakdown(),
       goals: current.scoring.goals.map((goal) => ({ text: goal.text, points: goal.points, done: goal.done, failed: goal.failed, main: Boolean(goal.main) })),
       reason: endingReason,

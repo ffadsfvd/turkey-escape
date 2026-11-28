@@ -124,9 +124,11 @@ function endShot(game, escaped) {
   s.showHud(false);
   const center = escaped ? { x: 0, z: -26 } : { x: 0, z: -9 };
   s.endTableau(escaped, center);
-  // Brighten the lit scene behind the panel so the shot reads warm, not dark, at thumbnail size.
-  s.view.renderer.toneMappingExposure = 1.3;
-  s.view.sun.intensity += 0.25;
+  // Brighten the lit scene behind the panel so the shot reads warm, not dark, at thumbnail size. The
+  // escaped finale is the moonlit treeline, so lift it further (keep a touch of night-blue).
+  s.view.renderer.toneMappingExposure = escaped ? 1.5 : 1.3;
+  s.view.sun.intensity += escaped ? 0.6 : 0.25;
+  if (escaped) { s.view.scene.fog.near += 14; s.view.scene.fog.far += 24; }
   s.render();
   const sampleLog = (n, fn, events) => {
     const samples = [];
@@ -143,6 +145,8 @@ function endShot(game, escaped) {
       best: 5490,
       isBest: true,
       stars: 3,
+      rank: 'Ghost of the Feast',
+      badgeTotal: 9,
       summary: 'Free at last! Gristle goes hungry this year.',
       breakdown: [
         { label: 'Goals cleared', value: 3040 },
@@ -169,6 +173,8 @@ function endShot(game, escaped) {
       best: 4260,
       isBest: false,
       stars: 1,
+      rank: 'One for the Platter',
+      badgeTotal: 9,
       summary: 'Cornered by the stove, 3 m from the back door.',
       breakdown: [
         { label: 'Goals cleared', value: 1600 },

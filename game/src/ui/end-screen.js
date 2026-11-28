@@ -6,6 +6,12 @@ import { attachMenuNav } from './menu-nav.js';
 // The run's events coloured on the "what happened" chart.
 const EVENT_COLORS = { spotted: '#ff5a46', hit: '#c42a20', knife: '#ffd23f', close: '#7cf08a', hidden: '#6bd0e0' };
 
+// A small icon for each badge name, for the end-screen badge grid.
+const BADGE_ICONS = {
+  Ghost: '👻', Untouched: '🛡️', Daredevil: '🔥', 'Beat the Bell': '🔔', 'Gristle Flambé': '🥵',
+  'Flame Threader': '🧵', 'Blade Dancer': '🔪', 'Banana Peel': '🍌', Forager: '🌽',
+};
+
 /** Draws the farmer's gap over the run, with a danger band and coloured marks for the key beats. */
 function drawRunChart(canvas, runLog) {
   const g = canvas.getContext('2d');
@@ -16,7 +22,7 @@ function drawRunChart(canvas, runLog) {
   const maxT = Math.max(1, ...samples.map((s) => s.t), ...events.map((e) => e.t));
   const maxGap = Math.max(6, ...samples.map((s) => s.gap));
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(20, 10, 4, 0.42)';
+  g.fillStyle = 'rgba(42, 26, 14, 0.9)';
   g.fillRect(0, 0, w, h);
   // Danger band: the farmer within 2 m.
   const dangerY = h - (2 / maxGap) * h;
@@ -73,6 +79,22 @@ export function createEndScreen(root, options) {
     headline.textContent = result.escaped ? 'ESCAPED!' : 'CAUGHT!';
     panel.appendChild(headline);
 
+    // A NEW BEST ribbon when this run beat the saved best (R4).
+    if (result.isBest) {
+      const ribbon = document.createElement('div');
+      ribbon.className = 'end-newbest';
+      ribbon.textContent = 'NEW BEST!';
+      panel.appendChild(ribbon);
+    }
+
+    // A rank title of our own, named for how the run went (R4).
+    if (result.rank) {
+      const rank = document.createElement('div');
+      rank.className = 'end-rank';
+      rank.innerHTML = `<span class="er-cap">RANK</span><span class="er-name">${result.rank}</span>`;
+      panel.appendChild(rank);
+    }
+
     const medal = document.createElement('div');
     medal.className = 'end-medal';
     medal.textContent = result.escaped ? ['🥉', '🥈', '🥇'][Math.max(0, result.stars - 1)] ?? '🏅' : '🍗';
@@ -106,15 +128,17 @@ export function createEndScreen(root, options) {
     }
     const bestRow = document.createElement('div');
     bestRow.className = 'end-row best';
-    bestRow.innerHTML = `<span>${result.isBest ? 'New best!' : 'Best'}</span><span>${result.best}</span>`;
+    bestRow.innerHTML = `<span>Best</span><span>${result.best}</span>`;
     table.appendChild(bestRow);
-    if (result.unlock) {
-      const unlockRow = document.createElement('div');
-      unlockRow.className = 'end-row unlock';
-      unlockRow.innerHTML = `<span>New hat unlocked!</span><span>${result.unlock}</span>`;
-      table.appendChild(unlockRow);
-    }
     panel.appendChild(table);
+
+    // The unlock earned, as its own bright tag (R4): NEW HAT: ...
+    if (result.unlock) {
+      const unlock = document.createElement('div');
+      unlock.className = 'end-unlock-tag';
+      unlock.textContent = `NEW HAT: ${result.unlock}`;
+      panel.appendChild(unlock);
+    }
 
     // The "what happened" chart: the farmer's gap over the run with marks for the key beats.
     if (result.runLog && ((result.runLog.samples && result.runLog.samples.length) || (result.runLog.events && result.runLog.events.length))) {
@@ -126,7 +150,7 @@ export function createEndScreen(root, options) {
       chart.appendChild(cap);
       const canvas = document.createElement('canvas');
       canvas.width = 580;
-      canvas.height = 100;
+      canvas.height = 82;
       canvas.className = 'end-chart-canvas';
       chart.appendChild(canvas);
       const legend = document.createElement('div');
@@ -138,17 +162,25 @@ export function createEndScreen(root, options) {
       drawRunChart(canvas, result.runLog);
     }
 
-    // Badges earned this run, named in our own words.
+    // Badges earned this run, named in our own words, as a small grid of icons with a running count
+    // (BADGES n / total) so the collectible depth reads at a glance (R4).
     if (result.badges && result.badges.length) {
+      const wrap = document.createElement('div');
+      wrap.className = 'end-badges-wrap';
+      const cap = document.createElement('div');
+      cap.className = 'end-badges-cap';
+      cap.textContent = `BADGES ${result.badges.length} / ${result.badgeTotal ?? result.badges.length}`;
+      wrap.appendChild(cap);
       const badges = document.createElement('div');
       badges.className = 'end-badges';
       for (const name of result.badges) {
         const chip = document.createElement('span');
         chip.className = 'end-badge';
-        chip.textContent = name;
+        chip.innerHTML = `<span class="eb-ico">${BADGE_ICONS[name] ?? '🏅'}</span><span class="eb-name">${name}</span>`;
         badges.appendChild(chip);
       }
-      panel.appendChild(badges);
+      wrap.appendChild(badges);
+      panel.appendChild(wrap);
     }
 
     const buttonsHost = document.createElement('div');
