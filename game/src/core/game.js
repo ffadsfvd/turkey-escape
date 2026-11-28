@@ -53,6 +53,14 @@ const GRISTLE_LINES = {
   gotcha: ['Dinner is served!', 'Gotcha, bird!'],
 };
 const HOUND_LINES = ['WOOF!', 'ARF! ARF!', 'RUFF!', 'BARK!'];
+// Hettie Gristle's lines (R6): the farmer's wife guards her larder with a rolling pin.
+const HETTIE_LINES = {
+  spot: ['Turkey in my larder!', 'Gristle! It\u2019s HERE!', 'Not my larder, bird!', 'Shoo! Stop!'],
+  search: ['I heard you, dumpling...', 'Come out, now...', 'Where\u2019s that bird?'],
+  chase: ['Come back here!', 'You\u2019re for the stuffing!', 'Mind my pies!'],
+  corner: ['Got you now!', 'Nowhere to run, dear!'],
+  lose: ['Hmph. Slippery thing.', 'Lost it. Drat.'],
+};
 const pickLine = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 export function createGame(canvas) {
@@ -148,6 +156,8 @@ export function createGame(canvas) {
   let farmerSayCooldown = 0;
   let wasHunting = false;
   let chaseShoutTimer = 0;
+  let cookSayCooldown = 0;
+  let cookWasHunting = false;
   let dinnerPhase = 0;
   // A recording of the run for the end-screen "what happened" chart: the farmer's gap over time and
   // marks for the key beats (spotted, hit, close call, knife dodged, hidden).
@@ -191,8 +201,27 @@ export function createGame(canvas) {
       hound = createHoundBrain(stage.hound, built.collision, built.pathFinder, houndModel);
     }
 
+    // Hettie Gristle, the farmer's wife (R6), where the stage gives her a beat (the kitchen's larder):
+    // a second human seeker running the same farmer brain - patrol, "?", search, "!" chase, corner -
+    // with her own sight cone and lines, slower than Gristle and armed with a rolling pin (no throws).
+    let cook = null;
+    let cookModel = null;
+    let cookBubble = null;
+    let cookSpeech = null;
+    if (stage.cook) {
+      cookModel = createFarmerModel({ variant: 'cook' });
+      built.root.add(cookModel.root);
+      cookBubble = createAlertBubble(2.95, 0.95);
+      cookSpeech = createAlertBubble(2.55, 0.9);
+      cookSpeech.sprite.renderOrder = 19;
+      cookModel.root.add(cookBubble.sprite);
+      cookModel.root.add(cookSpeech.sprite);
+      cook = createFarmerBrain({ ...stage, farmer: stage.cook }, built.collision, built.pathFinder, cookModel, built.hidingSpots);
+      built.root.add(cook.brain.sightCone);
+    }
+
     const initialDist = Math.hypot(stage.start.x - stage.exit.x, stage.start.z - stage.exit.z);
-    current = { index, stage, built, tc, farmer, ovens, pots, ground, knives, scoring, initialDist, hound, houndBubble };
+    current = { index, stage, built, tc, farmer, ovens, pots, ground, knives, scoring, initialDist, hound, houndBubble, cook, cookModel, cookBubble, cookSpeech };
     cameraRig.setCollision(built.collision);
     lives = MAX_LIVES;
     grace = 0;
@@ -215,6 +244,8 @@ export function createGame(canvas) {
     farmerSayCooldown = 0;
     wasHunting = false;
     chaseShoutTimer = 0;
+    cookSayCooldown = 0;
+    cookWasHunting = false;
     dinnerPhase = 0;
     runLog.samples.length = 0;
     runLog.events.length = 0;
@@ -222,6 +253,7 @@ export function createGame(canvas) {
 
     placeTurkey();
     farmer.update(1 / 60, farmerWorld());
+    if (cook) cook.update(1 / 60, farmerWorld());
     hud.setStage(stage, index);
     hud.setLives(MAX_LIVES);
     return current;
@@ -320,7 +352,7 @@ export function createGame(canvas) {
     else hud.callout('OUCH!  -1', 'bad', 1100);
   }
 
-  function handleGrab() {
+  function handleGrab(by = current.farmer, who = null) {
     const s = current.tc.state;
     if (grace > 0 || s.dodging || s.hidden || phase !== 'playing') return;
     lives -= 1;
@@ -332,14 +364,14 @@ export function createGame(canvas) {
     if (lives <= 0) {
       const landmark = nearestLandmark(s.x, s.z);
       const metres = Math.round(Math.hypot(s.x - current.stage.exit.x, s.z - current.stage.exit.z));
-      finishRun(false, `Grabbed by ${landmark}, ${metres} m from ${current.stage.exit.label}.`);
+      finishRun(false, who ? `${who}\u2019s rolling pin got you by ${landmark}, ${metres} m from ${current.stage.exit.label}.` : `Grabbed by ${landmark}, ${metres} m from ${current.stage.exit.label}.`);
     } else {
       grace = 1.8;
-      const away = Math.atan2(s.x - current.farmer.brain.x, s.z - current.farmer.brain.z);
+      const away = Math.atan2(s.x - by.brain.x, s.z - by.brain.z);
       current.tc.stun(0.5, Math.sin(away) * 5, Math.cos(away) * 5);
-      current.farmer.stun('stunned');
+      by.stun('stunned');
       turkeyBubble.show('whoa', 1.2);
-      hud.callout('WRIGGLED FREE!  -1', 'warn', 1200);
+      hud.callout(who ? `BONKED BY ${who.toUpperCase()}!  -1` : 'WRIGGLED FREE!  -1', 'warn', 1200);
     }
   }
 
@@ -379,6 +411,8 @@ export function createGame(canvas) {
     const cx = center.x;
     const cz = center.z;
     const tcs = current.tc.state;
+    // The tableau is Gristle's moment: Hettie (if this stage has her) steps out of the frame.
+    if (current.cookModel) { current.cookModel.root.visible = false; current.cook.brain.sightCone.visible = false; }
     if (escaped) {
       endPlatter.visible = false;
       tcs.x = cx + 1.0; tcs.z = cz - 0.9; tcs.facing = 2.5; tcs.feet = 0.5;
@@ -504,6 +538,14 @@ export function createGame(canvas) {
     farmerSayCooldown = seconds + 0.3;
   }
 
+  /** Hettie's line for her state (her bubble opens to the left so it never collides with Gristle's). */
+  function cookSay(key, seconds = 1.8) {
+    if (!current?.cookSpeech || cookSayCooldown > 0) return;
+    const hot = key === 'spot' || key === 'chase' || key === 'corner';
+    current.cookSpeech.say(pickLine(HETTIE_LINES[key]), seconds, 0.95, { side: 'left', style: hot ? 'shout' : 'plain' });
+    cookSayCooldown = seconds + 0.5;
+  }
+
   /** Records a beat on the run timeline for the end-screen chart. */
   function logEvent(type) {
     if (current && runLog.events.length < 48) runLog.events.push({ t: current.scoring.time, type });
@@ -598,6 +640,36 @@ export function createGame(canvas) {
     }
     if (farmerEvents.grab) handleGrab();
 
+    // Hettie, the second human seeker (R6): the same readable states as Gristle, her own lines.
+    if (current.cook) {
+      const cook = current.cook;
+      cook.brain.speedMul = DINNER_MUL[dinnerPhase];
+      const cookEvents = cook.update(dt, farmerWorld());
+      if (cookSayCooldown > 0) cookSayCooldown -= dt;
+      if (cookEvents.alert) {
+        audio.play('alert');
+        current.cookBubble.show('alert', 1.4);
+        cookSay('spot', 1.6);
+        scoring.bump('spotted');
+        logEvent('spotted');
+        hud.callout('HETTIE SPOTTED YOU!', 'bad', 1100);
+        s.spottedFlash = 0.5;
+      }
+      if (cookEvents.question) { audio.play('question'); current.cookBubble.show('question', 1.6); cookSay('search', 1.8); }
+      if (cookEvents.windup) audio.play('shout');
+      if (cookEvents.cornered) cookSay('corner', 1.5);
+      if (cookEvents.checkSpot && s.hidden && Math.hypot(s.x - cookEvents.checkSpot.x, s.z - cookEvents.checkSpot.z) < cookEvents.checkSpot.r + 0.6) {
+        pendingReveal = true;
+        cook.alertTo(s.x, s.z);
+        hud.callout('FOUND!', 'bad', 1000);
+      }
+      if (cookEvents.grab) handleGrab(cook, 'Hettie');
+      const cookHunting = cook.brain.state === 'CHASE' || cook.brain.state === 'CORNER';
+      if (cookHunting && cookSayCooldown <= 0 && Math.random() < dt * 0.4) cookSay('chase', 1.5);
+      if (cookWasHunting && !cookHunting && cook.brain.state !== 'STUNNED') cookSay('lose', 1.6);
+      cookWasHunting = cookHunting;
+    }
+
     // The hound, when the stage has one: he helps corner and grabs on contact.
     const farmerChasing = farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER';
     if (current.hound) {
@@ -643,7 +715,7 @@ export function createGame(canvas) {
     if (groundEvents.turkeyBonk) { hitTurkey('Knocked silly by a rake.', groundEvents.turkeyBonk.knockX, groundEvents.turkeyBonk.knockZ); turkeyBubble.show('ouch', 1); }
 
     // Oven blasts.
-    audio.ovenRoar(ovens.anyBlast);
+    audio.ovenRoar(ovens.phaseNear(s.x, s.z, 22) === 'blast');
     if (ovens.blastingAt(s.x, s.z)) hitTurkey('Roasted by the oven blast.');
     if (singeCooldown <= 0 && ovens.blastingAt(farmer.brain.x, farmer.brain.z)) {
       farmer.stun('singed');
@@ -821,19 +893,22 @@ export function createGame(canvas) {
     const goalState = new Map();
     for (const goal of scoring.goals) goalState.set(goal.id, { done: goal.done, failed: goal.failed });
     const warnings = [];
-    if (current.ovens.anyBlast) warnings.push({ text: 'OVEN HOT', kind: 'bad' });
-    else if (current.ovens.anyTell) warnings.push({ text: 'OVEN WARMING', kind: 'warn' });
+    const ovenPhase = current.ovens.phaseNear(s.x, s.z, 18);
+    if (ovenPhase === 'blast') warnings.push({ text: 'OVEN HOT', kind: 'bad' });
+    else if (ovenPhase === 'tell') warnings.push({ text: 'OVEN WARMING', kind: 'warn' });
     if (ovenRiskPrompt) warnings.push({ text: `BLAST IN ${Math.ceil(ovenRiskPrompt.ttb)}`, kind: 'warn' });
     if (current.knives.anyActive || (current.stage.farmer.throws && farmer.brain.action === 'windup')) warnings.push({ text: 'KNIFE!', kind: 'bad' });
     if (farmer.brain.state === 'CORNER') warnings.push({ text: 'CORNERED', kind: 'bad' });
 
     // The NEXT tip: name the coming danger and how to beat it.
     let nextTip;
+    const cookChasing = current.cook && (current.cook.brain.state === 'CHASE' || current.cook.brain.state === 'CORNER');
     if (ovenRiskPrompt) nextTip = `Oven blast in ${Math.ceil(ovenRiskPrompt.ttb)}s \u2014 WAIT or DASH THROUGH (RISKY +300)`;
     else if (current.knives.anyActive || (stage.farmer.throws && farmer.brain.action === 'windup')) nextTip = 'Carving knife \u2014 dodge (J) or flap (Space)';
-    else if (current.ovens.anyBlast) nextTip = 'Oven blast \u2014 stay out of the flames';
-    else if (current.ovens.anyTell) nextTip = 'Oven heating \u2014 it is about to blast';
+    else if (ovenPhase === 'blast') nextTip = 'Oven blast \u2014 stay out of the flames';
+    else if (ovenPhase === 'tell') nextTip = 'Oven heating \u2014 it is about to blast';
     else if (farmer.brain.state === 'CORNER') nextTip = 'Cornered \u2014 juke past or throw corn (Q)';
+    else if (cookChasing) nextTip = 'Hettie and her rolling pin \u2014 outrun her, she is slower';
     else if (current.hound && current.hound.brain.state === 'CHASE') nextTip = 'Hound on your tail \u2014 lose him in cover';
     else if (farmer.brain.state === 'CHASE') nextTip = 'Chased \u2014 sprint (Shift), flap (Space) over obstacles';
     else if (farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS') nextTip = 'He is searching \u2014 hide (E) or slip away';
@@ -866,6 +941,7 @@ export function createGame(canvas) {
       turkey: { x: s.x, z: s.z, hidden: s.hidden },
       farmer: { x: farmer.brain.x, z: farmer.brain.z, facing: farmer.brain.facing, chasing: farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER', searching: farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS' },
       hound: current.hound ? { x: current.hound.brain.x, z: current.hound.brain.z, chasing: current.hound.brain.state === 'CHASE' } : null,
+      cook: current.cook && !current.cookHidden ? { x: current.cook.brain.x, z: current.cook.brain.z, state: current.cook.brain.state, chasing: current.cook.brain.state === 'CHASE' || current.cook.brain.state === 'CORNER' } : null,
       cornPickups: built.corn,
       powerPickups: built.powerUps,
     });
@@ -901,6 +977,7 @@ export function createGame(canvas) {
       skidMarks.update(dt);
       turkeyBubble.update(dt, time);
       updateFarmerBubbles(dt);
+      if (current?.cookBubble) { current.cookBubble.update(dt, time); current.cookSpeech.update(dt, time); }
     }
     view.render();
     input.endFrame();

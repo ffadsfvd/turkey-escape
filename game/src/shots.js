@@ -5,12 +5,18 @@
 
 import { createRng } from './core/rng.js';
 
+/** Hettie (the larder's second seeker) is not part of these compositions: step her out of frame. */
+function hideCook(r) {
+  if (r.cookModel) { r.cookModel.root.visible = false; r.cook.brain.sightCone.visible = false; r.cookHidden = true; }
+}
+
 function cover(game) {
   const s = game.shot;
   s.loadStage(3);
   s.hideMenus();
   s.showHud(true);
   const r = s.current;
+  hideCook(r);
 
   // A low, close comic-action moment, characters filling the frame: Wattles huge on the left running
   // at the camera with a panicked face and his fan up, feathers flying; the oven in the middle mid-
@@ -122,6 +128,7 @@ function endShot(game, escaped) {
   s.loadStage(escaped ? 4 : 3);
   s.hideMenus();
   s.showHud(false);
+  hideCook(s.current);
   const center = escaped ? { x: 0, z: -26 } : { x: 0, z: -9 };
   s.endTableau(escaped, center);
   // Brighten the lit scene behind the panel so the shot reads warm, not dark, at thumbnail size. The

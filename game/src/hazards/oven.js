@@ -287,6 +287,20 @@ export function createOvens(stage, parent, collision) {
     update,
     get anyBlast() { return ovens.some((oven) => oven.phase === 'blast'); },
     get anyTell() { return ovens.some((oven) => oven.phase === 'tell'); },
+    /**
+     * The phase of the ovens within `r` metres of (x, z): 'blast' if any is blasting, 'tell' if any is
+     * heating, else null. The HUD warns only about ovens the turkey can actually reach soon (the
+     * kitchen's larder is a long way from the stoves).
+     */
+    phaseNear(x, z, r) {
+      let phase = null;
+      for (const oven of ovens) {
+        if (Math.hypot(oven.prop.x - x, oven.prop.z - z) > r) continue;
+        if (oven.phase === 'blast') return 'blast';
+        if (oven.phase === 'tell') phase = 'tell';
+      }
+      return phase;
+    },
     /** True when the point is inside a live heat blast. */
     blastingAt(x, z) {
       return ovens.some((oven) => oven.phase === 'blast' && inZone(oven, x, z));

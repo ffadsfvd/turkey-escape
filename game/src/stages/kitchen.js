@@ -33,6 +33,17 @@ export const KITCHEN_STAGE = {
     speed: 4.3,
     smell: 6.8,
   },
+  // Hettie Gristle (R6), the farmer's wife, keeps the larder: a second human seeker on a loop round
+  // the bench through both aisles. Slower than Wattles on foot, a shorter sight cone, and a rolling
+  // pin (a swipe, never a throw), so she presses the choice without making the larder a wall.
+  cook: {
+    x: 3.6, z: 11.5, facing: 0,
+    patrol: [[6.5, 19.5], [-6.2, 19], [-6.4, 7.4], [5.8, 6.6]],
+    speeds: { patrol: 1.5, search: 2.1, chase: 3.9 },
+    sight: { range: 8, halfAngle: 0.58 },
+    throws: false,
+    lungeReach: 2.0,
+  },
   props: [
     { type: 'floor', pattern: 'tiles' },
     { type: 'wall', x1: -11, z1: 27, x2: -11, z2: -47 },

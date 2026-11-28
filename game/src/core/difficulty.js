@@ -33,19 +33,22 @@ export function dinnerMul(difficulty) {
  */
 export function scaleStage(stage, difficulty) {
   const t = TUNING[difficulty] ?? TUNING.normal;
-  const farmer = stage.farmer
+  // The farmer and, where a stage has her, Hettie (a second human seeker) scale alike.
+  const seeker = (spec) => (spec
     ? {
-      ...stage.farmer,
+      ...spec,
       speeds: {
-        patrol: stage.farmer.speeds.patrol * t.patrol,
-        search: stage.farmer.speeds.search * t.search,
-        chase: stage.farmer.speeds.chase * t.chase,
+        patrol: spec.speeds.patrol * t.patrol,
+        search: spec.speeds.search * t.search,
+        chase: spec.speeds.chase * t.chase,
       },
-      sight: { range: stage.farmer.sight.range * t.sight, halfAngle: stage.farmer.sight.halfAngle },
-      throwCooldown: (stage.farmer.throwCooldown ?? 3.2) * t.throwCd,
-      lungeReach: (stage.farmer.lungeReach ?? 2.4) * t.lunge,
+      sight: { range: spec.sight.range * t.sight, halfAngle: spec.sight.halfAngle },
+      throwCooldown: (spec.throwCooldown ?? 3.2) * t.throwCd,
+      lungeReach: (spec.lungeReach ?? 2.4) * t.lunge,
     }
-    : stage.farmer;
+    : spec);
+  const farmer = seeker(stage.farmer);
+  const cook = seeker(stage.cook);
   const hound = stage.hound ? { ...stage.hound, speed: stage.hound.speed * t.hound } : stage.hound;
-  return { ...stage, farmer, hound, difficulty, remembers: t.memory };
+  return { ...stage, farmer, cook, hound, difficulty, remembers: t.memory };
 }

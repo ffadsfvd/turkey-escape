@@ -20,7 +20,7 @@ async function runStage(session, index) {
   let jink = 0;
   let jinkDir = 1;
   for (let i = 0; i < 240 && phase === 'playing'; i += 1) {
-    const st = JSON.parse(await session.evaluate(`(() => { const c = window.__game.shot.current; const s = c.tc.state; const f = c.farmer.brain; const h = c.hound ? c.hound.brain : null; const fd = f.distance; const hd = h ? h.distance : 99; const near = Math.min(fd, hd); const t = (h && hd < fd) ? h : f; return JSON.stringify({x: s.x, z: s.z, stamina: s.stamina, airborne: s.airborne, near, tx: t.x, tz: t.z, knife: c.knives.anyActive}); })()`));
+    const st = JSON.parse(await session.evaluate(`(() => { const c = window.__game.shot.current; const s = c.tc.state; const f = c.farmer.brain; const h = c.hound ? c.hound.brain : null; const k = c.cook ? c.cook.brain : null; const fd = f.distance; const hd = h ? h.distance : 99; const kd = k ? k.distance : 99; const near = Math.min(fd, hd, kd); const t = (k && kd <= near) ? k : (h && hd < fd) ? h : f; return JSON.stringify({x: s.x, z: s.z, stamina: s.stamina, airborne: s.airborne, near, tx: t.x, tz: t.z, knife: c.knives.anyActive}); })()`));
     for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) await session.keyUp(k);
     const towardExitX = st.x < stage.exit.x - 0.5 ? 1 : st.x > stage.exit.x + 0.5 ? -1 : 0;
     const towardExitZ = st.z > stage.exit.z + 0.4 ? -1 : st.z < stage.exit.z - 0.4 ? 1 : 0; // -1 = ArrowUp

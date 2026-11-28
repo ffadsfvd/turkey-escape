@@ -2,12 +2,18 @@
 // overalls over a round belly, big boots, and the carving knife in his right hand. His pose follows
 // the brain's state: patrol stroll, chase sprint, head sweeps when searching, the knife raised for a
 // wind-up, the lunge, the throw, the grab, and the comic falls (slipping on mud, singed by the oven).
+// The same body, with `variant: 'cook'`, builds Hettie Gristle, his wife (R6): a berry-red dress, a
+// white mob cap over a grey bun, rosy cheeks and no beard, swinging a rolling pin instead of a knife.
 import * as THREE from 'three';
 import { PALETTE, addPart, shapes, toonMesh } from '../world/toon-kit.js';
 
-export function createFarmerModel() {
+export function createFarmerModel(options = {}) {
+  const cook = options.variant === 'cook';
+  const LOWER = cook ? 0x8a2f4e : PALETTE.denim;
+  const UPPER = cook ? 0xa8435f : PALETTE.plaid;
+  const LEG = cook ? 0x4a3040 : PALETTE.denim;
   const root = new THREE.Group();
-  root.name = 'farmer';
+  root.name = cook ? 'cook' : 'farmer';
   const body = new THREE.Group();
   root.add(body);
 
@@ -16,23 +22,28 @@ export function createFarmerModel() {
     const hip = new THREE.Group();
     hip.position.set(side * 0.19, 0.86, 0);
     body.add(hip);
-    addPart(hip, shapes.cylinder(10), PALETTE.denim, [0.13, 0.7, 0.13], [0, -0.38, 0]);
+    addPart(hip, shapes.cylinder(10), LEG, [cook ? 0.1 : 0.13, 0.7, cook ? 0.1 : 0.13], [0, -0.38, 0]);
     addPart(hip, shapes.roundedBox(), PALETTE.woodDark, [0.24, 0.17, 0.38], [0, -0.78, 0.07]);
     legs.push(hip);
   }
 
-  // Belly in overalls, plaid chest, straps and a pocket.
+  // Belly in overalls, plaid chest, straps and a pocket (Hettie: a full dress with a skirt hem).
   const torso = new THREE.Group();
   torso.position.set(0, 0.9, 0);
   body.add(torso);
-  addPart(torso, shapes.sphere(20), PALETTE.denim, [0.47, 0.5, 0.42], [0, 0.32, 0.03]);
-  addPart(torso, shapes.sphere(18), PALETTE.plaid, [0.42, 0.36, 0.34], [0, 0.66, -0.02]);
-  addPart(torso, shapes.box(), PALETTE.plaid, [0.5, 0.06, 0.3], [0, 0.5, 0.18], null, { outline: 0 });
-  addPart(torso, shapes.box(), 0x7a2620, [0.44, 0.035, 0.36], [0, 0.6, 0.02], null, { outline: 0 });
-  addPart(torso, shapes.box(), PALETTE.denim, [0.3, 0.26, 0.06], [0, 0.48, 0.39], [-0.15, 0, 0], { outline: 0.025 });
-  for (const side of [-1, 1]) {
-    addPart(torso, shapes.box(), PALETTE.denim, [0.07, 0.4, 0.05], [side * 0.17, 0.7, 0.28], [-0.3, 0, 0], { outline: 0.02 });
-    addPart(torso, shapes.cylinder(8), PALETTE.gold, [0.035, 0.02, 0.035], [side * 0.15, 0.56, 0.42], [Math.PI / 2, 0, 0], { outline: 0.01 });
+  addPart(torso, shapes.sphere(20), LOWER, [0.47, 0.5, 0.42], [0, 0.32, 0.03]);
+  addPart(torso, shapes.sphere(18), UPPER, [0.42, 0.36, 0.34], [0, 0.66, -0.02]);
+  addPart(torso, shapes.box(), UPPER, [0.5, 0.06, 0.3], [0, 0.5, 0.18], null, { outline: 0 });
+  addPart(torso, shapes.box(), cook ? 0x5a1f34 : 0x7a2620, [0.44, 0.035, 0.36], [0, 0.6, 0.02], null, { outline: 0 });
+  if (cook) {
+    // A bell skirt flaring below the belly, down to the boots.
+    addPart(torso, shapes.taper(0.62, 18), LOWER, [0.5, 0.5, 0.46], [0, -0.06, 0.02], null, { outline: 0.03 });
+  } else {
+    addPart(torso, shapes.box(), PALETTE.denim, [0.3, 0.26, 0.06], [0, 0.48, 0.39], [-0.15, 0, 0], { outline: 0.025 });
+    for (const side of [-1, 1]) {
+      addPart(torso, shapes.box(), PALETTE.denim, [0.07, 0.4, 0.05], [side * 0.17, 0.7, 0.28], [-0.3, 0, 0], { outline: 0.02 });
+      addPart(torso, shapes.cylinder(8), PALETTE.gold, [0.035, 0.02, 0.035], [side * 0.15, 0.56, 0.42], [Math.PI / 2, 0, 0], { outline: 0.01 });
+    }
   }
 
   // A cook's apron over the overalls, tying Gristle to the Thanksgiving kitchen: a stained cream
@@ -66,13 +77,22 @@ export function createFarmerModel() {
     const shoulder = new THREE.Group();
     shoulder.position.set(side * 0.46, 0.72, 0);
     torso.add(shoulder);
-    addPart(shoulder, shapes.capsule(), PALETTE.plaid, [0.2, 0.42, 0.2], [0, -0.22, 0]);
+    addPart(shoulder, shapes.capsule(), UPPER, [0.2, 0.42, 0.2], [0, -0.22, 0]);
     const elbow = new THREE.Group();
     elbow.position.set(0, -0.46, 0);
     shoulder.add(elbow);
     addPart(elbow, shapes.capsule(), PALETTE.skin, [0.15, 0.34, 0.15], [0, -0.14, 0]);
     addPart(elbow, shapes.sphere(12), PALETTE.skin, [0.11, 0.11, 0.11], [0, -0.33, 0.02]);
-    if (side === 1) {
+    if (side === 1 && cook) {
+      // Hettie's rolling pin: a fat pale-wood roller with turned handles, held like a club.
+      knife = new THREE.Group();
+      knife.position.set(0, -0.36, 0.06);
+      elbow.add(knife);
+      addPart(knife, shapes.cylinder(8), PALETTE.woodDark, [0.035, 0.16, 0.035], [0, 0, 0.04], [Math.PI / 2, 0, 0], { outline: 0.014 });
+      addPart(knife, shapes.cylinder(14), 0xe0b77a, [0.085, 0.46, 0.085], [0, 0, 0.35], [Math.PI / 2, 0, 0], { outline: 0.02 });
+      addPart(knife, shapes.cylinder(8), PALETTE.woodDark, [0.035, 0.14, 0.035], [0, 0, 0.64], [Math.PI / 2, 0, 0], { outline: 0.014 });
+      addPart(knife, shapes.sphere(8), 0xf6f0e2, [0.05, 0.05, 0.14], [0.03, 0.06, 0.33], null, { outline: 0 });
+    } else if (side === 1) {
       knife = new THREE.Group();
       knife.position.set(0, -0.36, 0.06);
       elbow.add(knife);
@@ -104,24 +124,38 @@ export function createFarmerModel() {
   torso.add(head);
   addPart(head, shapes.sphere(18), PALETTE.skin, [0.25, 0.27, 0.25], [0, 0.16, 0]);
   addPart(head, shapes.sphere(12), 0xe2876a, [0.08, 0.075, 0.08], [0, 0.13, 0.26], null, { outline: 0.02 });
-  addPart(head, shapes.sphere(14), PALETTE.beard, [0.25, 0.17, 0.17], [0, -0.02, 0.1], null, { outline: 0.025 });
-  // A big bushy moustache under the nose, with curled ends: reads as Gristle even at thumbnail size.
-  addPart(head, shapes.capsule(), PALETTE.beard, [0.08, 0.2, 0.08], [0, 0.055, 0.25], [0, 0, Math.PI / 2], { outline: 0.016 });
-  for (const side of [-1, 1]) addPart(head, shapes.sphere(10), PALETTE.beard, [0.07, 0.055, 0.06], [side * 0.15, 0.085, 0.235], [0, 0, side * 0.7], { outline: 0.012 });
+  if (cook) {
+    // Rosy cheeks, a little chin, grey hair swept under the cap and a bun at the back.
+    for (const side of [-1, 1]) addPart(head, shapes.sphere(10), 0xf08a8a, [0.06, 0.045, 0.03], [side * 0.15, 0.07, 0.205], null, { outline: 0 });
+    addPart(head, shapes.sphere(14), 0xb8b0a8, [0.27, 0.13, 0.26], [0, 0.31, -0.03], null, { outline: 0.02 });
+    addPart(head, shapes.sphere(12), 0xb8b0a8, [0.13, 0.13, 0.12], [0, 0.26, -0.27], null, { outline: 0.02 });
+  } else {
+    addPart(head, shapes.sphere(14), PALETTE.beard, [0.25, 0.17, 0.17], [0, -0.02, 0.1], null, { outline: 0.025 });
+    // A big bushy moustache under the nose, with curled ends: reads as Gristle even at thumbnail size.
+    addPart(head, shapes.capsule(), PALETTE.beard, [0.08, 0.2, 0.08], [0, 0.055, 0.25], [0, 0, Math.PI / 2], { outline: 0.016 });
+    for (const side of [-1, 1]) addPart(head, shapes.sphere(10), PALETTE.beard, [0.07, 0.055, 0.06], [side * 0.15, 0.085, 0.235], [0, 0, side * 0.7], { outline: 0.012 });
+  }
   const mouth = addPart(head, shapes.sphere(10), 0x4a1c14, [0.07, 0.025, 0.03], [0, 0.0, 0.24], null, { outline: 0 });
   const brows = [];
   for (const side of [-1, 1]) {
     addPart(head, shapes.sphere(10), PALETTE.white, [0.05, 0.055, 0.03], [side * 0.09, 0.22, 0.22], null, { outline: 0.012 });
     addPart(head, shapes.sphere(8), PALETTE.ink, [0.025, 0.03, 0.02], [side * 0.09, 0.22, 0.245], null, { outline: 0 });
-    brows.push(addPart(head, shapes.box(), PALETTE.beard, [0.12, 0.035, 0.04], [side * 0.09, 0.29, 0.22], null, { outline: 0.01 }));
+    brows.push(addPart(head, shapes.box(), cook ? 0x8a7a6a : PALETTE.beard, [0.12, cook ? 0.025 : 0.035, 0.04], [side * 0.09, 0.29, 0.22], null, { outline: 0.01 }));
   }
   const hat = new THREE.Group();
   hat.position.set(0, 0.36, -0.01);
   hat.rotation.x = -0.08;
   head.add(hat);
-  addPart(hat, shapes.cylinder(24), PALETTE.hay, [0.46, 0.035, 0.46], [0, 0, 0], null, { outline: 0.025 });
-  addPart(hat, shapes.taper(0.85, 18), PALETTE.hay, [0.24, 0.2, 0.24], [0, 0.1, 0], null, { outline: 0.025 });
-  addPart(hat, shapes.cylinder(18), PALETTE.barnRed, [0.245, 0.05, 0.245], [0, 0.04, 0], null, { outline: 0 });
+  if (cook) {
+    // A white mob cap with a frilled band and a red bow.
+    addPart(hat, shapes.sphere(16), PALETTE.white, [0.27, 0.14, 0.27], [0, 0.02, -0.02], null, { outline: 0.022 });
+    addPart(hat, shapes.torus(0.22), 0xf3ead8, [0.27, 0.27, 0.27], [0, -0.04, -0.02], [Math.PI / 2, 0, 0], { outline: 0.014 });
+    addPart(hat, shapes.sphere(8), PALETTE.barnRed, [0.07, 0.05, 0.03], [0.16, 0.0, 0.2], null, { outline: 0.01 });
+  } else {
+    addPart(hat, shapes.cylinder(24), PALETTE.hay, [0.46, 0.035, 0.46], [0, 0, 0], null, { outline: 0.025 });
+    addPart(hat, shapes.taper(0.85, 18), PALETTE.hay, [0.24, 0.2, 0.24], [0, 0.1, 0], null, { outline: 0.025 });
+    addPart(hat, shapes.cylinder(18), PALETTE.barnRed, [0.245, 0.05, 0.245], [0, 0.04, 0], null, { outline: 0 });
+  }
 
   let walkPhase = 0;
   let fall = 0;

@@ -98,6 +98,8 @@ export function createHud(root, options = {}) {
   const seenBar = el('div', 'hud-bar', seenRow);
   refs.seenFill = el('div', 'hud-bar-fill seen', seenBar);
   refs.houndState = el('div', 'hud-hound-state', farmerPanel, '');
+  // Hettie's line (R6), shown only on a stage where she keeps watch.
+  refs.cookState = el('div', 'hud-hound-state', farmerPanel, '');
 
   // Goals checklist.
   const goalsPanel = root.querySelector('#hud-stage-goals-checklist');
@@ -215,6 +217,14 @@ export function createHud(root, options = {}) {
       refs.houndState.dataset.on = snapshot.hound.chasing ? '1' : '0';
     } else {
       refs.houndState.style.display = 'none';
+    }
+    if (snapshot.cook) {
+      const COOK_WORD = { PATROL: 'on her rounds', SUSPICIOUS: 'listening', SEARCH: 'searching', CHASE: 'AFTER YOU', CORNER: 'CORNERING', STUNNED: 'dazed', CAUGHT: 'got you' };
+      refs.cookState.style.display = 'block';
+      refs.cookState.textContent = `HETTIE: ${COOK_WORD[snapshot.cook.state] ?? 'on her rounds'}`;
+      refs.cookState.dataset.on = snapshot.cook.chasing ? '1' : '0';
+    } else {
+      refs.cookState.style.display = 'none';
     }
 
     for (const entry of refs.goalRows) {
