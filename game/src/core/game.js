@@ -819,6 +819,51 @@ export function createGame(canvas) {
         auraRing.material.opacity = 0.5;
         auraRing.scale.set(1, 1, 1);
       },
+      /** Draws a dotted arrow route along a polyline on the ground (shot decoration for route choices). */
+      routeArrows: (points, hex) => {
+        const group = new THREE.Group();
+        for (let i = 0; i < points.length - 1; i += 1) {
+          const [x1, z1] = points[i];
+          const [x2, z2] = points[i + 1];
+          const ang = Math.atan2(x2 - x1, z2 - z1);
+          const steps = 4;
+          for (let k = 0; k < steps; k += 1) {
+            const t = (k + 0.5) / steps;
+            const chevron = new THREE.Group();
+            chevron.position.set(x1 + (x2 - x1) * t, 0.09, z1 + (z2 - z1) * t);
+            chevron.rotation.y = ang;
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 3), markerMaterial(hex, 0.82));
+            cone.rotation.x = -Math.PI / 2;
+            chevron.add(cone);
+            group.add(chevron);
+          }
+        }
+        current.built.root.add(group);
+        return group;
+      },
+      /** A flat ground label (e.g. SAFE / RISKY) for the route-choice shot. */
+      routeLabel: (text, hex, x, z) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 96;
+        const g = canvas.getContext('2d');
+        g.fillStyle = `#${hex.toString(16).padStart(6, '0')}`;
+        g.strokeStyle = '#2b1a12';
+        g.lineWidth = 10;
+        g.font = '900 64px "Arial Black", "Segoe UI Black", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.strokeText(text, 128, 52);
+        g.fillText(text, 128, 52);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }));
+        sprite.scale.set(2.6, 0.98, 1);
+        sprite.position.set(x, 1.6, z);
+        sprite.renderOrder = 22;
+        current.built.root.add(sprite);
+        return sprite;
+      },
       get current() { return current; },
       get lives() { return lives; },
       get time() { return time; },
