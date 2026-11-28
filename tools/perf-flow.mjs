@@ -22,14 +22,17 @@ async function main() {
 
   await session.navigate(`${BASE}/`, { settleMs: 800 });
 
-  // Frame rate in the kitchen (the busiest stage) while moving.
-  await session.evaluate('window.__game.shot.startStage(2)');
+  // Frame rate in the kitchen (the busiest stage) while moving, measured after a short warm-up so
+  // one-off shader and texture uploads at stage load do not skew the reading.
+  await session.evaluate('window.__game.shot.startStage(3)');
+  await sleep(1600);
   await session.keyDown('ArrowUp');
   const fpsKitchen = await session.evaluate(FPS_PROBE);
   await session.keyUp('ArrowUp');
   ok('kitchen holds ~60 fps', fpsKitchen >= 50, `${fpsKitchen} fps`);
 
   await session.evaluate('window.__game.shot.startStage(0)');
+  await sleep(1200);
   const fpsFarm = await session.evaluate(FPS_PROBE);
   ok('farmyard holds ~60 fps', fpsFarm >= 50, `${fpsFarm} fps`);
 
