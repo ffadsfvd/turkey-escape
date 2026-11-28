@@ -47,7 +47,7 @@ export function createTitleScreen(root, options) {
 
   const features = document.createElement('p');
   features.className = 'title-features';
-  features.textContent = `${facts.stages} stages · farmer + hound AI · dinner clock · ${facts.goals} goals · ${TURKEY_HATS.length} hats`;
+  features.textContent = `${facts.stages}\u00a0stages · farmer\u00a0+\u00a0hound\u00a0AI · dinner\u00a0clock · ${facts.goals}\u00a0goals · ${TURKEY_HATS.length}\u00a0hats`;
   panel.appendChild(features);
 
   const menu = document.createElement('div');
@@ -60,8 +60,8 @@ export function createTitleScreen(root, options) {
 
   const starLine = document.createElement('p');
   starLine.className = 'title-stars';
-  starLine.textContent = `★ ${totalStars(save)} stars earned`;
-  panel.appendChild(starLine);
+  // The star total now rides in the route head (below) to avoid crowding the taller feature line; this
+  // element is kept only so refreshStars has something to write to without special-casing.
 
   // A route map of the five stages, farmyard to treeline, with the stars earned on each — the whole
   // game at a glance. It spans the foot of the screen, below the posed cast, and refreshes with stars.
@@ -70,19 +70,33 @@ export function createTitleScreen(root, options) {
   root.appendChild(routeHost);
 
   function renderRoute() {
+    // Each stage's signature danger, so the route reads as "harder from the farmyard to the kitchen".
+    const DANGER = {
+      farmyard: { icon: '🥾', name: 'mud' },
+      cornfield: { icon: '🌽', name: 'corn maze' },
+      farmhouse: { icon: '🐕', name: 'the hound' },
+      kitchen: { icon: '🔪', name: 'knife & oven' },
+      treeline: { icon: '🌙', name: 'moonlit run' },
+    };
     const track = stages.map((stage, index) => {
       const stars = save.stars[stage.id] ?? 0;
       const cleared = Boolean(save.cleared[stage.id]);
       const locked = index > 0 && !save.cleared[stages[index - 1].id];
       const shortName = stage.name.replace(/^The\s+/i, '');
       const starRow = `${'★'.repeat(stars)}${'·'.repeat(3 - stars)}`;
-      return `<div class="route-stop ${cleared ? 'cleared' : ''} ${locked ? 'locked' : ''}">
+      const danger = DANGER[stage.id] ?? { icon: '•', name: '' };
+      // Danger pips rise with the stage number (1 of 5 ... 5 of 5); they heat from amber to barn-red.
+      const hue = 46 - index * 9;
+      const pips = Array.from({ length: stages.length }, (_, p) => `<span class="rs-pip ${p <= index ? 'on' : ''}"></span>`).join('');
+      return `<div class="route-stop ${cleared ? 'cleared' : ''} ${locked ? 'locked' : ''}" style="--pip: hsl(${hue} 85% 52%)">
         <span class="rs-stars">${starRow}</span>
         <span class="rs-dot">${index + 1}</span>
         <span class="rs-name">${shortName}</span>
+        <span class="rs-ico" title="${danger.name}">${danger.icon}</span>
+        <span class="rs-pips" aria-label="danger ${index + 1} of ${stages.length}">${pips}</span>
       </div>`;
     }).join('<span class="route-link"></span>');
-    routeHost.innerHTML = `<span class="route-head">THE RUN</span><div class="route-track">${track}</div>`;
+    routeHost.innerHTML = `<span class="route-head">THE RUN · danger rises stage 1 → ${stages.length} · ★ ${totalStars(save)} earned</span><div class="route-track">${track}</div>`;
   }
   renderRoute();
 
