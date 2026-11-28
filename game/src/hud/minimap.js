@@ -52,6 +52,24 @@ export function createMinimap(canvas, stage) {
 
     for (const corn of snapshot.cornPickups) if (!corn.taken) dot(corn.x, corn.z, 1.8, '#ffd27a');
 
+    // Power-ups: a bright diamond each, in the effect's colour, until grabbed.
+    for (const pu of snapshot.powerPickups ?? []) {
+      if (pu.taken) continue;
+      const px = toX(pu.x);
+      const pz = toZ(pu.z);
+      g.fillStyle = pu.def.swatch;
+      g.strokeStyle = '#2b1a12';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(px, pz - 4.5);
+      g.lineTo(px + 4.5, pz);
+      g.lineTo(px, pz + 4.5);
+      g.lineTo(px - 4.5, pz);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+
     // Farmer: colour by state, with a little facing wedge.
     const farmer = snapshot.farmer;
     const farmerColor = farmer.chasing ? '#ff5a46' : farmer.searching ? '#ffd23f' : '#e0884a';

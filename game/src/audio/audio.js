@@ -101,6 +101,11 @@ export function createAudio(settings) {
       tone(660, t, 0.1, 'triangle', 0.16);
       tone(990, t + 0.08, 0.12, 'triangle', 0.14);
     },
+    powerup() {
+      const t = ctx.currentTime;
+      [523, 784, 1047, 1319].forEach((freq, index) => tone(freq, t + index * 0.06, 0.24, 'triangle', 0.17));
+      noise(t, 0.28, 0.07, 'highpass', 3200);
+    },
     hide() {
       const t = ctx.currentTime;
       tone(300, t, 0.14, 'sine', 0.1);

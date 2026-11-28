@@ -522,7 +522,7 @@ export function createGame(canvas) {
         pu.group.visible = false;
         const def = powerups.activate(pu.type);
         scoring.bump('powerups');
-        audio.play('closeCall');
+        audio.play('powerup');
         feathers.burst(pu.x, 1.0, pu.z, 14, 3.8);
         hud.callout(def.blurb, 'good', 1300);
       }
@@ -642,6 +642,7 @@ export function createGame(canvas) {
       farmer: { x: farmer.brain.x, z: farmer.brain.z, facing: farmer.brain.facing, chasing: farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER', searching: farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS' },
       hound: current.hound ? { x: current.hound.brain.x, z: current.hound.brain.z, chasing: current.hound.brain.state === 'CHASE' } : null,
       cornPickups: built.corn,
+      powerPickups: built.powerUps,
     });
   }
 
