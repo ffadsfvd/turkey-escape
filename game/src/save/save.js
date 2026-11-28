@@ -11,6 +11,7 @@ function emptySave() {
     stars: {},
     cleared: {},
     hat: 'none',
+    plumage: 'classic',
     settings: { volume: 0.7, muted: false },
   };
 }

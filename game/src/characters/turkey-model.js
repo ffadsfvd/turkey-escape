@@ -5,9 +5,11 @@
 import * as THREE from 'three';
 import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
 import { buildHat } from './turkey-hats.js';
+import { plumageById } from './turkey-plumage.js';
 
 /** Every hat the turkey can wear, in unlock order. */
 export { TURKEY_HATS } from './turkey-hats.js';
+export { TURKEY_PLUMAGE } from './turkey-plumage.js';
 
 const FAN_FEATHERS = 9;
 
@@ -16,6 +18,14 @@ export function createTurkeyModel() {
   root.name = 'turkey';
   const body = new THREE.Group();
   root.add(body);
+
+  // Recolorable materials by role, cloned so retinting one turkey never touches shared cache colours.
+  const recolor = { body: [], breast: [], band1: [], band2: [], tip: [] };
+  function tint(mesh, role) {
+    mesh.material = mesh.material.clone();
+    recolor[role].push(mesh.material);
+    return mesh;
+  }
 
   // Legs on hip pivots, so the waddle swings them.
   const legs = [];
@@ -45,23 +55,23 @@ export function createTurkeyModel() {
     spoke.rotation.z = (t - 0.5) * 2.7;
     fan.add(spoke);
     const band = index % 2 === 0 ? PALETTE.tailBand2 : PALETTE.tailBand1;
-    addPart(spoke, shapes.sphere(14), band, [0.13, 0.42, 0.035], [0, 0.4, 0], null, { outline: 0.028 });
-    addPart(spoke, shapes.sphere(12), PALETTE.tailBand1, [0.1, 0.12, 0.04], [0, 0.62, 0.004], null, { outline: 0 });
-    addPart(spoke, shapes.sphere(12), PALETTE.tailTip, [0.11, 0.09, 0.045], [0, 0.76, 0.006], null, { outline: 0 });
+    tint(addPart(spoke, shapes.sphere(14), band, [0.13, 0.42, 0.035], [0, 0.4, 0], null, { outline: 0.028 }), index % 2 === 0 ? 'band2' : 'band1');
+    tint(addPart(spoke, shapes.sphere(12), PALETTE.tailBand1, [0.1, 0.12, 0.04], [0, 0.62, 0.004], null, { outline: 0 }), 'band1');
+    tint(addPart(spoke, shapes.sphere(12), PALETTE.tailTip, [0.11, 0.09, 0.045], [0, 0.76, 0.006], null, { outline: 0 }), 'tip');
     feathers.push(spoke);
   }
 
   // Body, breast and wings.
-  addPart(body, shapes.sphere(20), PALETTE.turkeyBody, [0.44, 0.4, 0.5], [0, 0.72, -0.02]);
-  addPart(body, shapes.sphere(18), PALETTE.turkeyBreast, [0.33, 0.33, 0.3], [0, 0.72, 0.22], null, { outline: 0.03 });
-  addPart(body, shapes.sphere(12), PALETTE.tailTip, [0.14, 0.1, 0.06], [0, 0.6, 0.47], null, { outline: 0 });
+  tint(addPart(body, shapes.sphere(20), PALETTE.turkeyBody, [0.44, 0.4, 0.5], [0, 0.72, -0.02]), 'body');
+  tint(addPart(body, shapes.sphere(18), PALETTE.turkeyBreast, [0.33, 0.33, 0.3], [0, 0.72, 0.22], null, { outline: 0.03 }), 'breast');
+  tint(addPart(body, shapes.sphere(12), PALETTE.tailTip, [0.14, 0.1, 0.06], [0, 0.6, 0.47], null, { outline: 0 }), 'tip');
   const wings = [];
   for (const side of [-1, 1]) {
     const shoulder = new THREE.Group();
     shoulder.position.set(side * 0.36, 0.86, 0.02);
     body.add(shoulder);
-    addPart(shoulder, shapes.sphere(14), PALETTE.tailBand1, [0.1, 0.25, 0.36], [side * 0.04, -0.15, -0.02], null, { outline: 0.03 });
-    addPart(shoulder, shapes.sphere(12), PALETTE.tailBand2, [0.08, 0.12, 0.26], [side * 0.07, -0.3, -0.06], null, { outline: 0 });
+    tint(addPart(shoulder, shapes.sphere(14), PALETTE.tailBand1, [0.1, 0.25, 0.36], [side * 0.04, -0.15, -0.02], null, { outline: 0.03 }), 'band1');
+    tint(addPart(shoulder, shapes.sphere(12), PALETTE.tailBand2, [0.08, 0.12, 0.26], [side * 0.07, -0.3, -0.06], null, { outline: 0 }), 'band2');
     wings.push(shoulder);
   }
 
@@ -95,6 +105,7 @@ export function createTurkeyModel() {
   let squashVelocity = 0;
   let lastAirborne = false;
   let hatId = 'none';
+  let plumageId = 'classic';
 
   /** Puts on one of the unlocked hats ('none' takes it off). */
   function setHat(id) {
@@ -103,6 +114,18 @@ export function createTurkeyModel() {
     hatSlot.clear();
     const hat = buildHat(id);
     if (hat) hatSlot.add(hat);
+  }
+
+  /** Repaints the body, breast, tail bands and feather tips to an unlocked plumage scheme. */
+  function setPlumage(id) {
+    const scheme = plumageById(id);
+    plumageId = scheme.id;
+    const apply = (materials, hex) => { for (const material of materials) material.color.setHex(hex); };
+    apply(recolor.body, scheme.body);
+    apply(recolor.breast, scheme.breast);
+    apply(recolor.band1, scheme.band1);
+    apply(recolor.band2, scheme.band2);
+    apply(recolor.tip, scheme.tip);
   }
 
   /**
@@ -168,5 +191,5 @@ export function createTurkeyModel() {
     root.rotation.z = pose.caught ? Math.PI : 0;
   }
 
-  return { root, setHat, update, get hat() { return hatId; } };
+  return { root, setHat, setPlumage, update, get hat() { return hatId; }, get plumage() { return plumageId; } };
 }

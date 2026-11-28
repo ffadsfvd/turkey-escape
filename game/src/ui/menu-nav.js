@@ -7,6 +7,7 @@ export function attachMenuNav(buttons, audio) {
 
   function highlight() {
     buttons.forEach((button, i) => button.classList.toggle('sel', i === index && !button.disabled));
+    buttons[index]?.scrollIntoView({ block: 'nearest' });
   }
 
   function move(delta) {

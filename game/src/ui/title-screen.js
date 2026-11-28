@@ -4,6 +4,7 @@
 import { attachMenuNav } from './menu-nav.js';
 import { totalStars } from '../save/save.js';
 import { TURKEY_HATS } from '../characters/turkey-hats.js';
+import { TURKEY_PLUMAGE } from '../characters/turkey-plumage.js';
 
 function button(label, parent, onClick) {
   const node = document.createElement('button');
@@ -15,7 +16,7 @@ function button(label, parent, onClick) {
 }
 
 export function createTitleScreen(root, options) {
-  const { audio, save, facts, stages, onStart, onEquip } = options;
+  const { audio, save, facts, stages, onStart, onEquip, onEquipPlumage } = options;
   root.innerHTML = '';
   const panel = document.createElement('div');
   panel.className = 'title-panel';
@@ -105,8 +106,13 @@ export function createTitleScreen(root, options) {
     menu.classList.add('hidden');
     sub.classList.remove('hidden');
     const have = totalStars(save);
-    sub.innerHTML = `<h2>Wardrobe</h2><p>Earn stars to unlock hats for Wattles. You have ${have} ★.</p>`;
-    const buttons = TURKEY_HATS.map((hat) => {
+    sub.innerHTML = `<h2>Wardrobe</h2><p>Earn stars to dress Wattles up. You have ${have} ★.</p>`;
+
+    const hatHead = document.createElement('h3');
+    hatHead.className = 'ward-head';
+    hatHead.textContent = 'Hats';
+    sub.appendChild(hatHead);
+    const hatButtons = TURKEY_HATS.map((hat) => {
       const unlocked = have >= hat.stars;
       const equipped = save.hat === hat.id;
       const label = unlocked
@@ -116,8 +122,24 @@ export function createTitleScreen(root, options) {
       node.disabled = !unlocked;
       return node;
     });
+
+    const plumeHead = document.createElement('h3');
+    plumeHead.className = 'ward-head';
+    plumeHead.textContent = 'Plumage';
+    sub.appendChild(plumeHead);
+    const plumeButtons = TURKEY_PLUMAGE.map((scheme) => {
+      const unlocked = have >= scheme.stars;
+      const equipped = save.plumage === scheme.id;
+      const label = unlocked
+        ? `${equipped ? '● ' : '○ '}${scheme.name}`
+        : `${scheme.name} — needs ${scheme.stars} ★`;
+      const node = button(label, sub, () => { if (unlocked) { onEquipPlumage(scheme.id); showWardrobe(); } });
+      node.disabled = !unlocked;
+      return node;
+    });
+
     const back = button('Back', sub, showMain);
-    setNav([...buttons, back]);
+    setNav([...hatButtons, ...plumeButtons, back]);
   }
 
   function soundLabel() {

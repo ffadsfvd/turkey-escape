@@ -73,6 +73,7 @@ export function createGame(canvas) {
     audio, save, facts, stages: STAGES,
     onStart: (index) => startRun(index),
     onEquip: (id) => { save.hat = id; writeSave(save); turkeyModel.setHat(id); },
+    onEquipPlumage: (id) => { save.plumage = id; writeSave(save); turkeyModel.setPlumage(id); },
   });
   const pauseMenu = createPauseMenu(document.getElementById('pause-menu'), {
     audio, save,
@@ -131,6 +132,7 @@ export function createGame(canvas) {
     const knives = createKnives(built.root, built.collision);
     const scoring = createScoring(stage);
     turkeyModel.setHat(save.hat);
+    turkeyModel.setPlumage(save.plumage);
 
     let hound = null;
     let houndBubble = null;
