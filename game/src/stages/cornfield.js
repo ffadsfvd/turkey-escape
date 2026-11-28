@@ -69,6 +69,7 @@ export const CORNFIELD_STAGE = {
     { type: 'rake', x: 9, z: -56, rot: 1.0 },
   ],
   pickups: [[-10, -8], [3, -18], [-7, -29], [10, -40], [-1, -48], [-10, -57], [4, -64]],
+  powerups: [[0, -33, 'cloak']],
   goals: [
     { id: 'escape', text: 'Reach the broken gate', points: 1000, main: true },
     { id: 'corn', text: 'Peck up 6 corn cobs', points: 350, stat: 'corn', target: 6 },

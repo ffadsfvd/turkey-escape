@@ -148,6 +148,53 @@ html, body {
 }
 .hud-hidden-badge.show { display: inline-block; animation: pulse 0.6s infinite alternate; }
 
+/* Active power-ups: a tinted pill per effect with a draining timer bar, above the stamina panel. */
+#hud-active-powerups {
+  position: absolute;
+  bottom: 8.6em;
+  left: 0.8em;
+  width: 17em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+.hud-powerup {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  background: rgba(27, 18, 11, 0.72);
+  border: 0.12em solid var(--pu, var(--amber));
+  border-radius: 0.5em;
+  padding: 0.22em 0.5em;
+  box-shadow: 0 0 0.7em color-mix(in srgb, var(--pu, #f2a23a) 55%, transparent);
+  animation: pu-pop 0.3s ease-out;
+}
+.hud-pu-tag {
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  font-size: 0.82em;
+  color: var(--pu, var(--amber));
+  min-width: 4.4em;
+}
+.hud-pu-bar {
+  flex: 1;
+  height: 0.5em;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 0.4em;
+  overflow: hidden;
+}
+.hud-pu-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--pu, var(--amber));
+  border-radius: 0.4em;
+  transition: width 0.1s linear;
+}
+@keyframes pu-pop {
+  0% { transform: scale(0.6) translateX(-0.5em); opacity: 0; }
+  100% { transform: scale(1) translateX(0); opacity: 1; }
+}
+
 #hud-stage-minimap {
   position: absolute;
   bottom: 0.8em;

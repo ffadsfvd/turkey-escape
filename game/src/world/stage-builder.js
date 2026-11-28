@@ -8,6 +8,7 @@ import { paintGround } from './ground-painter.js';
 import { FARM_PROPS } from './farm-props.js';
 import { KITCHEN_PROPS } from '../stages/kitchen-props.js';
 import { createPathFinder } from '../ai/path-finder.js';
+import { POWERUPS } from '../player/power-ups.js';
 import { PALETTE, shapes, toonMesh, addPart, markerMaterial } from './toon-kit.js';
 
 const BUILDERS = { ...FARM_PROPS, ...KITCHEN_PROPS };
@@ -21,6 +22,44 @@ function makeCorn(x, z, parent) {
   group.position.set(x, 0, z);
   parent.add(group);
   return { x, z, group, taken: false };
+}
+
+/** A glowing, bobbing power-up pickup: a golden cob or a violet feather over a bright ground ring. */
+function makePowerUp(x, z, type, parent) {
+  const def = POWERUPS[type] ?? POWERUPS.dash;
+  const group = new THREE.Group();
+  group.position.set(x, 0, z);
+
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.74, 26), markerMaterial(def.glow, 0.7));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.05;
+  group.add(ring);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.62, 26), markerMaterial(def.color, 0.26));
+  disc.rotation.x = -Math.PI / 2;
+  disc.position.y = 0.04;
+  group.add(disc);
+
+  // The floating item bobs and spins (animated by the game loop).
+  const bob = new THREE.Group();
+  bob.position.y = 0.95;
+  group.add(bob);
+  if (def.shape === 'feather') {
+    const quill = addPart(bob, shapes.sphere(14), def.color, [0.16, 0.42, 0.06], [0, 0, 0], [0.2, 0, 0.25], { outline: 0.03 });
+    addPart(bob, shapes.sphere(12), def.glow, [0.1, 0.16, 0.05], [0, 0.26, 0.01], [0.2, 0, 0.25], { outline: 0 });
+    addPart(bob, shapes.cylinder(6), 0xf2ead0, [0.012, 0.2, 0.012], [0, -0.26, -0.03], [0.2, 0, 0], { outline: 0 });
+    quill.castShadow = false;
+  } else {
+    addPart(bob, shapes.capsule(), def.color, [0.17, 0.26, 0.17], [0, 0, 0], null, { outline: 0.028 });
+    for (const side of [-1, 1]) {
+      addPart(bob, shapes.sphere(8), PALETTE.olive, [0.08, 0.3, 0.04], [side * 0.13, -0.04, 0], [0, 0, side * 0.5], { outline: 0.015 });
+    }
+    // Sparkle pips to say "special".
+    for (let index = 0; index < 3; index += 1) {
+      addPart(bob, shapes.sphere(8), def.glow, [0.05, 0.05, 0.05], [Math.sin(index * 2.1) * 0.24, 0.1 + index * 0.08, Math.cos(index * 2.1) * 0.24], null, { outline: 0 });
+    }
+  }
+  parent.add(group);
+  return { x, z, type, def, group, bob, taken: false };
 }
 
 function buildExitMarker(stage, parent) {
@@ -104,7 +143,8 @@ export function buildStage(stage) {
 
   const exit = buildExitMarker(stage, root);
   const corn = (stage.pickups ?? []).map(([x, z]) => makeCorn(x, z, root));
+  const powerUps = (stage.powerups ?? []).map(([x, z, type]) => makePowerUp(x, z, type, root));
   const pathFinder = createPathFinder(collision, 0.5);
 
-  return { root, collision, pathFinder, landmarks, hidingSpots, corn, exit, groundTexture: texture };
+  return { root, collision, pathFinder, landmarks, hidingSpots, corn, powerUps, exit, groundTexture: texture };
 }

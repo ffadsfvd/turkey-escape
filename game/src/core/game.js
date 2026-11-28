@@ -9,6 +9,7 @@ import { STAGES, stageAt, catalogFacts } from '../stages/stage-catalog.js';
 import { createFarmerBrain } from '../ai/farmer-brain.js';
 import { createHoundBrain } from '../ai/hound-brain.js';
 import { createTurkeyController } from '../player/turkey-controller.js';
+import { createPowerUps } from '../player/power-ups.js';
 import { createTurkeyModel } from '../characters/turkey-model.js';
 import { createFarmerModel } from '../characters/farmer-model.js';
 import { createHoundModel } from '../characters/hound-model.js';
@@ -30,7 +31,7 @@ import { createCameraRig } from './camera-rig.js';
 import { createInput } from './input.js';
 import { createAudio } from '../audio/audio.js';
 import { loadSave, writeSave, recordRun, totalStars } from '../save/save.js';
-import { PALETTE, addPart, shapes } from '../world/toon-kit.js';
+import { PALETTE, addPart, shapes, markerMaterial } from '../world/toon-kit.js';
 
 const MAX_LIVES = 3;
 const FARMER_MODE = { PATROL: 'patrol', SUSPICIOUS: 'search', SEARCH: 'search', CHASE: 'chase', CORNER: 'chase', STUNNED: 'dazed', CAUGHT: 'chase' };
@@ -56,6 +57,14 @@ export function createGame(canvas) {
   turkeyModel.root.add(turkeyBubble.sprite);
   farmerModel.root.add(farmerBubble.sprite);
   const feathers = createFeatherSystem(scene);
+  const powerups = createPowerUps();
+  // A glowing ground ring under the turkey while any power-up is active, tinted to the effect.
+  const auraRing = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.86, 30), markerMaterial(0xffffff, 0.5));
+  auraRing.rotation.x = -Math.PI / 2;
+  auraRing.position.y = 0.07;
+  auraRing.visible = false;
+  auraRing.renderOrder = 1;
+  scene.add(auraRing);
 
   const hudRoot = document.getElementById('hud-root');
   const hud = createHud(hudRoot);
@@ -142,6 +151,8 @@ export function createGame(canvas) {
     singeCooldown = 0;
     pendingReveal = false;
     hidePass.armed = false;
+    powerups.clear();
+    auraRing.visible = false;
     farmerSnapshot = { chasing: false, distance: 99, detection: 0 };
 
     placeTurkey();
@@ -203,14 +214,15 @@ export function createGame(canvas) {
 
   function farmerWorld() {
     const s = current.tc.state;
+    const cloaked = powerups.cloaked;
     return {
       time,
       exit: current.stage.exit,
       decoys,
       turkey: {
-        x: s.x, z: s.z, feet: s.feet, hidden: s.hidden, noise: s.noise,
+        x: s.x, z: s.z, feet: s.feet, hidden: s.hidden || cloaked, noise: cloaked ? 0 : s.noise,
         speed: s.speed, vx: s.vx, vz: s.vz,
-        invulnerable: grace > 0 || s.dodging, dodging: s.dodging,
+        invulnerable: grace > 0 || s.dodging || cloaked, dodging: s.dodging,
       },
     };
   }
@@ -361,9 +373,11 @@ export function createGame(canvas) {
 
     // Panic eases up when the farmer is close and hunting.
     const panicTarget = farmerSnapshot.chasing ? Math.max(0, 1 - farmerSnapshot.distance / 8) : farmerSnapshot.detection * 0.5;
-    const speedScale = ground.turkeySpeedScale(s.x, s.z);
+    const speedScale = ground.turkeySpeedScale(s.x, s.z) * powerups.speedScale;
     const turkeyEvents = tc.update(dt, control, { time, allowInput: phase === 'playing', speedScale, panicTarget, revealHide: pendingReveal });
     pendingReveal = false;
+    powerups.update(dt);
+    if (powerups.holdsStamina) s.stamina = 1;
     placeTurkey();
 
     if (turkeyEvents.footstep) audio.play('step');
@@ -412,7 +426,7 @@ export function createGame(canvas) {
     if (current.hound) {
       const houndEvents = current.hound.update(dt, {
         time,
-        turkey: { x: s.x, z: s.z, hidden: s.hidden, noise: s.noise, invulnerable: grace > 0 || s.dodging, dodging: s.dodging },
+        turkey: { x: s.x, z: s.z, hidden: s.hidden || powerups.cloaked, noise: powerups.cloaked ? 0 : s.noise, invulnerable: grace > 0 || s.dodging || powerups.cloaked, dodging: s.dodging },
         farmerChasing,
         decoys,
       });
@@ -488,6 +502,37 @@ export function createGame(canvas) {
         tc.addCorn(1);
         audio.play('pickup');
       }
+    }
+
+    // Power-up pickups: bob and spin, and grant their effect on contact.
+    for (const pu of current.built.powerUps) {
+      if (pu.taken) {
+        if (pu.group.visible) pu.group.visible = false;
+        continue;
+      }
+      pu.bob.rotation.y += dt * 2.2;
+      pu.bob.position.y = 0.95 + Math.sin(time * 3 + pu.x) * 0.12;
+      if (Math.hypot(s.x - pu.x, s.z - pu.z) < 1.1) {
+        pu.taken = true;
+        pu.group.visible = false;
+        const def = powerups.activate(pu.type);
+        scoring.bump('powerups');
+        audio.play('closeCall');
+        feathers.burst(pu.x, 1.0, pu.z, 14, 3.8);
+        hud.callout(def.blurb, 'good', 1300);
+      }
+    }
+
+    // Power-up aura: a pulsing ground ring under the turkey while an effect is live.
+    if (powerups.any) {
+      auraRing.visible = true;
+      auraRing.position.set(s.x, 0.07, s.z);
+      auraRing.material.color.setHex(powerups.auraColor);
+      auraRing.material.opacity = 0.42 + Math.sin(time * 10) * 0.16;
+      const pulse = 1 + Math.sin(time * 8) * 0.09;
+      auraRing.scale.set(pulse, pulse, pulse);
+    } else {
+      auraRing.visible = false;
     }
 
     // Close call when the farmer nearly had the turkey and it slipped away.
@@ -587,6 +632,7 @@ export function createGame(canvas) {
       hidden: s.hidden,
       goalState,
       warnings,
+      powerups: powerups.list(),
       turkey: { x: s.x, z: s.z, hidden: s.hidden },
       farmer: { x: farmer.brain.x, z: farmer.brain.z, facing: farmer.brain.facing, chasing: farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER', searching: farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS' },
       hound: current.hound ? { x: current.hound.brain.x, z: current.hound.brain.z, chasing: current.hound.brain.state === 'CHASE' } : null,
@@ -603,6 +649,7 @@ export function createGame(canvas) {
     if (phase === 'playing') updatePlaying(dt);
     else if (phase === 'ending') updateEnding(dt);
     else if (phase === 'title') updateTitle(dt);
+    if (phase !== 'playing') auraRing.visible = false;
     if (phase !== 'paused' && phase !== 'end') {
       feathers.update(dt);
       turkeyBubble.update(dt, time);

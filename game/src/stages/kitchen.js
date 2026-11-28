@@ -59,6 +59,7 @@ export const KITCHEN_STAGE = {
     { type: 'slick', x: 4.5, z: -38, r: 1.3 },
   ],
   pickups: [[-7.5, -6], [5.5, -12], [-6.5, -22], [7, -27.5], [-2, -33], [-6.5, -42]],
+  powerups: [[-2, -30, 'dash']],
   goals: [
     { id: 'escape', text: 'Out the back door', points: 1000, main: true },
     { id: 'dodge', text: 'Dodge 3 carving knives', points: 450, stat: 'knivesDodged', target: 3 },

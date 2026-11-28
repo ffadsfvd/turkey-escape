@@ -72,6 +72,7 @@ export const FARMYARD_STAGE = {
     { type: 'rake', x: 8, z: -60, rot: 1.2 },
   ],
   pickups: [[-12, -9], [1.5, -15], [-7.5, -24], [12, -33], [-13.5, -49], [1, -61]],
+  powerups: [[-1, -30, 'dash']],
   goals: [
     { id: 'escape', text: 'Reach the gap by the old oak', points: 1000, main: true },
     { id: 'corn', text: 'Peck up 5 corn cobs', points: 300, stat: 'corn', target: 5 },

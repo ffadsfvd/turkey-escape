@@ -57,6 +57,7 @@ export const FARMHOUSE_STAGE = {
     { type: 'slick', x: 2, z: -36, r: 1.7 },
   ],
   pickups: [[-7.5, -4], [4, -10], [-6, -20], [6.5, -26], [-2, -33], [5, -40]],
+  powerups: [[0, -27, 'cloak']],
   goals: [
     { id: 'escape', text: 'Reach the kitchen door', points: 1000, main: true },
     { id: 'hop', text: 'Hop 2 rolling cans', points: 300, stat: 'potsHopped', target: 2 },

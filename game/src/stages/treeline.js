@@ -61,6 +61,7 @@ export const TREELINE_STAGE = {
     { type: 'rake', x: 3.5, z: -40, rot: -0.5 },
   ],
   pickups: [[-3, -8], [3, -22], [-2, -34], [3, -48]],
+  powerups: [[0, -25, 'dash']],
   goals: [
     { id: 'escape', text: 'Reach the treeline', points: 1200, main: true },
     { id: 'dodge', text: 'Dodge 3 carving knives', points: 450, stat: 'knivesDodged', target: 3 },

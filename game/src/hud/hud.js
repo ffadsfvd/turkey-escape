@@ -61,6 +61,8 @@ export function createHud(root) {
 
   const warningsHost = root.querySelector('#hud-hazard-warnings');
   const calloutHost = root.querySelector('#hud-live-callout');
+  const powerupHost = root.querySelector('#hud-active-powerups');
+  let powerupKey = '';
   const keyHints = root.querySelector('#hud-key-hints');
   keyHints.textContent = 'WASD / arrows move · Shift sprint · Space flap · J dodge · E hide · Q or click corn · Esc pause';
 
@@ -125,6 +127,23 @@ export function createHud(root) {
       warningsHost.innerHTML = '';
       for (const warning of snapshot.warnings) el('div', `hud-warning ${warning.kind}`, warningsHost, warning.text);
     }
+
+    // Active power-ups: a pill per effect with a draining timer bar.
+    const puList = snapshot.powerups ?? [];
+    const puKey = puList.map((p) => p.def.id).join('|');
+    if (puKey !== powerupKey) {
+      powerupKey = puKey;
+      powerupHost.innerHTML = '';
+      refs.puFills = [];
+      for (const p of puList) {
+        const pill = el('div', 'hud-powerup', powerupHost);
+        pill.style.setProperty('--pu', p.def.swatch);
+        el('span', 'hud-pu-tag', pill, p.def.tag);
+        const bar = el('div', 'hud-pu-bar', pill);
+        refs.puFills.push(el('div', 'hud-pu-fill', bar));
+      }
+    }
+    if (refs.puFills) puList.forEach((p, index) => { if (refs.puFills[index]) refs.puFills[index].style.width = `${Math.round(p.frac * 100)}%`; });
 
     if (calloutExpiry && performance.now() > calloutExpiry) {
       calloutHost.classList.remove('show');
