@@ -15,8 +15,10 @@ import { STAGES, stageAt, catalogFacts } from '../stages/stage-catalog.js';
 import { buildStage } from '../world/stage-builder.js';
 import { createTurkeyController } from '../player/turkey-controller.js';
 import { createFarmerBrain } from '../ai/farmer-brain.js';
+import { createHoundBrain } from '../ai/hound-brain.js';
 import { createTurkeyModel } from '../characters/turkey-model.js';
 import { createFarmerModel } from '../characters/farmer-model.js';
+import { createHoundModel } from '../characters/hound-model.js';
 import { createAlertBubble } from '../characters/alert-bubbles.js';
 import { createOvens } from '../hazards/oven.js';
 import { createRollingPots } from '../hazards/rolling-pots.js';
@@ -111,8 +113,18 @@ export function createGame(canvas) {
     const scoring = createScoring(stage);
     turkeyModel.setHat(save.hat);
 
+    let hound = null;
+    let houndBubble = null;
+    if (stage.hound) {
+      const houndModel = createHoundModel();
+      built.root.add(houndModel.root);
+      houndBubble = createAlertBubble(1.6, 0.8);
+      houndModel.root.add(houndBubble.sprite);
+      hound = createHoundBrain(stage.hound, built.collision, built.pathFinder, houndModel);
+    }
+
     const initialDist = Math.hypot(stage.start.x - stage.exit.x, stage.start.z - stage.exit.z);
-    current = { index, stage, built, tc, farmer, ovens, pots, ground, knives, scoring, initialDist };
+    current = { index, stage, built, tc, farmer, ovens, pots, ground, knives, scoring, initialDist, hound, houndBubble };
     lives = MAX_LIVES;
     grace = 0;
     decoys.length = 0;
@@ -370,6 +382,20 @@ export function createGame(canvas) {
     }
     if (farmerEvents.grab) handleGrab();
 
+    // The hound, when the stage has one: he helps corner and grabs on contact.
+    const farmerChasing = farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER';
+    if (current.hound) {
+      const houndEvents = current.hound.update(dt, {
+        time,
+        turkey: { x: s.x, z: s.z, hidden: s.hidden, noise: s.noise, invulnerable: grace > 0 || s.dodging, dodging: s.dodging },
+        farmerChasing,
+        decoys,
+      });
+      if (houndEvents.bark) { audio.play('bark'); current.houndBubble.show('woof', 1.1); }
+      if (houndEvents.grab) handleGrab();
+      current.houndBubble.update(dt, time);
+    }
+
     // Hazards.
     ovens.update(dt, time);
     pots.update(dt, time);
@@ -474,6 +500,10 @@ export function createGame(canvas) {
     current.tc.update(dt, input, { time, allowInput: false });
     placeTurkey();
     current.farmer.update(dt, farmerWorld());
+    if (current.hound) {
+      current.hound.update(dt, { time, turkey: { x: s.x, z: s.z, hidden: true, noise: 0, invulnerable: true, dodging: false }, farmerChasing: false, decoys: [] });
+      current.houndBubble.update(dt, time);
+    }
     cameraRig.follow(s.x, s.z, dt, { pull: 0.2 });
     view.focusLight(s.x, s.z);
     endingTimer -= dt;
@@ -523,6 +553,7 @@ export function createGame(canvas) {
       warnings,
       turkey: { x: s.x, z: s.z, hidden: s.hidden },
       farmer: { x: farmer.brain.x, z: farmer.brain.z, facing: farmer.brain.facing, chasing: farmer.brain.state === 'CHASE' || farmer.brain.state === 'CORNER', searching: farmer.brain.state === 'SEARCH' || farmer.brain.state === 'SUSPICIOUS' },
+      hound: current.hound ? { x: current.hound.brain.x, z: current.hound.brain.z, chasing: current.hound.brain.state === 'CHASE' } : null,
       cornPickups: built.corn,
     });
   }

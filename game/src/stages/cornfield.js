@@ -20,7 +20,12 @@ export const CORNFIELD_STAGE = {
     throws: false,
     lungeReach: 2.4,
   },
-  hound: null,
+  hound: {
+    x: 6, z: -30, facing: Math.PI,
+    patrol: [[6, -24], [-6, -30], [8, -46], [-4, -52], [2, -40]],
+    speed: 5.0,
+    smell: 7.5,
+  },
   props: [
     { type: 'sign', x: -8.5, z: 0.4, text: 'ACRE 9', name: 'the field sign' },
     { type: 'barn', x: -13.5, z: -12, w: 7.5, d: 10, name: 'the seed barn' },

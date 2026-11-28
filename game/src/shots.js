@@ -113,7 +113,36 @@ function title(game) {
   s.setPhase('title');
 }
 
-const SHOTS = { cover, play: cover, stealth, end, title };
+function cornfield(game) {
+  const s = game.shot;
+  s.loadStage(1);
+  s.hideMenus();
+  s.showHud(true);
+  const r = s.current;
+
+  s.poseTurkey({ x: 2, z: -14, facing: 2.3, hidden: true, speed: 0, corn: 4 });
+  const fx = 6.5;
+  const fz = -19;
+  s.poseFarmer({ x: fx, z: fz, facing: Math.atan2(2 - fx, -14 - fz), state: 'SEARCH', mood: 'curious', action: 'search', detection: 0.4, distance: Math.hypot(2 - fx, -14 - fz), lookYaw: 0.4, speed: 0 });
+  s.models.farmerBubble.show('question', 999);
+  s.models.farmerBubble.update(0.3, s.time);
+  r.hound.poseForShot({ x: -2.5, z: -17.5, facing: Math.atan2(2 - (-2.5), -14 - (-17.5)), action: 'sniff', speed: 0 }, s.time);
+
+  const sc = r.scoring;
+  sc.pickCorn(); sc.pickCorn();
+  sc.bump('hiddenPasses', 1);
+  s.setLives(3);
+
+  s.cameraRig.setOffset(5.5, 8.5, 10.5);
+  s.cameraRig.setLookAhead(1.5);
+  s.cameraRig.follow(1.4, -16.2, 0.016, { snap: true });
+  s.focusLight(1.4, -16.2);
+  s.refreshHud();
+  s.callout('HIDDEN', 'good', 999999);
+  s.setPhase('shot');
+}
+
+const SHOTS = { cover, play: cover, stealth, cornfield, end, title };
 
 /** Composes the named shot (default: the title screen). */
 export function applyShot(game, name) {

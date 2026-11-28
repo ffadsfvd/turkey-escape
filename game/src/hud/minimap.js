@@ -66,6 +66,14 @@ export function createMinimap(canvas, stage) {
     g.lineTo(toX(farmer.x) + Math.sin(farmer.facing) * 10, toZ(farmer.z) + Math.cos(farmer.facing) * 10);
     g.stroke();
 
+    // The hound, when the stage has one.
+    if (snapshot.hound) {
+      g.fillStyle = snapshot.hound.chasing ? '#ff8a3a' : '#b7773e';
+      g.beginPath();
+      g.arc(toX(snapshot.hound.x), toZ(snapshot.hound.z), 3.4, 0, Math.PI * 2);
+      g.fill();
+    }
+
     // Turkey, bright with a ring when hidden.
     const turkey = snapshot.turkey;
     if (turkey.hidden) {

@@ -13,16 +13,17 @@ async function runStage(session, index) {
   const stage = JSON.parse(await session.evaluate('JSON.stringify({id: window.__game.shot.current.stage.id, exit: window.__game.shot.current.stage.exit})'));
   let phase = 'playing';
   for (let i = 0; i < 44 && phase === 'playing'; i += 1) {
-    const st = JSON.parse(await session.evaluate('JSON.stringify({x: window.__game.shot.current.tc.state.x, z: window.__game.shot.current.tc.state.z})'));
+    const st = JSON.parse(await session.evaluate('JSON.stringify({x: window.__game.shot.current.tc.state.x, z: window.__game.shot.current.tc.state.z, stamina: window.__game.shot.current.tc.state.stamina})'));
     await session.keyUp('ArrowLeft'); await session.keyUp('ArrowRight');
     if (st.z > stage.exit.z + 0.4) await session.keyDown('ArrowUp'); else await session.keyUp('ArrowUp');
     if (st.x < stage.exit.x - 0.5) await session.keyDown('ArrowRight');
     else if (st.x > stage.exit.x + 0.5) await session.keyDown('ArrowLeft');
+    if (st.stamina > 0.3) await session.keyDown('ShiftLeft'); else await session.keyUp('ShiftLeft');
     await session.keyDown('Space'); await session.keyUp('Space');
     await sleep(410);
     phase = await session.evaluate('window.__game.phase');
   }
-  for (const code of ['ArrowUp', 'ArrowLeft', 'ArrowRight']) { try { await session.keyUp(code); } catch { /* up */ } }
+  for (const code of ['ArrowUp', 'ArrowLeft', 'ArrowRight', 'ShiftLeft']) { try { await session.keyUp(code); } catch { /* up */ } }
   return { id: stage.id, phase };
 }
 
