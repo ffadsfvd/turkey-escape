@@ -164,8 +164,8 @@ export function createTurkeyController(stageData, model) {
       events.threwCorn = { x: throwX, z: throwZ };
     }
 
-    // Dodge roll.
-    if (allowInput && input.pressed('KeyJ') && state.dodgeCooldown <= 0 && state.stamina > 0.2 && !state.airborne) {
+    // Dodge roll (J, or C beside WASD so a mouse hand never has to leave the mouse).
+    if (allowInput && (input.pressed('KeyJ') || input.pressed('KeyC')) && state.dodgeCooldown <= 0 && state.stamina > 0.2 && !state.airborne) {
       state.dodging = true;
       state.dodgeTime = DODGE_TIME;
       state.dodgeCooldown = DODGE_COOLDOWN;

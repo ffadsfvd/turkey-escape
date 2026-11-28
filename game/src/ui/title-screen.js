@@ -145,7 +145,7 @@ export function createTitleScreen(root, options) {
         <li><b>WASD</b> or <b>arrows</b> — run</li>
         <li><b>Shift</b> — sprint (drains stamina)</li>
         <li><b>Space</b> — flap over fences and pots (tap again for a second flap)</li>
-        <li><b>J</b> — dodge roll (brief invulnerability, beats the knife)</li>
+        <li><b>J</b> or <b>C</b> — dodge roll (brief invulnerability, beats the knife)</li>
         <li><b>E</b> — hide in hay, corn, pumpkins, sacks or under the table</li>
         <li><b>Q</b> — throw a corn cob to send Gristle (and his hound) the wrong way</li>
         <li><b>Esc / P</b> — pause</li>
