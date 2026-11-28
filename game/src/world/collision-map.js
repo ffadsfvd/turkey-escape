@@ -90,16 +90,21 @@ export function createCollisionMap(bounds) {
               body.x += (dx / dist) * push;
               body.z += (dz / dist) * push;
             } else {
-              // Centre inside the box: leave by the nearest face.
-              const left = body.x - (shape.x - shape.hw);
-              const right = shape.x + shape.hw - body.x;
-              const top = body.z - (shape.z - shape.hd);
-              const bottom = shape.z + shape.hd - body.z;
-              const least = Math.min(left, right, top, bottom);
-              if (least === left) body.x = shape.x - shape.hw - radius;
-              else if (least === right) body.x = shape.x + shape.hw + radius;
-              else if (least === top) body.z = shape.z - shape.hd - radius;
-              else body.z = shape.z + shape.hd + radius;
+              // Centre inside the box: leave by the nearest face that stays inside the stage bounds,
+              // so a prop set against a perimeter wall never ejects the body through the wall (which
+              // used to trap the turkey between a counter and the wall).
+              const exits = [
+                { x: shape.x - shape.hw - radius, z: body.z, push: body.x - (shape.x - shape.hw) },
+                { x: shape.x + shape.hw + radius, z: body.z, push: (shape.x + shape.hw) - body.x },
+                { x: body.x, z: shape.z - shape.hd - radius, push: body.z - (shape.z - shape.hd) },
+                { x: body.x, z: shape.z + shape.hd + radius, push: (shape.z + shape.hd) - body.z },
+              ];
+              const inside = (e) => e.x >= bounds.minX + radius && e.x <= bounds.maxX - radius
+                && e.z >= bounds.minZ + radius && e.z <= bounds.maxZ - radius;
+              const valid = exits.filter(inside);
+              const pick = (valid.length ? valid : exits).sort((a, b) => a.push - b.push)[0];
+              body.x = pick.x;
+              body.z = pick.z;
             }
             touched = true;
           }
@@ -164,7 +169,24 @@ export function createCollisionMap(bounds) {
     return shapes.filter((shape) => shape.tag === tag);
   }
 
-  return { bounds, shapes, addCircle, addBox, resolve, blocked, rayDistance, sightBlocked, tagged };
+  /**
+   * The nearest point to (x, z) where a body of `radius` is not blocked, searched in rings outward.
+   * Used as a safety unstick when the turkey ends up with no room to move. Null if nothing is free.
+   */
+  function findFree(x, z, radius, feet = 0) {
+    if (!blocked(x, z, radius, feet)) return { x, z };
+    for (let ring = 0.5; ring <= 7; ring += 0.5) {
+      for (let a = 0; a < 20; a += 1) {
+        const ang = (a / 20) * Math.PI * 2;
+        const nx = x + Math.cos(ang) * ring;
+        const nz = z + Math.sin(ang) * ring;
+        if (!blocked(nx, nz, radius, feet)) return { x: nx, z: nz };
+      }
+    }
+    return null;
+  }
+
+  return { bounds, shapes, addCircle, addBox, resolve, blocked, rayDistance, sightBlocked, tagged, findFree };
 }
 
 function rayCircle(x, z, dirX, dirZ, shape) {

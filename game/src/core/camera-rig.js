@@ -11,6 +11,7 @@ export function createCameraRig(camera) {
   let lookAhead = 5.5;
   let shake = 0;
   let extraPull = 0;
+  let collision = null;
 
   /** Points the camera at a focus on the ground; snap places it instantly (first frame, shots). */
   function follow(x, z, dt, options = {}) {
@@ -24,6 +25,22 @@ export function createCameraRig(camera) {
       camera.position.lerp(desired, ease);
     }
     extraPull += ((options.pull ?? 0) - extraPull) * Math.min(1, dt * 3);
+
+    // Keep the camera inside the room: if a wall close to the turkey stands between them, pull the
+    // camera in to just this side of it (the high camera already sees over distant, low walls). Never
+    // during a snapped shot frame, so the screenshot cameras stay exactly where they are placed.
+    if (collision && !options.snap) {
+      const dx = camera.position.x - x;
+      const dz = camera.position.z - z;
+      const horiz = Math.hypot(dx, dz) || 1;
+      const clear = collision.rayDistance(x, z, dx / horiz, dz / horiz, horiz);
+      if (clear < horiz - 0.1 && clear < 2.6) {
+        const d = Math.max(2.4, clear - 0.3);
+        camera.position.x = x + (dx / horiz) * d;
+        camera.position.z = z + (dz / horiz) * d;
+        camera.position.y = Math.max(5.0, 1.1 + d * 0.72);
+      }
+    }
 
     lookTarget.set(x + (options.leadX ?? 0), 1.0, z - lookAhead);
     if (shake > 0) {
@@ -44,6 +61,7 @@ export function createCameraRig(camera) {
   return {
     follow,
     frame,
+    setCollision(c) { collision = c; },
     addShake(amount) { shake = Math.min(1.6, shake + amount); },
     setOffset(x, y, z) { offset.set(x, y, z); },
     setLookAhead(value) { lookAhead = value; },

@@ -235,6 +235,22 @@ export function createTurkeyController(stageData, model) {
     state.z += state.vz * dt;
     collision.resolve(state, RADIUS, state.feet);
 
+    // Safety unstick: if a move key is held but the turkey covers almost no ground for 2 s (wedged in
+    // geometry), hop it to the nearest free spot so it can never be trapped (P1).
+    if (moving && !state.airborne && !state.dodging && !state.hidden) {
+      const progressed = Math.hypot(state.x - (state._lastX ?? state.x), state.z - (state._lastZ ?? state.z));
+      state._stuckTimer = progressed < 0.035 ? (state._stuckTimer ?? 0) + dt : 0;
+      if (state._stuckTimer > 2) {
+        const free = collision.findFree(state.x, state.z, RADIUS, 0);
+        if (free) { state.x = free.x; state.z = free.z; state.vx = 0; state.vz = 0; }
+        state._stuckTimer = 0;
+      }
+    } else {
+      state._stuckTimer = 0;
+    }
+    state._lastX = state.x;
+    state._lastZ = state.z;
+
     if (moving && !state.airborne) {
       state.facing = Math.atan2(dirX, dirZ);
     } else if ((state.vx || state.vz) && state.dodging) {

@@ -191,6 +191,7 @@ export function createGame(canvas) {
 
     const initialDist = Math.hypot(stage.start.x - stage.exit.x, stage.start.z - stage.exit.z);
     current = { index, stage, built, tc, farmer, ovens, pots, ground, knives, scoring, initialDist, hound, houndBubble };
+    cameraRig.setCollision(built.collision);
     lives = MAX_LIVES;
     grace = 0;
     decoys.length = 0;
