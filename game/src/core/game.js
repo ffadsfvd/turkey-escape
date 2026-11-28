@@ -138,6 +138,7 @@ export function createGame(canvas) {
   let closeCallCooldown = 0;
   let singeCooldown = 0;
   let houndNipCooldown = 0;
+  let houndSayCooldown = 0;
   let featherLossTimer = 0;
   let pendingReveal = false;
   const hidePass = { armed: false };
@@ -507,6 +508,7 @@ export function createGame(canvas) {
     if (closeCallCooldown > 0) closeCallCooldown -= dt;
     if (singeCooldown > 0) singeCooldown -= dt;
     if (houndNipCooldown > 0) houndNipCooldown -= dt;
+    if (houndSayCooldown > 0) houndSayCooldown -= dt;
     if (farmerSayCooldown > 0) farmerSayCooldown -= dt;
     if (chaseShoutTimer > 0) chaseShoutTimer -= dt;
 
@@ -569,7 +571,7 @@ export function createGame(canvas) {
       hud.callout('SPOTTED!', 'bad', 1100);
       s.spottedFlash = 0.5;
       // With a hound in the stage, Gristle whistles it in to help run the turkey down.
-      if (current.hound) { audio.play('whistle'); current.houndBubble.say(pickLine(HOUND_LINES), 1.1); }
+      if (current.hound) { audio.play('whistle'); if (houndSayCooldown <= 0) { current.houndBubble.say(pickLine(HOUND_LINES), 1.1); houndSayCooldown = 2.2; } }
     }
     if (farmerEvents.shout) audio.play('shout');
     if (farmerEvents.question) { audio.play('question'); farmerSay('search', 1.8); }
@@ -594,7 +596,7 @@ export function createGame(canvas) {
         farmerChasing,
         decoys,
       });
-      if (houndEvents.bark) { audio.play('bark'); current.houndBubble.say(pickLine(HOUND_LINES), 1.1); }
+      if (houndEvents.bark) { audio.play('bark'); if (houndSayCooldown <= 0) { current.houndBubble.say(pickLine(HOUND_LINES), 1.1); houndSayCooldown = 2.2; } }
       // The hound harasses: a nip trips the turkey (a brief stumble that lets Gristle close in), but
       // only the farmer actually catches you, so two pursuers stay fair.
       if (houndEvents.grab && houndNipCooldown <= 0 && grace <= 0 && !s.dodging && !s.hidden) {
