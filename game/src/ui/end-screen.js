@@ -45,6 +45,20 @@ export function createEndScreen(root, options) {
       : result.reason ?? 'Gristle got you.');
     panel.appendChild(summary);
 
+    // A per-goal checklist: which of the stage's goals this run met, ticked green.
+    if (result.goals && result.goals.length) {
+      const goalsWrap = document.createElement('div');
+      goalsWrap.className = 'end-goals';
+      for (const goal of result.goals) {
+        const row = document.createElement('div');
+        row.className = `end-goal ${goal.done ? 'done' : goal.failed ? 'failed' : 'miss'}`;
+        const mark = goal.done ? '✓' : goal.failed ? '✕' : '○';
+        row.innerHTML = `<span class="eg-check">${mark}</span><span class="eg-text">${goal.text}</span><span class="eg-pts">+${goal.points}</span>`;
+        goalsWrap.appendChild(row);
+      }
+      panel.appendChild(goalsWrap);
+    }
+
     const table = document.createElement('div');
     table.className = 'end-breakdown';
     for (const row of result.breakdown) {

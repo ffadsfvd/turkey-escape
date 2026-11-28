@@ -33,7 +33,7 @@ export function createTitleScreen(root, options) {
 
   const features = document.createElement('p');
   features.className = 'title-features';
-  features.textContent = `${facts.stages} stages · farmer AI · ${facts.goals} goals · ${facts.hazardKinds} hazards · ${TURKEY_HATS.length} hats`;
+  features.textContent = `${facts.stages} stages · farmer AI · ${facts.goals} goals · ${facts.powerups} power-ups · ${TURKEY_HATS.length} hats`;
   panel.appendChild(features);
 
   const menu = document.createElement('div');

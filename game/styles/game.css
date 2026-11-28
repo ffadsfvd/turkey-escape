@@ -369,6 +369,16 @@ html, body {
 .end-medal { font-size: clamp(34px, 6vmin, 64px); line-height: 1.1; }
 .end-stars { font-size: clamp(22px, 4vmin, 40px); color: var(--warn); letter-spacing: 0.1em; }
 .end-summary { font-size: clamp(13px, 1.8vmin, 20px); color: var(--cream); margin: 0.4em 0 0.8em; }
+.end-goals { text-align: left; margin: 0 auto 0.8em; max-width: 19em; display: flex; flex-direction: column; gap: 0.1em; }
+.end-goal { display: flex; align-items: baseline; gap: 0.45em; font-size: clamp(12px, 1.55vmin, 17px); opacity: 0.9; }
+.end-goal .eg-check { width: 1em; font-weight: 900; color: var(--amber); }
+.end-goal .eg-text { flex: 1; }
+.end-goal .eg-pts { color: var(--amber); font-weight: 700; font-size: 0.9em; }
+.end-goal.done { color: var(--good); opacity: 1; }
+.end-goal.done .eg-check, .end-goal.done .eg-pts { color: var(--good); }
+.end-goal.failed { color: #c77; opacity: 0.65; text-decoration: line-through; }
+.end-goal.failed .eg-check { color: var(--bad); }
+.end-goal.miss { opacity: 0.55; }
 .end-breakdown { text-align: left; margin: 0 auto 1em; max-width: 18em; font-size: clamp(13px, 1.7vmin, 19px); }
 .end-row { display: flex; justify-content: space-between; padding: 0.12em 0; border-bottom: 0.06em dashed rgba(242, 162, 58, 0.3); }
 .end-row.total { font-weight: 900; color: var(--amber); font-size: 1.15em; border-bottom: none; margin-top: 0.3em; }

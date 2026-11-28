@@ -319,6 +319,7 @@ export function createGame(canvas) {
       isBest,
       stars,
       breakdown: current.scoring.breakdown(),
+      goals: current.scoring.goals.map((goal) => ({ text: goal.text, points: goal.points, done: goal.done, failed: goal.failed, main: Boolean(goal.main) })),
       reason: endingReason,
       hasNext: current.index < STAGES.length - 1,
     });

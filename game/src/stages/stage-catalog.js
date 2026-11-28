@@ -24,11 +24,13 @@ export function catalogFacts() {
   let goals = 0;
   let hidingSpots = 0;
   const hazardKinds = new Set();
+  const powerupKinds = new Set();
   for (const stage of STAGES) {
     goals += stage.goals.length;
     for (const prop of stage.props) if (['haystack', 'pumpkins', 'table', 'sacks', 'cornpatch', 'corn'].includes(prop.type)) hidingSpots += 1;
     for (const hazard of stage.hazards) hazardKinds.add(hazard.type);
     for (const prop of stage.props) if (prop.type === 'oven') hazardKinds.add('oven');
+    for (const spec of stage.powerups ?? []) powerupKinds.add(spec[2]);
   }
-  return { stages: STAGES.length, goals, hidingSpots, hazardKinds: hazardKinds.size + 1 };
+  return { stages: STAGES.length, goals, hidingSpots, hazardKinds: hazardKinds.size + 1, powerups: powerupKinds.size };
 }

@@ -94,6 +94,13 @@ function end(game) {
     isBest: true,
     stars: 3,
     summary: 'Free at last! Gristle goes hungry this year.',
+    goals: [
+      { text: 'Reach the treeline', points: 1200, done: true, failed: false, main: true },
+      { text: 'Dodge 3 carving knives', points: 450, done: true, failed: false },
+      { text: 'Grab 4 corn on the run', points: 240, done: true, failed: false },
+      { text: 'Make Gristle skid over', points: 400, done: true, failed: false },
+      { text: 'Lose no lives', points: 500, done: true, failed: false },
+    ],
     breakdown: [
       { label: 'Goals cleared', value: 2790 },
       { label: 'Corn pecked', value: 240 },
