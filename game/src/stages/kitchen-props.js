@@ -148,12 +148,15 @@ export const KITCHEN_PROPS = {
     addPart(group, shapes.roundedBox(), PALETTE.wood, [prop.w, 0.16, prop.d], [0, h, 0], null, { outline: 0.04 });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       addPart(group, shapes.box(), PALETTE.woodDark, [0.16, h, 0.16], [sx * (prop.w / 2 - 0.3), h / 2, sz * (prop.d / 2 - 0.3)], null, { outline: 0.02 });
-      ctx.collision.addCircle(prop.x + sx * (prop.w / 2 - 0.3), prop.z + sz * (prop.d / 2 - 0.3), 0.12, 1.2, { sight: false });
     }
     // A pie cooling on top, the reason the kitchen smells of cinnamon.
     addPart(group, shapes.cylinder(16), 0xd99a4a, [0.4, 0.14, 0.4], [prop.w * 0.2, h + 0.15, 0], null, { outline: 0.03 });
     group.position.set(prop.x, 0, prop.z);
     ctx.group.add(group);
+    // A solid waist-high body so the turkey can never stand inside the table (S1): it may only get
+    // under it by hiding (press E at the hiding spot), which freezes it at the centre. Flappable over
+    // like a counter. The box matches the tabletop footprint.
+    ctx.collision.addBox(prop.x, prop.z, prop.w, prop.d, 1.0, { sight: false, tag: 'table' });
     ctx.hidingSpot(prop.x, prop.z, Math.max(prop.w, prop.d) / 2, 'table', prop.name, group);
   },
 
@@ -168,7 +171,6 @@ export const KITCHEN_PROPS = {
     addPart(group, shapes.roundedBox(), PALETTE.wood, [prop.w, 0.16, prop.d], [0, h, 0], null, { outline: 0.04 });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       addPart(group, shapes.box(), PALETTE.woodDark, [0.16, h, 0.16], [sx * (prop.w / 2 - 0.3), h / 2, sz * (prop.d / 2 - 0.3)], null, { outline: 0.02 });
-      ctx.collision.addCircle(prop.x + sx * (prop.w / 2 - 0.3), prop.z + sz * (prop.d / 2 - 0.3), 0.12, 1.2, { sight: false });
     }
     // A cream tablecloth draped over the top.
     addPart(group, shapes.roundedBox(), 0xf1e7cf, [prop.w + 0.3, 0.08, prop.d + 0.3], [0, h + 0.1, 0], null, { outline: 0.03 });
@@ -199,6 +201,9 @@ export const KITCHEN_PROPS = {
     group.position.set(prop.x, 0, prop.z);
     group.rotation.y = prop.rot ?? 0;
     ctx.group.add(group);
+    // Solid body (S1): the turkey can never stand inside the laid table; it only gets under it by
+    // hiding (E at the spot). The dinner table is the stage's centrepiece hiding place.
+    ctx.collision.addBox(prop.x, prop.z, prop.w, prop.d, 1.0, { sight: false, tag: 'table' });
     ctx.hidingSpot(prop.x, prop.z, Math.max(prop.w, prop.d) / 2, 'table', prop.name, group);
     ctx.landmark(prop.x, prop.z, prop.name);
   },

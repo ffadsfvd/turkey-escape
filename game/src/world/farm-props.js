@@ -205,6 +205,8 @@ export const FARM_PROPS = {
     group.add(board);
     group.position.set(prop.x, 0, prop.z);
     ctx.group.add(group);
+    // A thin but solid signpost, so the turkey cannot walk through it (S1).
+    ctx.collision.addCircle(prop.x, prop.z, 0.2, 1.3, { sight: false, tag: 'low' });
     if (prop.name) ctx.landmark(prop.x, prop.z, prop.name);
   },
 

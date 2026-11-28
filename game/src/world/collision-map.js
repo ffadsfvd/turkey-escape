@@ -71,10 +71,23 @@ export function createCollisionMap(bounds) {
           const reach = radius + shape.r;
           const distSq = dx * dx + dz * dz;
           if (distSq < reach * reach) {
-            const dist = Math.sqrt(distSq) || 0.0001;
-            const push = reach - dist;
-            body.x += (dx / dist) * push;
-            body.z += (dz / dist) * push;
+            if (distSq > 1e-8) {
+              const dist = Math.sqrt(distSq);
+              const push = reach - dist;
+              body.x += (dx / dist) * push;
+              body.z += (dz / dist) * push;
+            } else {
+              // Body exactly at the circle's centre (e.g. released in place from a hiding spot): no
+              // push direction exists, so leave along the first axis that stays within the bounds.
+              const exits = [
+                [shape.x + reach, body.z], [shape.x - reach, body.z],
+                [body.x, shape.z + reach], [body.x, shape.z - reach],
+              ];
+              const inBounds = (x, z) => x >= bounds.minX + radius && x <= bounds.maxX - radius
+                && z >= bounds.minZ + radius && z <= bounds.maxZ - radius;
+              const pick = exits.find(([x, z]) => inBounds(x, z)) ?? exits[0];
+              [body.x, body.z] = pick;
+            }
             touched = true;
           }
         } else {
